@@ -543,6 +543,42 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 </style>
 <style>.collab-keep-list{display:grid;gap:8px}.collab-keep-row{padding:8px 0;border-bottom:1px solid var(--line);min-width:0}.collab-keep-row:last-child{border-bottom:0}.collab-keep-row p{margin:4px 0 0}.collab-keep-row .units{display:flex;flex-wrap:wrap;align-items:center;gap:5px}</style>
 <style></style>
+
+<style id="swipe-comp-style">
+.reco-wrap{margin:14px 0 18px;min-width:0}
+.reco-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 0 10px}
+.reco-head h3{font-size:20px;margin:0}.reco-head p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.reco-controls{display:none}
+.reco-track{display:grid;grid-template-columns:repeat(var(--slots),minmax(0,1fr));gap:11px;align-items:start;min-width:0}
+.reco-card{min-width:0;box-shadow:none;line-height:1.5;border-top:4px solid var(--line);padding:14px}
+.reco-card.top{border-top:4px solid var(--sel-line)}
+.reco-rank{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;color:var(--muted);font-size:12px;font-weight:750}
+.reco-rank b{background:var(--card2);border-radius:999px;padding:4px 9px;color:var(--ink)}
+.reco-card.top .reco-rank b{background:var(--ink);color:var(--card)}
+.reco-title{display:flex;align-items:center;gap:9px;margin:9px 0 3px}
+.reco-title img,.reco-title .champ-fallback{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none}
+.reco-title h4{font-size:19px;line-height:1.2;margin:0;overflow-wrap:anywhere}
+.reco-subline{margin:0 0 9px;font-size:13px;color:var(--muted)}
+.reco-map{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0;padding:4px 0;list-style:none}
+.reco-map li{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:6px 0;font-size:13px}
+.reco-map li+li{border-top:1px solid var(--line)}.reco-map .reco-name{min-width:0;overflow-wrap:anywhere}
+.reco-holder{display:flex;align-items:center;justify-content:flex-end;gap:5px;text-align:right;font-weight:750;min-width:0}
+.reco-holder img,.reco-holder .champ-fallback{width:22px;height:22px;flex:none;border-radius:4px;object-fit:cover}
+.reco-holder em{font-size:12px;font-weight:500;font-style:normal;color:var(--muted)}
+.reco-start{font-size:13px;margin:9px 0 0}
+.reco-more{margin-top:10px;font-size:13px}.reco-more summary{min-height:44px;cursor:pointer;font-weight:750;align-content:center}
+.reco-more .unit{max-width:100%}
+@media(max-width:819px){
+ .reco-head{display:block}
+ .reco-controls:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 7px}
+ .reco-controls button{min-width:46px;min-height:44px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:var(--card);font:inherit}
+ .reco-controls button:disabled{opacity:.38}
+ .reco-count{font-size:13px;color:var(--muted);text-align:center}
+ .reco-track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;gap:10px;scrollbar-width:none;align-items:flex-start}
+ .reco-track::-webkit-scrollbar{display:none}
+ .reco-card{flex:0 0 100%;scroll-snap-align:start;box-sizing:border-box}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -579,6 +615,8 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
   <div id="earlyBoard"></div>
 
   <div class="step" id="resultStep"><span class="no">2</span><h2>實戰成型陣</h2><p>揀咗徽章即刻計，唔使㩒確認</p></div>
+  <div id="results"></div>
+
   <details class="section-fold compare-panel" id="sourceComps">
   <summary class="guide-label" id="sourceCompsSummary">兩站對照 · 99 條陣容記錄</summary>
   <div class="fold-body">
@@ -594,8 +632,6 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
     <button id="compareMore" class="picker-demo" type="button" hidden>睇更多陣容</button>
   </div>
 </details>
-
-  <div id="results"></div>
 
   <details id="tierDetails">
     <summary>徽章強弱一覽（22 個）<span class="chev">▾</span></summary>
@@ -647,7 +683,7 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 
   <footer><details class="section-fold"><summary class="guide-label">數據來源同計法</summary><div class="fold-body">
     <ul>
-      <li>第一率、前四率、平均名次：只引用 <a href="https://op.gg/tft/meta-trends/comps" target="_blank" rel="noopener">OP.GG 19.1c 一般排位成型陣</a>同名陣容家族（全球白金以上、最近 72 小時、12/13 擷取；全站樣本唔等於個別陣容樣本）。<a href="https://www.metatft.com/comps" target="_blank" rel="noopener">MetaTFT</a> 用嚟對照一般 Meta；<a href="https://tftacademy.com/tierlist/comps" target="_blank" rel="noopener">TFT Academy</a> 用嚟睇打法。三站唔混算；冇三徽章開局或逐級棋盤專屬勝率。</li>
+      <li>第一率、前四率、平均名次：只引用 <a href="https://op.gg/tft/meta-trends/comps" target="_blank" rel="noopener">OP.GG 19.1c 一般排位成型陣</a>同名陣容家族（全球白金以上、最近 72 小時、12/13 擷取；全站樣本唔等於個別陣容樣本）。<a href="https://www.metatft.com/comps" target="_blank" rel="noopener">MetaTFT</a> 用嚟對照一般 Meta；<a href="https://tftacademy.com/tierlist/comps" target="_blank" rel="noopener">TFT Academy</a> 用嚟睇打法。三站唔混算；冇三徽章開局或逐級棋盤專屬勝率。可用 <a href="https://tactics.tools/explorer" target="_blank" rel="noopener">tactics.tools Stats Explorer</a> 查同版本、同段位嘅額外樣本；本站唔會將佢嘅數字混入排序。</li>
       <li>配搭分 = 陣容強度（平均名次越低越高分）+ 徽章配合（你嘅徽章係該隊第 1 想要加最多分，其次遞減）+ 主徽章強度加成。每張卡有分項數字，唔係黑箱。</li>
       <li>徽章平均名次有倖存者偏差：徽章通常喺陣容成型先會上場，數字會靚過實際，只作強弱參考，唔好當保證。</li>
       <li>「稀有」= 冇合成配方，開局或者增幅先攞到；其餘徽章可以用金鏟／平底鍋合成。</li>
@@ -1092,136 +1128,117 @@ function summaryBarHtml(text, targetId){
   return '<div class="summarybar"><span class="sumtxt">'+text+'</span>' +
     '<button type="button" onclick="document.getElementById(\''+targetId+'\').scrollIntoView({behavior:\'smooth\',block:\'start\'})">返去改選擇 ↑</button></div>';
 }
+
+/* Compact 2-1 decision cards. A demonstrated holder is not a win rate. */
+var quickSources=[];
+var quickObserver=null;
+function quickPicks(scoredAll,picks){
+  const candidates=[];
+  for(const x of scoredAll){
+    const {c,k,state}=(()=>{const p=v2Plan(x);return {c:x.comp,k:p.k,state:p.state};})();
+    const lvl=Math.max(8,k.roll);
+    const end=state.find(y=>y.lvl===lvl)||state.at(-1);
+    const held=Object.fromEntries([...picks].filter(e=>end.holds[e]&&end.board.includes(end.holds[e])).map(e=>[e,end.holds[e]]));
+    candidates.push({type:"guide",name:c.name,key:c.name,x,held,core:k,lvl,early:state[1],stats:c.avg,fit:x.total,board:end.board});
+  }
+  // The featured cards must have a complete progressive guide. Source-only
+  // variants remain visible under two-site comparison, not as invented guides.
+  for(const x of candidates){
+    const family=EB_MATCH[x.name];
+    const board=quickSources.find(g=>g[0]===family);
+    x.evidence=(board?.[1]||[]).filter(r=>r[5].some(([e])=>picks.includes(e)));
+  }
+  const coverage=x=>Object.keys(x.held).length;
+  candidates.sort((a,b)=>coverage(b)-coverage(a)||ebSortComp(a.x,b.x));
+  const unique=[];
+  for(const x of candidates){
+    if(unique.some(z=>z.key===x.key))continue;
+    unique.push(x);
+    if(unique.length===3)break;
+  }
+  return unique;
+}
+function quickCards(scored,picks){
+  const rows=quickPicks(scored,picks);
+  if(!rows.length)return "";
+  const hasFit=Object.keys(rows[0].held).length>0;
+  const cards=rows.map((x,i)=>{
+    const coverage=Object.keys(x.held).length;
+    const label=i===0?(hasFit?"最啱今場徽章":"先穩場・唔靠徽章"):"備選 "+(i+1);
+    const lead=x.core.main;
+    const getName=n=>esc(zh(n));
+    const start='<p class="reco-start"><b>4 等參考：</b>'+x.early.board.map(getName).join("、")+'。<br><b>主 C：</b>'+getName(x.core.main)+'　<b>主坦：</b>'+getName(x.core.tank)+'</p>';
+    const items=picks.map(e=>{
+      const u=x.held[e];
+      let label=u?champIcon(u)+getName(u):"<em>未有推薦，先留</em>";
+      return '<li><span class="reco-name">'+esc(byEn[e].zh)+'徽章</span><span class="reco-holder">'+label+'</span></li>';
+    }).join("");
+    const c=x.x.comp;
+    const evidence=x.evidence.length?
+      '<p class="note">可對照來源棋盤：'+x.evidence.map(r=>'<a href="'+esc(r[6])+'" target="_blank" rel="noopener">'+(r[0]==="mt"?"MetaTFT":"OP.GG")+'</a>').join('、')+'。來源戴法可同本站過渡方案唔同。</p>':'';
+    const detail=v2Render(x.x)+gearHtml(c)+starsHtml(c)+earlyHtml(c)+'<p class="tip">'+esc(zhText(c.tip))+'</p>'+evidence;
+    return '<article class="card reco-card'+(i===0&&hasFit?' top':'')+'" role="group" aria-label="第 '+(i+1)+' 套">'+
+      '<div class="reco-rank"><b>'+label+'</b><span>有建議 '+coverage+'／'+picks.length+' 枚</span></div>'+
+      '<div class="reco-title">'+(lead?champIcon(lead):"")+'<h4>'+esc(zhText(x.name))+'</h4></div>'+
+      '<p class="reco-subline">'+esc(c.play)+' · '+x.lvl+' 等成型戴法'+'</p>'+
+      '<ul class="reco-map" aria-label="徽章配戴">'+items+'</ul>'+start+
+      '<details class="reco-more"><summary>'+'展開逐級棋盤同裝備'+'</summary>'+detail+'</details><details class="reco-more"><summary>排位參考同配搭分</summary>'+ebStats(c)+'<p class="note">配搭分 '+Math.round(x.fit)+'，只係同徽章嘅建議排序，唔係勝率。</p></details></article>';
+  }).join("");
+  return '<section class="reco-wrap" data-reco aria-label="今場推薦陣容"><div class="reco-head"><div><h3>今場推薦</h3><p>先睇有幾枚搵到成型戴法，同數先比配搭分。唔係三徽章勝率。</p></div>'+
+    '<div class="reco-controls"'+(rows.length<2?' hidden':'')+'><button type="button" aria-label="上一套陣容" data-reco-step="-1" disabled>‹</button>'+
+    '<span class="reco-count" aria-live="polite">1／'+rows.length+' · 左右掃</span><button type="button" aria-label="下一套陣容" data-reco-step="1">›</button></div></div>'+
+    '<div class="reco-track" tabindex="0" aria-label="推薦陣容卡片，左右鍵切換" style="--slots:'+rows.length+'">'+cards+'</div></section>';
+}
+function mountQuickCards(box){
+  if(quickObserver){quickObserver.disconnect();quickObserver=null;}
+  const wrap=box.querySelector("[data-reco]");
+  if(!wrap)return;
+  const track=wrap.querySelector(".reco-track"), cards=[...track.children];
+  const counter=wrap.querySelector(".reco-count"), back=wrap.querySelector("[data-reco-step='-1']"), next=wrap.querySelector("[data-reco-step='1']");
+  const mobile=()=>window.matchMedia("(max-width:819px)").matches;
+  let idx=0, frame=0;
+  const left=i=>cards[i].offsetLeft-cards[0].offsetLeft;
+  function size(){
+    if(!mobile()){track.style.height="";return;}
+    track.style.height=Math.ceil(cards[idx].getBoundingClientRect().height+2)+"px";
+  }
+  function sync(){
+    frame=0;if(!mobile()){size();return;}
+    const here=track.scrollLeft;
+    const nearest=cards.reduce((best,_,i)=>Math.abs(left(i)-here)<Math.abs(left(best)-here)?i:best,0);
+    if(idx!==nearest){idx=nearest;counter.textContent=(idx+1)+"／"+cards.length+" · 左右掃";}
+    back.disabled=idx===0;next.disabled=idx>=cards.length-1;
+    size();
+  }
+  function step(n){
+    if(!mobile())return;
+    const i=Math.max(0,Math.min(cards.length-1,idx+n));
+    track.scrollTo({left:left(i),behavior:window.matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth"});
+  }
+  track.addEventListener("scroll",()=>{if(!frame)frame=requestAnimationFrame(sync);},{passive:true});
+  track.addEventListener("keydown",e=>{
+    if(e.target!==track||!mobile()||!["ArrowLeft","ArrowRight"].includes(e.key))return;
+    e.preventDefault();step(e.key==="ArrowLeft"?-1:1);
+  });
+  back.addEventListener("click",()=>step(-1));next.addEventListener("click",()=>step(1));
+  if(typeof ResizeObserver!=="undefined"){
+    quickObserver=new ResizeObserver(sync);
+    cards.forEach(a=>quickObserver.observe(a));
+  }
+  sync();
+}
+
 function renderResults(){
   var box = document.getElementById("results");
   if(selected.length === 0){
     box.innerHTML = '<div class="empty">未揀徽章。<br>喺上面撳返你手上嗰 <b>1 至 6 個徽章</b>（按你今場實際攞到嘅徽章），<br>呢度即刻出最佳陣容同邊個徽章做主。</div>';
     return;
   }
-  var scoredAll = COMPS.map(scoreComp);
-  var matched = scoredAll.filter(function(s){ return s.matched.length > 0; });
-  matched.sort(ebSortComp);
-
-  var html = summaryBarHtml("已揀徽章：<b>" + selected.map(function(en){ return esc(byEn[en].zh); }).join("、") + "</b>（" + selected.length + "/6）", "emblemPickStep");
-  var weakPicked = selected.filter(function(en){ return WEAK.indexOf(en) >= 0; });
-  /* 單徽章模式嘅結論已經講埋弱徽章，唔使重複警告 */
-  if(weakPicked.length && selected.length > 1){
-    html += '<div class="warn">⚠ '+weakPicked.map(function(en){return esc(byEn[en].zh);}).join("、")+
-      ' 徽章本身偏弱（D 級），唔好圍繞佢建隊，當外加屬性用就好。</div>';
-  }
-
-  if(ebSort!=="fit" && matched.length){
-    box.innerHTML=html+cardsHtml(matched.slice(0,6),false);
-    return;
-  }
-  if(matched.length === 0){
-    var top3 = scoredAll.slice().sort(function(a,b){ return a.comp.avg - b.comp.avg; }).slice(0,3);
-    html += '<div class="warn">你揀嘅徽章今版冇強陣想要 — 唔好硬湊，直接打下面最強嘅 3 隊，徽章當外加屬性。</div>';
-    html += cardsHtml(top3, true);
-    box.innerHTML = html;
-    return;
-  }
-
-  /* ---------- 揀 1 個：值唔值得做主軸 ---------- */
-  if(selected.length === 1){
-    var e = byEn[selected[0]];
-    var top1 = matched[0];
-    var strong = ["S+","S","A"].indexOf(e.tier) >= 0;
-    var weakTier = ["C","D"].indexOf(e.tier) >= 0;
-    if(strong){
-      html += verdictHtml(esc(e.zh)+'（'+e.tier+' 級）<b>值得圍繞佢建隊</b>。首選打 <b>'+esc(zhText(top1.comp.name))+'</b>（'+esc(top1.comp.play)+'），徽章做主軸。');
-    }else if(weakTier){
-      html += verdictHtml(esc(e.zh)+'（'+e.tier+' 級）<b>唔好為佢轉陣</b>，當外加屬性用，打返強陣。下面先列用得着佢嘅隊，之後有唔靠徽章嘅最強陣做對照 — 多數情況下對照組嗰邊更穩。');
-    }else if(e.tier === "B"){
-      html += verdictHtml(esc(e.zh)+'（B 級）可以用嚟建隊，但唔值得為佢放棄更強嘅開局。啱路就打 <b>'+esc(zhText(top1.comp.name))+'</b>（'+esc(top1.comp.play)+'），唔啱路就當外加。');
-    }else{
-      html += verdictHtml(esc(e.zh)+' 徽章樣本太細、強度未定，唔好圍繞佢 all-in。可以用嘅隊入面首選 <b>'+esc(zhText(top1.comp.name))+'</b>（'+esc(top1.comp.play)+'）。');
-    }
-    var top5one = matched.slice(0,5);
-    html += '<h3 class="grouphead">圍繞'+esc(e.zh)+'徽章嘅隊</h3>';
-    html += '<p class="groupsub">按配搭分排頭 '+top5one.length+' 隊，徽章做主軸。</p>';
-    html += cardsHtml(top5one, false);
-    if(matched.length < 5){
-      html += '<p class="fewnote">用得着呢個徽章嘅強陣只有 '+matched.length+' 隊，唔使為咗湊數去打弱陣。</p>';
-    }
-    if(weakTier){
-      var shownNames = top5one.map(function(s){ return s.comp.name; });
-      var contrastList = scoredAll.slice()
-        .sort(function(a,b){ return a.comp.avg - b.comp.avg; })
-        .filter(function(s){ return shownNames.indexOf(s.comp.name) < 0; })
-        .slice(0,3);
-      html += '<h3 class="grouphead">對照：唔靠徽章嘅最強陣</h3>';
-      html += '<p class="groupsub">今版平均名次最好嘅陣，徽章只當外加屬性，唔使為佢改陣。</p>';
-      html += cardsHtml(contrastList, true);
-    }
-    box.innerHTML = html;
-    return;
-  }
-
-  /* ---------- 揀 2 個：雙用優先，唔得就分組 ---------- */
-  if(selected.length === 2){
-    var both = matched.filter(function(s){ return s.matched.length === 2; });
-    var nameA = byEn[selected[0]].zh, nameB = byEn[selected[1]].zh;
-    if(both.length > 0){
-      var ordered = matched.slice().sort(function(a,b){
-        return b.matched.length - a.matched.length || b.total - a.total || a.comp.avg - b.comp.avg;
-      });
-      var topBoth = both[0];
-      var mainZh2 = byEn[topBoth.matched[0].en].zh;
-      var subZh2 = byEn[topBoth.matched[1].en].zh;
-      html += verdictHtml('有隊同時用晒兩個徽章 — 打 <b>'+esc(zhText(topBoth.comp.name))+'</b>（'+esc(topBoth.comp.play)+'），<b>'+esc(mainZh2)+'</b> 做主、'+esc(subZh2)+' 做副，唔使放棄任何一個。');
-      html += '<h3 class="grouphead">雙徽章同時用得着嘅隊排最前</h3>';
-      html += '<p class="groupsub">頭 '+both.length+' 隊同時用到'+esc(nameA)+'同'+esc(nameB)+'，之後係只用到其中一個嘅隊。</p>';
-      html += cardsHtml(ordered.slice(0,5), false);
-      box.innerHTML = html;
-      return;
-    }
-    /* 冇隊同時用到：分兩組 */
-    var groupA = matched.filter(function(s){ return s.matched[0].en === selected[0]; }).slice(0,3);
-    var groupB = matched.filter(function(s){ return s.matched[0].en === selected[1]; }).slice(0,3);
-    var bestA = groupA[0], bestB = groupB[0];
-    if(bestA && bestB){
-      var winner = bestA.total >= bestB.total ? bestA : bestB;
-      var winMain = byEn[winner.matched[0].en].zh;
-      var winDrop = selected.filter(function(en){ return en !== winner.matched[0].en; })
-        .map(function(en){ return byEn[en].zh; }).join("、");
-      html += verdictHtml('冇強陣同時用晒'+esc(nameA)+'同'+esc(nameB)+'，唔好硬湊。建議以 <b>'+esc(winMain)+'</b> 為主打 <b>'+esc(zhText(winner.comp.name))+'</b>（'+esc(winner.comp.play)+'），'+esc(winDrop)+' 放棄唔用。下面分兩組俾你比較。');
-    }else{
-      html += verdictHtml('冇強陣同時用晒兩個徽章，揀下面用得着嗰組嚟打，另一個放棄唔用。');
-    }
-    html += '<h3 class="grouphead">以'+esc(nameA)+'為主</h3>';
-    html += '<p class="groupsub">'+esc(nameA)+'做主軸，'+esc(nameB)+'放棄唔用。</p>';
-    html += groupA.length ? cardsHtml(groupA, false)
-      : '<p class="fewnote">今版冇強陣以'+esc(nameA)+'做主軸。</p>';
-    html += '<h3 class="grouphead">以'+esc(nameB)+'為主</h3>';
-    html += '<p class="groupsub">'+esc(nameB)+'做主軸，'+esc(nameA)+'放棄唔用。</p>';
-    html += groupB.length ? cardsHtml(groupB, false)
-      : '<p class="fewnote">今版冇強陣以'+esc(nameB)+'做主軸。</p>';
-    box.innerHTML = html;
-    return;
-  }
-
-  /* ---------- 揀 3–6 個：主 + 副 + 有用 + 放棄 ---------- */
-  var top = matched[0];
-  var mainZh = byEn[top.matched[0].en].zh;
-  var subZh = top.matched.length > 1 ? byEn[top.matched[1].en].zh : null;
-  var usefuls = top.matched.slice(2).map(function(m){ return byEn[m.en].zh; });
-  var drops = selected.filter(function(en){
-    return !top.matched.some(function(m){ return m.en === en; });
-  }).map(function(en){ return byEn[en].zh; });
-  var verdict = '打 <b>'+esc(zhText(top.comp.name))+'</b>（'+esc(top.comp.play)+'），用得着 '+top.matched.length+'／'+selected.length+' 個徽章，主徽章用 <b>'+esc(mainZh)+'</b>';
-  if(subZh) verdict += '，副徽章用 '+esc(subZh);
-  if(usefuls.length) verdict += '，'+usefuls.map(esc).join("、")+' 都有用';
-  if(drops.length) verdict += '，'+drops.map(esc).join("、")+' 放棄唔用，唔好為佢改陣';
-  verdict += '。';
-  html += verdictHtml(verdict);
-
-  var top5 = matched.slice(0,5);
-  html += cardsHtml(top5, false);
-  if(matched.length < 5){
-    html += '<p class="fewnote">用得着你徽章嘅強陣只有 '+matched.length+' 隊，唔使為咗湊數去打弱陣 — 上面揀一隊專心打就得。</p>';
-  }
-  box.innerHTML = html;
+  const scoredAll=COMPS.map(scoreComp);
+  const picks=selected.slice();
+  const recap=summaryBarHtml("已揀徽章：<b>"+picks.map(en=>esc(byEn[en].zh)).join("、")+"</b>","emblemPickStep");
+  box.innerHTML=recap+quickCards(scoredAll,picks);
+  mountQuickCards(box);
 }
 
 /* ---------- render all ---------- */
@@ -2608,7 +2625,9 @@ function compareSync(){
   }
   compareRender();
 }
+quickSources=[...compareGroup.entries()];
 compareSync();
+if(selected.length)renderResults();
 </script>
 </body>
 </html>
