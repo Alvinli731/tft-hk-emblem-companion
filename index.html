@@ -593,6 +593,19 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 .swap-gear h5{display:flex;align-items:center;gap:7px;margin:2px 0;font-size:15px}.swap-gear h5 img{border-radius:6px;width:30px;height:30px;object-fit:cover}
 .swap-itemlist{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.swap-item{display:inline-flex;align-items:center;gap:6px;padding:3px 6px;border-radius:7px;background:var(--card2);border:1px solid var(--line);font-size:12px}.swap-item img{height:30px;width:30px;border-radius:4px;object-fit:cover}
 </style>
+<style id="collab-lesson-css">
+.begin-guide{border:1px solid var(--sel-line);padding:14px 12px;background:var(--card);border-radius:14px;margin:10px 0}
+.begin-guide h4,.begin-step h4{font-size:16px;margin:0 0 6px}
+.begin-rolegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,172px),1fr));gap:8px;margin-bottom:10px}
+.begin-role{background:var(--card2);border-radius:10px;padding:8px 9px;min-width:0}.begin-role p{margin:4px 0}
+.begin-role b{display:flex;align-items:center;gap:6px}.begin-role b img{width:31px;height:31px;border-radius:6px;object-fit:cover}
+.begin-nav{display:flex;overflow-x:auto;gap:5px;padding:3px 1px 6px}
+.begin-nav button{min-height:44px;min-width:46px;white-space:nowrap;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit}
+.begin-nav button[aria-pressed=true]{background:var(--ink);color:var(--card);font-weight:750}
+.begin-step{margin-top:8px}.begin-step[hidden]{display:none!important}
+.begin-step > p{margin:5px 0}.begin-step .begin-variant{padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin:6px 0;background:var(--card)}
+.begin-step .begin-variant h5{margin:0 0 4px;font-size:13px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -655,7 +668,7 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
   </section>
 
   <section id="tab-collab" role="tabpanel" aria-labelledby="tabBtnCollab" hidden>
-    <div class="step" id="collabPickStep"><span class="no">1</span><h2>認今場係邊組</h2><p>撳你見到有 Collab 圖示嘅棋（1–6 隻），通常撳 2–3 隻就認到</p></div>
+    <div class="step" id="collabPickStep"><span class="no">1</span><h2>認今場係邊組</h2><p>喺遊戲嘅小隊編輯器開「合作」名單，對住揀 2–3 隻，通常就認到今場係邊組</p></div>
     <div class="selbar" aria-live="polite">
       <div class="slots" id="collabSlots"></div>
       <span class="count" id="collabCount">已揀 0/6</span>
@@ -669,7 +682,7 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
     </div>
     <div id="collabPool"></div>
     <p id="collabNoMatch" class="note" role="status" hidden>搵唔到棋子，試下用另一個名。</p>
-    <div class="step"><span class="no">2</span><h2>用 3 合作解斯米奇</h2><p>原本主陣照打，只睇 8 等留邊隻、9 等點樣解。</p></div>
+    <div class="step"><span class="no">2</span><h2>今場合作新手路線</h2><p>先睇主力同裝備，再跟等級換牌，最後解鎖斯米奇。</p></div>
     <div id="collabResult"></div>
     <details id="collabBadgeFold" class="section-fold collab-fold" hidden>
       <summary class="guide-label">有徽章？睇另一套過渡棋盤</summary>
@@ -1380,7 +1393,10 @@ var COLLAB_GROUPS = [
  [35,["Sett","Varus","Nasus","Malzahar","Aurora"]],
  [36,["Kennen","Zoe","Lux","Evelynn","Galio","Dr. Mundo"]],
  [39,["Zoe","Camille","Illaoi","Bard","Xayah"]],
- [40,["Elise","Karthus","Qiyana","K'Sante","Ahri"]]
+ [40,["Elise","Karthus","Qiyana","K'Sante","Ahri"]],
+ [41,["Nasus","Nunu","Senna","Kayn","Evelynn","Yunara"]],
+ [42,["Nunu","Lillia","Syndra","Jinx","Karthus","Katarina"]],
+ [43,["Braum","Dr. Mundo","Renekton","Renata Glasc","Kayn","Evelynn"]]
 ];
 
 var collabSel = [];
@@ -2460,6 +2476,99 @@ function routeLineupHtml(d,roster){
     collabFold("逐級上牌 · 3–8 等",'<div class="v2-track">'+rows+'</div>')+
     collabFold("裝備推薦 · 呢副棋盤",boxes+'<p class="note">裝備係 19.1c 常用出裝同原有攻略嘅參考，唔係影片原文，亦唔係呢副解鎖棋盤嘅勝率。</p>')+'</div>';
 }
+const OP_COLLAB_SAMPLE=[[["K'Sante","Ahri","Qiyana","Elise","Karthus"],[4.12,25.1,54.4,3037],["Leona","Garen","Sona","Dr. Mundo","Alune"]],[["Vayne","Taric","Miss Fortune","Varus","Qiyana","Briar"],[4.19,17.6,56.2,2271],["Olaf","Pyke","Yorick","Zac","Sona"]],[["K'Sante","Rell","Renekton","Lux","Evelynn","Katarina"],[4.21,23.8,53.9,2202],["Leona","Sona","Dr. Mundo","Galio","Ekko"]],[["Ahri","Illaoi","Malzahar","Taric","Gnar"],[4.22,23.7,53.6,3536],["Leona","Garen","Sona","Alune","K'Sante"]],[["Gragas","Kennen","Aurora","Amumu","Gnar"],[4.36,15.8,52.4,3981],["Ekko","Qiyana","Evelynn","K'Sante","Sona"]],[["Galio","Dr. Mundo","Kennen","Lux","Evelynn","Zoe"],[4.37,25.3,49.8,2787],["Leona","K'Sante","Sona","Ekko","Smeech"]],[["K'Sante","Mel","Gragas","Renekton","Gnar"],[4.38,22.8,50.5,3081],["Galio","Leona","Sona","Smeech","Swain"]],[["K'Sante","Illaoi","Jhin","Zoe","Yunara"],[4.41,22.4,49.8,2941],["Nasus","Galio","Thresh","Vladimir","Sona"]],[["Galio","Garen","Lillia","Ezreal","Yunara"],[4.43,25.2,48.6,2439],["Leona","Sona","K'Sante","Dr. Mundo","Smeech"]],[["Nasus","Nunu","Senna","Kayn","Evelynn","Yunara"],[4.49,21.5,48.5,1416],["Sona","Leona","K'Sante","Dr. Mundo","Galio"]],[["Bard","Twisted Fate","Kennen","Sett","Karthus","Evelynn"],[4.53,22.4,47.5,2057],["Galio","Sona","K'Sante","Leona","Ekko"]],[["Garen","Malzahar","Gragas","Zoe","Katarina"],[4.58,20.2,46.3,2360],["Leona","Ahri","Alune","K'Sante","Sona"]],[["Gragas","Elise","Jinx","Qiyana","Ezreal","Gnar"],[4.6,15.8,46.7,3520],["Shyvana","Sona","Annie","Ekko","Aurora"]],[["Yorick","Bard","Lillia","Qiyana","Lux"],[4.62,18.2,46.2,1611],["Galio","Sona","Ekko","Leona","Swain"]],[["Illaoi","Twisted Fate","Senna","Varus","Katarina","Tibbers"],[4.71,19.7,43.9,1331],["Sona","Galio","Braum","Lucian","Swain"]],[["Lillia","Sett","Vi","Renata Glasc","Draven","Jinx"],[4.71,18.9,44.9,1750],["Leona","Jax","K'Sante","Sona","Nasus"]],[["Braum","Sett","Xayah","Qiyana","Yunara"],[4.73,17.3,43.7,1755],["Wukong","Sona","Ekko","Janna","Illaoi"]],[["Nasus","Sett","Malzahar","Aurora","Varus"],[4.74,19.2,43.9,1150],["Leona","K'Sante","Alune","Sona","Dr. Mundo"]],[["Shyvana","Yuumi","Nasus","Camille","Gnar"],[4.75,15.7,44.6,1499],["Galio","Lucian","Sona","Mel","Jinx"]],[["Galio","Xayah","Taric","Karthus","Katarina"],[4.78,19.5,42.9,1726],["Sona","Wukong","Lucian","Swain","Janna"]],[["Kennen","Renata Glasc","Ezreal","Locke","Evelynn","Gnar"],[4.94,14.7,41.1,1264],["K'Sante","Ekko","Sona","Qiyana","Leona"]],[["Nunu","Lillia","Syndra","Jinx","Karthus","Katarina"],[4.94,17.5,40.7,1125],["Sona","Leona","Shyvana","Dr. Mundo","Galio"]],[["Gragas","Qiyana","Vladimir","Syndra","Gnar","Yunara"],[4.95,14,41.6,1993],["Ekko","Evelynn","Kennen","Sona","K'Sante"]],[["Illaoi","Karthus","Graves","Kayn","Varus","Tibbers"],[4.96,14.3,40.5,1439],["Sona","Swain","Galio","Yuumi","Braum"]],[["Gragas","Draven","Elise","Graves","Renata Glasc"],[4.97,14.5,41.6,1418],["Braum","Illaoi","Kai'Sa","Twisted Fate","Sona"]],[["Elise","Malzahar","Kayn","Karthus","Jhin"],[5.08,14,36,1030],["Sona","Leona","Alune","Galio","K'Sante"]],[["Illaoi","Bard","Xayah","Zoe","Camille"],[5.08,16.4,38,1654],["Galio","Wukong","Lucian","Sona","Yuumi"]],[["Mel","Illaoi","Renata Glasc","Lillia","Briar"],[5.09,16.7,37.2,1640],["Leona","Galio","Sona","Thresh","Vladimir"]],[["Shyvana","Bard","Taric","Renata Glasc","Kayn"],[5.11,16.1,38.1,1319],["Galio","Sona","Leona","Smeech","Mel"]],[["Braum","Dr. Mundo","Renekton","Renata Glasc","Kayn","Evelynn"],[5.15,14.7,37,1556],["Leona","Sona","K'Sante","Illaoi","Galio"]],[["Rell","Sett","Renata Glasc","Senna","Zoe","Tibbers"],[5.15,14.5,36.9,1212],["Sona","Leona","Mel","Galio","Dr. Mundo"]],[["Dr. Mundo","Senna","Taric","Ezreal","Camille","Tibbers"],[5.15,14,36.2,1125],["Leona","Sona","Galio","K'Sante","Ekko"]],[["Gragas","Sett","Yuumi","Karthus","Briar"],[5.16,12.9,36.6,1300],["Sona","Galio","Braum","Leona","Annie"]],[["Lillia","Renekton","Ezreal","Malzahar","Zeri","Jinx"],[5.17,13.3,36.2,1410],["Leona","Galio","Dr. Mundo","Sona","Alune"]],[["Braum","Garen","Renekton","Lux","Varus"],[5.19,12,36.2,1383],["Sona","Leona","Alune","Ekko","Illaoi"]],[["Nasus","Bard","Draven","Varus","Zoe"],[5.28,14.8,34.5,945],["Galio","Sona","K'Sante","Leona","Smeech"]],[["Renekton","Yone","Kennen","Draven","Karthus"],[5.35,12.1,32.5,1031],["Sona","Leona","Illaoi","Braum","Dr. Mundo"]],[["Braum","Nasus","Yone","Elise","Zoe"],[5.4,13.3,32.7,1182],["Sona","K'Sante","Leona","Galio","Mel"]],[["Renekton","Ahri","Draven","Katarina","Yunara"],[5.45,12,31.7,856],["Illaoi","Garen","Leona","Sona","Galio"]],[["Braum","Karthus","Aurora","Lillia","Camille"],[5.45,9.1,31.9,921],["Olaf","Swain","Sona","Leona","Yorick"]]];
+function collabGroupName(i){return i>=41?"今場合作（OP.GG 補錄 "+String.fromCharCode(65+i-41)+"）":"今場係第 "+i+" 組";}
+function beginnerSnapshot(roster){
+ const sig=a=>a.slice().sort().join("|");
+ return OP_COLLAB_SAMPLE.find(([a])=>sig(a)===sig(roster));
+}
+function beginnerItems(u,role){
+ if(!u)return [];
+ return FILM_GEAR[u]?.slice(2)||routeGearRow(u,role==="坦裝"?"主坦":"主C")?.[2]||
+   (role==="坦裝"?["Gargoyle Stoneplate","Warmog's Armor","Spirit Visage"]:[]);
+}
+function beginnerVariants(board,roster,lvl,roles,d,sample){
+ const start=countTraits(board,roster), group=new Set(roster), protects=new Set([roles.carry,roles.tank]);
+ const pickPool=[...new Set(roster.concat(sample?.[2]||[],d.board,
+ ["Yorick","Taric","Elise","Sett","Annie","Braum","Galio","Swain","Lillia","Neeko","Ziggs","Kennen","Karthus","Lucian","Bard","Jax","Lux","Illaoi","Olaf","Vi","Lulu","Ezreal","Kayn","Zoe","Varus","Katarina","Camille"]))].filter(u=>routeAt(u,lvl)&&!board.includes(u));
+ const beforeFront=board.filter(routeFront).length, old=new Set(start.active);
+ const temp=board.filter(u=>!protects.has(u));
+ let scores=[];
+ for(const out of temp)for(const u of pickPool){
+   const next=board.map(v=>v===out?u:v), after=countTraits(next,roster);
+   const on=after.counts["合作"];
+   const front=next.filter(routeFront).length;
+   if(on>3||!(front>=Math.min(beforeFront,2))||front===next.length)continue;
+   const lost=start.active.filter(t=>!after.active.includes(t));
+   const opened=after.active.filter(t=>!old.has(t));
+   const unrelated=lost.filter(t=>t!=="合作");
+   if(unrelated.length>1||(!opened.length&&unrelated.length))continue;
+   const isCore=next.includes(roles.carry)&&next.includes(roles.tank);
+   const plan=after.active.length*9+opened.length*3+(on===3?8:on*2)+Math.min(front,2)*10+
+     (d.board.includes(u)?6:0)+(sample?.[2]?.includes(u)?2:0)-unitCost(u)*2-unrelated.length*9;
+   scores.push({out,u,next,on,front,opened,lost,plan,isCore});
+ }
+ scores.sort((a,b)=>b.plan-a.plan);
+ const variants=[];
+ const pick=(name,fn)=>{
+   const v=scores.find(x=>fn(x)&&!variants.some(y=>y.u===x.u));
+   if(v)variants.push({...v,name});
+ };
+ pick("見到呢張，可以先用兩星版本",x=>x.on===Math.min(3,start.counts["合作"])&&x.lost.length===0);
+ pick("前排太薄，先補坦",x=>x.front>beforeFront||routeFront(x.u)&&routeFront(x.out)&&x.lost.length===0);
+ if(start.counts["合作"]===3)pick("未齊第三張合作，先穩血",x=>x.on===2&&x.lost.every(t=>t==="合作"));
+ if(!variants.length)pick("冇原定棋時嘅備選",x=>x.lost.length<=1);
+ if(!variants.length&&lvl===5){
+   // A missing carry can be bridged by a different two-star chip, without claiming equal strength.
+   const set=board.filter(x=>x!==roles.tank).flatMap(out=>pickPool.filter(u=>routeFront(u)===routeFront(out)).map(u=>{
+      const next=board.map(x=>x===out?u:x), a=countTraits(next,roster);
+      return {name:"未抽到原定棋：先用兩星打工",out,u,next,on:a.counts["合作"],
+        opened:a.active.filter(t=>!old.has(t)),lost:start.active.filter(t=>!a.active.includes(t))};
+   })).filter(x=>x.on<=3&&x.lost.length<=1)
+   .sort((a,b)=>a.lost.length-b.lost.length||b.opened.length-a.opened.length||+b.next.includes(roles.carry)-+a.next.includes(roles.carry)||unitCost(a.u)-unitCost(b.u));
+   if(set[0])variants.push(set[0]);
+ }
+ return variants.slice(0,2);
+}
+function beginnerGuideHtml(d,roster){
+ const samples=beginnerSnapshot(roster), rr=filmRoles(d.board,roster,d.profile);
+ const ladder=routeStages(d,roster);
+ if(!ladder)return "";
+ const names=xs=>xs.map(u=>esc(zh(u))).join("、");
+ const desc={3:"先上最早買到嘅一隻輸出同一隻前排。有兩星就優先上，唔使一開始就硬追 3 合作。",4:"前排企得穩，先補輸出羈絆。早段見到原定三張合作棋，可以先留一張。",5:"比較原定棋盤同備選。第三隻合作未到，用現成兩星前排／輸出頂住，唔好為湊數花錢大抽。",6:"用第一件成裝穩血。主輸出或者主坦已兩星先轉裝，其他牌只需要一張開羈絆，唔追三星。",7:"決定用邊隻打工升 8。高費合作先放後備；換咗會拆走已升星主力、前排或羈絆，就唔好硬換。",8:"睇血量同棋盤。有兩星核心、前排企得住就儲錢升 9；如果連續大輸，先小抽升星，唔為九羈絆硬升。"};
+ const stageLayout=(board,cur)=>{const front=board.filter(u=>routeFront(u)&&u!==cur.carry), rear=board.filter(u=>!front.includes(u));const show=xs=>xs.map(u=>planChip(u,u===cur.carry?"帶輸出裝":u===cur.tank?"帶坦裝":null,null,roster.includes(u))).join("");return '<p class="note">參考站位：坦放前排，遠程主 C 放後排；近戰輸出放坦旁，唔好一個頂晒。</p><div class="units"><b>前排</b>'+show(front)+'</div><div class="units"><b>輸出／支援</b>'+show(rear)+'</div>';};
+ const startStats=samples?'<p class="note"><a href="https://op.gg/zh-tw/tft/collab" target="_blank" rel="noopener">OP.GG 同組</a> · 19.1c 白金以上快照 · 3 合作 '+samples[1][3].toLocaleString('zh-HK')+' 場，平均 '+samples[1][0].toFixed(2)+'，前四 '+samples[1][2].toFixed(1)+'%。呢啲係成局數字，唔係下面任一棋盤嘅回合勝率。</p>':'';
+ const role=(u,label,early,kind)=>{
+   const e=beginnerItems(u,kind)[0];
+   return '<div class="begin-role"><b>'+(u?champIcon(u):'')+label+'：'+(u?names([u]):'先用已兩星棋')+'</b>'+
+     (early&&early!==u?'<p class="note">未到位：'+names([early])+' 可先打工。</p>':'')+(e?'<div class="swap-itemlist">'+swapGearChip(e)+'</div>':'')+'</div>';
+ };
+ const early=filmRoles(ladder[1].board,roster,d.profile);
+ const primary=d.profile?.[0]||"本站已核對羈絆嘅路線";
+ const intro='<section class="begin-guide"><h4>先認住呢兩隻</h4><div class="begin-rolegrid">'+role(rr.carry,"主輸出",early.carry,"輸出")+role(rr.tank,"主坦",early.tank,"坦裝")+'</div>'+
+ '<p><b>打法：</b>'+esc(primary)+'。用 3 合作過渡，向 9 等解鎖斯米奇；唔使追 5 合作。</p>'+startStats+'</section>';
+ const stages=ladder.map(({lvl,board},i)=>{
+   const old=ladder[i-1]?.board||[], after=ladder[i+1]?.board||(d.ninth?board.concat(d.ninth):board);
+   const add=board.filter(u=>!old.includes(u)), out=old.filter(u=>!board.includes(u)), keep=after.filter(u=>!board.includes(u));
+   const cur=filmRoles(board,roster,d.profile), counts=countTraits(board,roster);
+   const v=(lvl>=4&&lvl<=7?beginnerVariants(board,roster,lvl,cur,d,samples):[]);
+   const swap=v.map(o=>'<article class="begin-variant"><h5>'+o.name+'</h5><div class="units">'+o.next.map(u=>planChip(u,u===o.u?"換上":null,null,roster.includes(u))).join("")+'</div>'+
+     '<p><b>改法：</b>'+names([o.u])+' 換 '+names([o.out])+' · '+o.on+' 合作'+
+       (o.opened.length?' · 開 '+esc(o.opened.join('、')):'')+(o.lost.length?' · 斷 '+esc(o.lost.join('、')):'')+'。</p></article>').join("");
+   const equip=(u,r)=>{const item=beginnerItems(u,r)[0];return u?'<b>'+names([u])+'</b>（'+r+'）'+(item?' '+swapGearChip(item):''):"";};
+   return '<section class="begin-step" data-lesson-panel="'+lvl+'"'+(lvl===3?'':' hidden')+'><h4>'+lvl+' 等 · '+counts.active.length+' 個羈絆</h4><p>'+desc[lvl]+'</p>'+
+     stageLayout(board,cur)+
+     '<p><b>上：</b>'+(add.length?names(add):'沿用上級棋盤')+(out.length?'；<b>換走：</b>'+names(out):'')+'。</p>'+
+     (keep.length?'<p><b>見到先留：</b>'+names(keep)+'（未夠位可放後備）。</p>':'')+
+     '<p>'+[equip(cur.carry,"輸出"),equip(cur.tank,"坦裝")].filter(Boolean).join('　')+'</p>'+
+     (swap?'<details class="guide-fold"><summary class="guide-label">冇齊牌？睇 '+v.length+' 副變體</summary><div class="guide-body">'+swap+'<p class="note">係本站按今場羈絆計算嘅過渡，唔係 OP.GG 回合勝率。換走原定輸出時，只喺替補已兩星而且食到手上裝先用。</p></div></details>':'')+
+     swapMidHtml(lvl,board,d,roster,cur)+'</section>';
+ }).join("");
+ const at9='<section class="begin-step" data-lesson-panel="9" hidden><h4>9 等 · 先解鎖，再收尾</h4><p>'+swap9Text(d.board,roster,d.ninth)+'</p><p>9 等同時開齊 9 個非獨特羈絆打完一場，留 7 金等商店。買到斯米奇，再按下面棋盤換位。</p>'+smeechFinishHtml(d,roster)+'</section>';
+ const nav=[3,4,5,6,7,8,9].map(i=>'<button type="button" data-lesson-level="'+i+'" aria-pressed="'+(i===3?'true':'false')+'">'+i+' 等</button>').join("");
+ return intro+'<section class="formula begin-lesson" data-lesson><h4>跟住等級玩</h4><div class="begin-nav" aria-label="揀目前等級">'+nav+'</div>'+stages+at9+'</section>';
+}
+
 function analysisHtml(roster,title){
   var film=filmOptions(roster), direct=film.find(x=>!x.locked), d=direct||threeCollabSmeech(roster);
   var html='<div class="analysis"><h3>'+esc(title)+'</h3><p class="note">用 3 合作做其中 1 個羈絆，保住你嘅輸出同前排。8 等唔使硬湊九羈絆；升 9 同時開齊九個先解鎖斯米奇。</p>';
@@ -2469,7 +2578,7 @@ function analysisHtml(roster,title){
     var n=d.traits.length;
     var trio=d.board.filter(u=>roster.includes(u));
     var fill=d.ninth;
-    html+=filmGuideHtml(d,roster);
+    html+=beginnerGuideHtml(d,roster);
     html+='<div class="collab-route"><p><b>先留呢 3 隻合作棋：</b> '+trio.map(u=>esc(zh(u))).join("、")+'。呢三隻係原定過渡，唔係鎖死；高費合作可以一換一，唔使上到 4 或 5。</p>'+
       '<p><b>8 等準備：</b> 呢副棋盤開 '+n+' 個非獨特羈絆（3 合作只計 1 個）。'+(n>=9?'已砌齊條件，但 8 等未解鎖。':'呢條路線 8 等先穩住，預留補位；9 等再開第九個。')+'</p>'+
       '<p><b>9 等解鎖：</b> '+(fill?'上 '+esc(zh(fill))+'，開 '+esc(d.newTraits.join("＋"))+'，達到 '+(n+d.newTraits.length)+' 個羈絆。':'保住嗰 9 個羈絆，第 9 格先放非合作棋補前排或輸出。')+' 達標後睇遊戲內解鎖提示，留 7 金買斯米奇。</p></div>'+
@@ -2478,7 +2587,7 @@ function analysisHtml(roster,title){
       '<p class="note">已開羈絆：'+esc(d.traits.join("、"))+'。按 1 星估算，未計你手上徽章；實際以上場棋盤顯示為準。</p>'+
       '<p><b>幾時唔跟：</b> 仲差幾隻、冇錢升 9，或者要拆已升星主力先轉到，就唔好硬追。解完再按實際星級同裝備決定點上斯米奇。</p>';
   }
-  if(d)html+=swapPanel(d,roster)+routeLineupHtml(d,roster)+smeechFinishHtml(d,roster);
+  if(d)html+=swapPanel(d,roster)+collabFold("完整裝備、六人底座同逐級總表",filmGuideHtml(d,roster)+routeLineupHtml(d,roster));
   var old=direct&&d.traits.length<9?threeCollabSmeech(roster):null;
   if(old&&old.traits.length>=9)html+=filmAlternative({...old,roster},"備選：手上棋啱先行 8 等九羈絆");
   const locked=film.find(x=>x.locked);
@@ -2618,7 +2727,13 @@ document.getElementById("collabResult").addEventListener("change",function(e){
   wrap.querySelector("[data-swap-result]").innerHTML=swapResultHtml(p.board,p.roster,p.core,e.target.value,p.known);
 });
 document.getElementById("collabResult").addEventListener("click",function(e){
-  if(e.target.closest("[data-collab-unlock]")) document.getElementById("collabUnlockPlan").open=true;
+  const b=e.target.closest("[data-lesson-level]");
+  if(b){
+    const wrap=b.closest("[data-lesson]"), value=b.dataset.lessonLevel;
+    wrap.querySelectorAll("[data-lesson-level]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+    wrap.querySelectorAll("[data-lesson-panel]").forEach(x=>{x.hidden=x.dataset.lessonPanel!==value;});
+  }
+  if(e.target.closest("[data-collab-unlock]")){const p=document.getElementById("collabUnlockPlan");if(p)p.open=true;}
 });
 
 function renderCollab(){
@@ -2653,10 +2768,10 @@ function renderCollab(){
   });
   if(collabChosen !== null){
     var chosen = COLLAB_GROUPS.filter(function(g){ return g[0] === collabChosen; })[0];
-    if(chosen){ box.innerHTML = analysisHtml(chosen[1], "今場係第 "+chosen[0]+" 組"); return; }
+    if(chosen){ box.innerHTML = analysisHtml(chosen[1], collabGroupName(chosen[0])); return; }
   }
   if(cands.length === 1){
-    box.innerHTML = analysisHtml(cands[0][1], "認到啦 — 今場係第 "+cands[0][0]+" 組");
+    box.innerHTML = analysisHtml(cands[0][1], collabGroupName(cands[0][0]));
     return;
   }
   if(cands.length > 1){
@@ -2664,7 +2779,7 @@ function renderCollab(){
     html += '<div class="warn">仲有 '+cands.length+' 組吻合你揀嘅棋 — 再撳多一隻你見到有 Collab 圖示嘅棋就可以收窄；或者直接撳下面「就係呢組」。認實之後，就會顯示 8／9 等解鎖路線。</div>';
     html += cands.map(function(g){
       var roster = g[1].slice().sort(byCostThenOverlap);
-      return '<div class="cand"><h3>第 '+g[0]+' 組（'+g[1].length+' 隻）</h3><div class="units">' +
+      return '<div class="cand"><h3>'+collabGroupName(g[0])+'（'+g[1].length+' 隻）</h3><div class="units">' +
         roster.map(function(n){ return collabChip(n, collabSel.indexOf(n)>=0, collabSel.indexOf(n)<0); }).join("") +
         '</div><button type="button" class="pickbtn" data-group="'+g[0]+'">就係呢組，睇點湊</button></div>';
     }).join("");
@@ -2679,7 +2794,7 @@ function renderCollab(){
     return;
   }
   /* no match: unrecorded group, manual roster */
-  var mhtml = '<div class="warn">冇任何已收錄組合完全吻合 — 可能係未收錄嘅第 11／37／38 組。請手動補齊：繼續撳齊今場全部有 Collab 圖示嘅棋（5–6 隻），下面照樣幫你分析。</div>';
+  var mhtml = '<div class="warn">呢幾隻暫時唔吻合已收錄名單。再睇一睇遊戲小隊編輯器嘅合作圖示；如果版本有變，可以揀齊 5–6 隻做手動試算。</div>';
   if(collabSel.length >= 3){
     mhtml += analysisHtml(collabSel.slice(), "手動名單（未收錄組合）");
   }else{
