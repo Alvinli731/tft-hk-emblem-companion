@@ -541,6 +541,7 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 .compare-version .usage {margin:6px 0}
 #compareMore[hidden] {display:none}
 </style>
+<style>.collab-keep-list{display:grid;gap:8px}.collab-keep-row{padding:8px 0;border-bottom:1px solid var(--line);min-width:0}.collab-keep-row:last-child{border-bottom:0}.collab-keep-row p{margin:4px 0 0}.collab-keep-row .units{display:flex;flex-wrap:wrap;align-items:center;gap:5px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -2026,9 +2027,37 @@ function smeechTempoHtml(roster,d){
     (d?'<p>為咗解鎖，上面標記嗰三隻見到可留一張就夠；未上場、又唔係解鎖所需嘅合作牌'+(extras.length?'（例如 '+extras.slice(0,2).map(u=>esc(zh(u))).join("、")+'）':'')+'，唔好為佢哋卡利息。</p>':'')+
     '</div>';
 }
+
+function smeechKeepList(roster,d){
+  const planned=new Set(d?.board.filter(u=>roster.includes(u))||[]);
+  const rank={late:0,bridge:1,slot:2};
+  const list=roster.map(u=>{
+    const role=collabRole(u), cost=unitCost(u), lock=!!(UNLOCK_INFO[u]||HARD_UNLOCK_ALL[u]);
+    const gear=Object.values(GEAR).flatMap(g=>g.rows).find(r=>r[0]===u&&(r[1]==="主C"||r[1]==="主坦"));
+    const fits=COMPS.filter(c=>c.units.includes(u)).length;
+    let type,why;
+    if(u!=="Sett"&&u!=="Katarina"&&(gear||(cost>=4&&role!=="湊數")||(cost>=3&&fits>=4))){
+      type="late";
+      why=gear?'有成型陣會用佢做'+gear[1]+'，你本身嗰隊啱先留到尾。'
+        : role==="湊數"?'多副成型陣會用佢補羈絆；對你主陣冇幫助就唔使升。'
+        :'可補'+role+'位；你本身嗰隊啱、升到星先留到尾。';
+    }else if(u!=="Sett"&&u!=="Katarina"&&cost<=3&&(role!=="湊數"||EB.units[u]?.[3]<=2)){
+      type="bridge";why='早嚟兩星可以做'+(role==="主C"||role==="副C"?'打工輸出':'打工前排')+'，真主力到位就換。';
+    }else{
+      type="slot";why=u==="Sett"?'冇專屬增幅就當掛件，唔為佢追三星。':u==="Katarina"?'可用現成兩星過渡，唔為佢改主陣。':'冇其他需要就唔追星，差佢開 3 先留一張。';
+    }
+    if(lock)why='未解鎖唔當買到。'+why;
+    return {u,type,why};
+  }).sort((a,b)=>rank[a.type]-rank[b.type]||unitCost(a.u)-unitCost(b.u));
+  const labels={late:"啱主陣可留到尾",bridge:"前期打工",slot:"湊數用"};
+  return '<div class="formula collab-keep"><h4>今場每隻合作棋點留</h4><div class="collab-keep-list">'+list.map(({u,type,why})=>
+    '<div class="collab-keep-row"><div class="units">'+planChip(u,null,null,false)+
+    '<span class="use '+(type==="late"?"main":"sub")+'">'+labels[type]+'</span>'+
+    (planned.has(u)?'<span class="use useful">解鎖留一張</span>':'')+
+    '</div><p class="note">'+esc(why)+'</p></div>').join("")+'</div></div>';
+}
 function analysisHtml(roster,title){
   var d=threeCollabSmeech(roster);
-  var sel=roster.filter(n=>collabSel.includes(n));
   var html='<div class="analysis"><h3>'+esc(title)+'</h3><p class="note">合作只用嚟湊第 9 個羈絆，唔係你嘅主陣。照打原本副陣，啱位先留呢條後備路。</p>';
   if(!d){
     html+='<p class="collab-route"><b>暫時冇核實到一條安全嘅 3 合作捷徑。</b> 留返原陣，唔好為解鎖硬升。若今場組員未揀齊，可以補埋。</p>';
@@ -2044,7 +2073,7 @@ function analysisHtml(roster,title){
       '<p><b>幾時唔跟：</b> 仲差幾隻、冇錢升 9，或者要拆已升星主力先轉到，就唔好硬追。解完可轉返主陣，斯米奇有位先上。</p>';
   }
   html+=smeechTempoHtml(roster,d);
-  html+=collabFold("核對今場合作名單",'<div class="units">'+roster.map(u=>planChip(u,sel.includes(u)?"已揀":null,null,sel.includes(u))).join("")+'</div>');
+  html+=smeechKeepList(roster,d);
   html+='<p class="note"><a href="https://op.gg/tft/meta-trends/champion/DA_Smeech19" target="_blank" rel="noopener">核對斯米奇解鎖條件</a></p></div>';
   return html;
 }
