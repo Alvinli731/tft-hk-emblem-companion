@@ -754,11 +754,11 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 </div>
 <div class="lineup-toolbar">
 <label>數據／攻略來源<select id="ovSource"><option value="all">全部來源</option><option value="op">OP.GG · 19.1c</option><option value="mt">MetaTFT · 19.1c</option><option value="ac">TFT Academy · 19.1c</option><option value="mao">MaomiTFT · 19.2</option></select></label>
-<label>排序<select id="ovSort"><option value="cover">最多來源提到</option><option value="avg">OP.GG 平均名次</option><option value="top">OP.GG 前四率</option><option value="win">OP.GG 第一率</option></select></label>
+<label>排序<select id="ovSort"><option value="tier" selected>評級高至低（19.1c）</option><option value="cover">最多來源提到</option><option value="avg">OP.GG 平均名次</option><option value="top">OP.GG 前四率</option><option value="win">OP.GG 第一率</option></select></label>
 </div>
 <p class="note" id="overviewCount" role="status"></p>
 <div class="ov-catalog" id="overviewCards" aria-label="陣容列表"></div>
-<p class="note ov-rule">「幾站有列」唔等於幾站投票；陣容按主力／核心羈絆歸類，同家族可以有唔同棋盤。數字按來源同版本分開，唔合併勝率。評級只列已核實嘅來源。OP.GG 同 Academy 為 19.1c；MaomiTFT 有標 19.2，唔當同版評分。</p>
+<p class="note ov-rule">「幾站有列」唔等於幾站投票；陣容按主力／核心羈絆歸類，同家族可以有唔同棋盤。數字按來源同版本分開，唔合併勝率。評級排序：全部來源時取 OP.GG／Academy 已核實嘅 19.1c 較高級別，同級用 OP.GG 均名排；未有評級同情境陣放後。MaomiTFT 19.2 只喺單獨揀佢時用嚟按級排序。</p>
 <div id="ovDock" hidden><div id="ovLevels" hidden></div><div id="ovComparison"></div><div id="legacyLineup" hidden><p id="lineupCount"></p><div id="lineupList"></div><div id="lineupDetail"></div></div></div>
 </section>
 
@@ -3173,6 +3173,14 @@ function ovDiff(a,b){
  const x=new Set(a.units),y=new Set(b.units),same=[...y].filter(u=>x.has(u)),out=[...x].filter(u=>!y.has(u)),ins=[...y].filter(u=>!x.has(u));
  return {same,out,ins,total:new Set([...x,...y]).size};
 }
+const ovTierValue={S:4,A:3,B:2,C:1};
+function ovTierRank(f,source){
+ const ranks=[];
+ if(source==="all"||source==="op")ranks.push(ovTierValue[ovOpGrades.get(f.key)]||0);
+ if(source==="all"||source==="ac")for(const row of f.rows)if(row.source==="ac")ranks.push(ovTierValue[row.tier]||0);
+ if(source==="mao"&&f.rows.some(r=>r.source==="mao"&&ovMaoGradeTitles.has(r.title)))ranks.push(3);
+ return Math.max(0,...ranks);
+}
 let ovShown=[],ovFocus="";
 function ovRender(reset=true){
  const source=ovSource.value,q=compareNormal(ovQuery.value).replace(/\s+/g,""),style=ovStyle.value,mode=ovSort.value;
@@ -3182,13 +3190,14 @@ function ovRender(reset=true){
  ovShown=[...ovFamily.values()].map(f=>{
   const list=f.rows.filter(r=>source==="all"||r.source===source);
   const rep=list[0],rank=list.find(r=>r.source===rankSource);
-  return {f,rep,list,score:ovMetric(rank,i)};
+  return {f,rep,list,score:ovMetric(rank,i),tier:ovTierRank(f,source),tie:ovMetric(rank,0)};
  }).filter(({f,rep,list})=>{
   if(!rep)return false;
   const tags=list.map(r=>r.style||"").concat(f.guides.map(n=>v2Core(COMPS[n]).reroll?"Reroll":"Fast"));
   return (style==="all"||tags.some(t=>style==="reroll"?t.includes("Reroll"):/Fast|Standard/.test(t)))&&norm([f.key,ovTitle(f),...list.flatMap(r=>[r.title,zhText(r.title),...r.units,...r.units.map(zh),...(r.featured||[]).map(zh),r.style||"",r.style?.replace("Fast ","速")||""])].join(" ")).includes(q);
  }).sort((a,b)=>{
-  if(mode!=="cover"&&a.score!==b.score){
+  if(mode==="tier"){const diff=b.tier-a.tier;if(diff)return diff;const avg=(a.tie??99)-(b.tie??99);if(avg)return avg;}
+  if(mode!=="tier"&&mode!=="cover"&&a.score!==b.score){
    if(a.score===null)return 1;if(b.score===null)return -1;
    return (mode==="avg"?1:-1)*(a.score-b.score);
   }
@@ -3272,7 +3281,11 @@ function overviewBoot(){
   const option=[...ovSort.options].find(x=>x.value===id);
   option.disabled=!choices[ovSource.value];option.textContent=(choices[ovSource.value]?choices[ovSource.value]+" ":"")+label;
  }
- if(!choices[ovSource.value])ovSort.value="cover";
+ const tier=[...ovSort.options].find(x=>x.value==="tier");
+ tier.disabled=ovSource.value==="mt";
+ tier.textContent=ovSource.value==="mao"?"評級高至低（19.2）":ovSource.value==="ac"?"攻略評級高至低（19.1c）":"評級高至低（19.1c）";
+ if(tier.disabled&&ovSort.value==="tier")ovSort.value="avg";
+ if(!choices[ovSource.value]&&!["tier","cover"].includes(ovSort.value))ovSort.value="tier";
  ovRender();
 }
 for(const control of [ovSource,ovSort])control.addEventListener("change",overviewBoot);
