@@ -1,0 +1,2363 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>TFT 徽章局助手 V2</title>
+<link rel="stylesheet" href="v2.css">
+<link rel="stylesheet" href="emblem-board.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f2f0fa; --bg2:#e7e2f7; --card:#ffffff; --card2:#f7f5ff;
+    --ink:#1d1836; --muted:#5d5680; --line:#d9d2f2;
+    --accent:#6d28d9; --accent-ink:#ffffff; --gold:#b45309;
+    --sel-bg:#ede9fe; --sel-line:#6d28d9;
+    --warn-bg:#fff7e6; --warn-line:#d97706; --warn-ink:#7c4a03;
+    --good:#047857; --bad:#b91c1c;
+    --shadow:0 10px 28px rgba(76,29,149,.14);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d0a1f; --bg2:#171133; --card:#1b1540; --card2:#221a52;
+      --ink:#f1edff; --muted:#a79fd0; --line:#352b6e;
+      --accent:#a78bfa; --accent-ink:#1d1145; --gold:#fbbf24;
+      --sel-bg:#2e2170; --sel-line:#a78bfa;
+      --warn-bg:#3a2a08; --warn-line:#f59e0b; --warn-ink:#fde68a;
+      --good:#34d399; --bad:#f87171;
+      --shadow:0 12px 32px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important;animation:none!important} }
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    background:
+      radial-gradient(900px 420px at 85% -80px, rgba(217,70,239,.28), transparent 60%),
+      radial-gradient(800px 420px at 5% -60px, rgba(56,189,248,.25), transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 84px);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:20px 16px 8px}
+  header h1{font-size:clamp(28px,6vw,42px);font-weight:900;letter-spacing:.02em;margin:4px 0 6px;line-height:1.15}
+  header h1 .prism{background:linear-gradient(90deg,#38bdf8,#a78bfa,#f472b6,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 14px;font-weight:500}
+  .principle{
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px 14px;font-size:15px;line-height:1.55;box-shadow:var(--shadow);
+  }
+  .principle b{color:var(--accent)}
+  .step{margin:26px 0 12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .step .no{
+    display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;
+    background:var(--accent);color:var(--accent-ink);font-weight:900;font-size:16px;flex:none;align-self:center;
+  }
+  .step h2{font-size:21px;font-weight:900;margin:0}
+  .step p{margin:0;color:var(--muted);font-size:14px}
+
+  /* selection bar (scrolls away with the page, never sticky) */
+  .selbar{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:var(--card);border:1.5px solid var(--sel-line);border-radius:var(--radius);
+    padding:10px 12px;box-shadow:var(--shadow);margin-bottom:14px;
+  }
+  .slots{display:flex;gap:8px;flex:1;min-width:0;flex-wrap:wrap}
+  .slot{
+    min-height:44px;display:inline-flex;align-items:center;gap:6px;
+    border:1.5px dashed var(--line);border-radius:12px;padding:6px 12px;
+    color:var(--muted);font-size:14px;font-weight:700;background:var(--card2);
+  }
+  .slot.filled{border-style:solid;border-color:var(--sel-line);background:var(--sel-bg);color:var(--ink)}
+  .slot button{
+    border:0;background:transparent;color:var(--bad);font-size:17px;font-weight:900;cursor:pointer;
+    min-width:32px;min-height:32px;padding:0;line-height:1;
+  }
+  .count{font-weight:900;font-size:16px;white-space:nowrap}
+  .clearbtn{
+    min-height:44px;padding:8px 18px;border-radius:12px;cursor:pointer;
+    border:1.5px solid var(--line);background:var(--card2);color:var(--ink);
+    font-family:inherit;font-size:15px;font-weight:700;
+  }
+  .clearbtn:disabled{opacity:.4;cursor:default}
+  .limitmsg{width:100%;color:var(--bad);font-size:14px;font-weight:700;display:none}
+  @media(max-width:639px){
+    .selbar{display:grid;grid-template-columns:1fr auto;align-items:center}
+    .slots{grid-column:1/-1}
+    .limitmsg{grid-column:1/-1}
+  }
+  .limitmsg.show{display:block}
+
+  /* emblem picker */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+  @media(min-width:920px){.grid{grid-template-columns:repeat(4,1fr)}}
+  .emblem{
+    position:relative;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink);
+    background:var(--card);border:2px solid var(--line);border-radius:var(--radius);
+    padding:14px 14px 12px;min-height:86px;width:100%;
+    transition:border-color .12s, background .12s, transform .12s;
+  }
+  .emblem:active{transform:scale(.98)}
+  .emblem .zh{font-size:19px;font-weight:900;line-height:1.25;display:block;padding-right:52px}
+  .emblem .en{font-size:12.5px;color:var(--muted);font-weight:500;display:block;margin-top:2px}
+  .emblem .meta{margin-top:9px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .emblem .avg{font-size:12.5px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+  .emblem[aria-pressed="true"]{border-color:var(--sel-line);background:var(--sel-bg);box-shadow:var(--shadow)}
+  .emblem[aria-pressed="true"]::after{
+    content:"✓ 已揀";position:absolute;right:10px;bottom:10px;
+    background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:900;
+    padding:3px 9px;border-radius:999px;
+  }
+  .tier{
+    position:absolute;top:12px;right:12px;min-width:38px;text-align:center;
+    font-size:14px;font-weight:900;padding:3px 8px;border-radius:9px;color:#fff;letter-spacing:.03em;
+  }
+  .t-sp{background:linear-gradient(135deg,#d946ef,#f59e0b)}
+  .t-s{background:#dc2626}.t-a{background:#7c3aed}.t-b{background:#2563eb}
+  .t-c{background:#0f766e}.t-d{background:#78716c}.t-q{background:#57534e}
+  .rare{
+    font-size:11.5px;font-weight:900;color:var(--gold);
+    border:1.5px solid var(--gold);border-radius:999px;padding:1px 8px;
+  }
+  .craft{font-size:11.5px;font-weight:700;color:var(--muted)}
+
+  /* results */
+  .empty{
+    background:var(--card);border:1.5px dashed var(--line);border-radius:var(--radius);
+    padding:26px 18px;text-align:center;color:var(--muted);font-size:16px;line-height:1.7;
+  }
+  .empty b{color:var(--ink)}
+  .warn{
+    background:var(--warn-bg);border:1.5px solid var(--warn-line);color:var(--warn-ink);
+    border-radius:var(--radius);padding:13px 16px;font-size:15.5px;font-weight:700;line-height:1.6;margin-bottom:12px;
+  }
+  .verdict{
+    background:linear-gradient(135deg,#4c1d95,#9d174d);color:#fff;
+    border-radius:var(--radius);padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);
+    font-size:17px;line-height:1.65;
+  }
+  .verdict .vlabel{font-size:12.5px;font-weight:900;letter-spacing:.14em;opacity:.85;display:block;margin-bottom:2px}
+  .verdict b{font-size:20px}
+  .cards{display:grid;gap:12px}
+  @media(min-width:860px){.cards{grid-template-columns:1fr 1fr}.cards .card:first-child{grid-column:1/-1}}
+  .card{
+    background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:16px 18px;box-shadow:var(--shadow);
+  }
+  .card.top{border-color:var(--sel-line);border-width:2.5px}
+  .card-head{display:flex;align-items:flex-start;gap:12px}
+  .rank{
+    flex:none;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    background:var(--card2);border:1.5px solid var(--line);font-size:19px;font-weight:900;
+  }
+  .card.top .rank{background:linear-gradient(135deg,#d946ef,#f59e0b);color:#fff;border:0}
+  .card h3{margin:0;font-size:21px;font-weight:900;line-height:1.3}
+  .besttag{
+    display:inline-block;vertical-align:2px;margin-left:8px;font-size:12px;font-weight:900;color:#fff;
+    background:linear-gradient(135deg,#d946ef,#f59e0b);padding:2px 10px;border-radius:999px;
+  }
+  .play{color:var(--muted);font-size:14px;font-weight:700;margin-top:2px}
+  .score{margin-left:auto;text-align:right;flex:none}
+  .score .num{font-size:26px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1}
+  .score .lbl{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:3px}
+  .stats{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0 4px}
+  .stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:7px 13px;text-align:center;min-width:86px}
+  .stat .v{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
+  .stat .k{font-size:11.5px;color:var(--muted);font-weight:700}
+  .breakdown{font-size:12.5px;color:var(--muted);margin:8px 0 0;font-variant-numeric:tabular-nums}
+  .secttl{font-size:12.5px;font-weight:900;letter-spacing:.1em;color:var(--muted);margin:15px 0 7px}
+  .units{display:flex;flex-wrap:wrap;gap:6px}
+  .unit{display:inline-flex;align-items:center;gap:7px;background:var(--card2);border:1.5px solid var(--line);border-radius:999px;padding:3px 12px 3px 4px;font-size:14px;font-weight:700}
+  .unit img{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:var(--line)}
+  .champ-fallback{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;flex:none;background:var(--accent);color:var(--accent-ink);font-size:15px;font-weight:900;line-height:1}
+  .gear-holder .champ-fallback{width:46px;height:46px;border-radius:12px;font-size:21px}
+  .pool button .champ-fallback{width:46px;height:46px;font-size:21px}
+  .star-row .unit .champ-fallback{width:26px;height:26px;font-size:13px}
+  .lvlrow .unit .champ-fallback{width:25px;height:25px;font-size:13px}
+  @media(max-width:479px){.gear-holder .champ-fallback{width:40px;height:40px;font-size:19px}}
+  .unit .star{font-size:12px;font-weight:900;padding:1px 7px;border-radius:999px;white-space:nowrap}
+  .unit.s3{border-color:#d97706;box-shadow:0 0 0 1px #d97706 inset}
+  .unit.s3 .star{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+  .unit.s2 .star{background:var(--sel-bg);color:var(--accent);border:1px solid var(--sel-line)}
+  .unit.dim{opacity:.62;font-weight:500}
+  .legend{font-size:12.5px;color:var(--muted);margin-top:7px;font-weight:500}
+  .legend .g3{color:#b45309;font-weight:900}
+  @media (prefers-color-scheme: dark){.legend .g3{color:#fbbf24}}
+
+  /* recommended items */
+  .gear{display:grid;gap:9px}
+  .gear-row{display:flex;gap:11px;align-items:flex-start;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .gear-holder{flex:none;width:86px;text-align:center}
+  .gear-holder img{width:46px;height:46px;border-radius:12px;object-fit:cover;background:var(--line)}
+  .gear-holder .hn{font-size:13.5px;font-weight:900;line-height:1.25;margin-top:3px;overflow-wrap:anywhere}
+  .gear-holder .role{font-size:11px;font-weight:900;padding:1px 8px;border-radius:999px;display:inline-block;margin-top:3px;color:#fff}
+  .role.carry{background:#dc2626}.role.tank{background:#2563eb}.role.sub{background:#7c3aed}
+  .gear-items{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .gear-items.two{grid-template-columns:repeat(2,1fr)}
+  .gear-items.one{grid-template-columns:1fr}
+  .gitem{text-align:center;min-width:0}
+  .gitem img{width:44px;height:44px;border-radius:10px;object-fit:cover;background:var(--line)}
+  .gitem .iz{font-size:13px;font-weight:900;line-height:1.3;margin-top:3px}
+  .gitem .ie{font-size:10.5px;color:var(--muted);font-weight:500;line-height:1.25;overflow-wrap:anywhere}
+  @media(max-width:479px){
+    .gear-holder{width:64px}
+    .gear-holder img{width:40px;height:40px}
+    .gitem img{width:38px;height:38px}
+    .gitem .iz{font-size:12px}
+  }
+  .infernote{color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:10px;padding:7px 11px;font-weight:700;font-size:13.5px;margin:0 0 9px}
+
+  /* star targets */
+  .stars{display:grid;gap:8px}
+  .star-row{display:flex;gap:10px;align-items:flex-start}
+  .star-lbl{flex:none;width:74px;font-size:12px;font-weight:900;padding:5px 0;text-align:center;border-radius:9px;margin-top:2px}
+  .star-row .unit{padding:2px 9px 2px 3px;font-size:13.5px}
+  .star-row .unit img{width:26px;height:26px}
+  .star-lbl.l3{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+  .star-lbl.l2{background:var(--sel-bg);color:var(--accent);border:1px solid var(--sel-line)}
+  .star-lbl.l0{background:var(--card2);color:var(--muted);border:1px solid var(--line)}
+  .star-row .units{flex:1;min-width:0}
+  .star-note{font-size:13.5px;color:var(--muted);line-height:1.55;margin:2px 0 0}
+  .star-none{font-size:14px;color:var(--muted);font-weight:700;padding-top:6px}
+  .early-units{margin:6px 0 2px}
+  .usage{display:flex;flex-wrap:wrap;gap:7px}
+  .use{border-radius:999px;padding:6px 13px;font-size:14.5px;font-weight:900;border:1.5px solid}
+  .use.main{background:#dc2626;border-color:#dc2626;color:#fff}
+  .use.sub{background:transparent;border-color:var(--accent);color:var(--accent)}
+  .use.drop{background:transparent;border-color:var(--line);color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px}
+  .tip{margin:14px 0 0;font-size:15px;line-height:1.65;background:var(--card2);border-radius:12px;padding:11px 14px}
+
+  .early{margin-top:14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card2);overflow:hidden}
+  .early summary{cursor:pointer;list-style:none;padding:12px 14px;font-size:15px;font-weight:900;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .early summary::-webkit-details-marker{display:none}
+  .early summary .chev{color:var(--muted);font-size:14px;transition:transform .15s}
+  .early[open] summary .chev{transform:rotate(180deg)}
+  .early-body{padding:2px 14px 14px;font-size:14.5px;line-height:1.65}
+  .early-body .erow{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+  .early-body .elbl{flex:none;width:64px;font-weight:900;color:var(--accent)}
+  .early-body .etxt{flex:1;min-width:0}
+  .early .infer{color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:10px;padding:8px 11px;font-weight:700;margin:4px 0 6px}
+  .early .tempo{font-weight:900}
+  .fewnote{color:var(--muted);font-size:14px;margin:12px 2px 0;line-height:1.6}
+  .grouphead{font-size:18px;font-weight:900;margin:22px 0 6px}
+  .grouphead:first-of-type{margin-top:4px}
+  .groupsub{color:var(--muted);font-size:14px;margin:0 0 12px;line-height:1.6}
+
+  /* tier list */
+  details{
+    background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
+    margin-top:26px;box-shadow:var(--shadow);overflow:hidden;
+  }
+  summary{
+    cursor:pointer;list-style:none;padding:17px 18px;font-size:18px;font-weight:900;min-height:56px;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary .chev{color:var(--muted);font-size:15px;transition:transform .15s}
+  details[open] summary .chev{transform:rotate(180deg)}
+  .tierrows{padding:0 12px 14px}
+  .trow{
+    display:flex;align-items:center;gap:11px;padding:10px 8px;border-top:1px solid var(--line);font-size:15px;
+  }
+  .trow .tier{position:static;flex:none}
+  .trow .nm{font-weight:900}
+  .trow .en{color:var(--muted);font-size:12.5px;font-weight:500}
+  .trow .right{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums;flex:none}
+  .trow .right .a{font-weight:900}
+  .trow .right .k{font-size:11.5px;color:var(--muted)}
+  .trow button{
+    flex:none;min-height:40px;padding:6px 14px;border-radius:10px;cursor:pointer;font-family:inherit;
+    border:1.5px solid var(--sel-line);background:var(--card2);color:var(--accent);font-size:13.5px;font-weight:900;
+  }
+  .trow button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+
+  footer{margin:28px 0 10px;color:var(--muted);font-size:13.5px;line-height:1.75}
+  footer h2{font-size:16px;color:var(--ink);margin:0 0 8px;font-weight:900}
+  footer ul{margin:0;padding-left:20px}
+  footer a{color:var(--accent);font-weight:700}
+
+  .jumpbtn{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 16px);
+    z-index:30;border:0;cursor:pointer;font-family:inherit;
+    background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;
+    font-size:17px;font-weight:900;padding:15px 30px;border-radius:999px;min-height:56px;
+    box-shadow:0 14px 34px rgba(124,58,237,.5);display:none;
+  }
+  .jumpbtn.show{display:block}
+  .use.useful{background:var(--sel-bg);border-color:var(--sel-line);color:var(--accent)}
+  /* tabs */
+  .tabs{display:flex;gap:8px;margin:18px 0 4px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:5px;box-shadow:var(--shadow)}
+  .tabs button{flex:1;min-height:50px;border:0;border-radius:999px;cursor:pointer;font-family:inherit;font-size:16.5px;font-weight:900;background:transparent;color:var(--muted);padding:10px 8px}
+  .tabs button[aria-selected="true"]{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}
+  /* collab */
+  .mech{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);font-size:15.5px;line-height:1.7}
+  .mech p{margin:0 0 10px}.mech p:last-child{margin-bottom:0}
+  .mech b{color:var(--accent)}
+  .tiers3{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+  .tierbox{background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:center}
+  .tierbox .big{font-size:26px;font-weight:900;color:var(--accent);line-height:1.1}
+  .tierbox .sm{font-size:13.5px;color:var(--muted);font-weight:700;line-height:1.5}
+  .costhead{font-size:14px;font-weight:900;color:var(--muted);margin:16px 0 8px;letter-spacing:.06em}
+  .pool{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  @media(min-width:640px){.pool{grid-template-columns:repeat(5,1fr)}}
+  @media(min-width:920px){.pool{grid-template-columns:repeat(7,1fr)}}
+  .pool button{position:relative;cursor:pointer;font-family:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 4px 8px;min-height:92px;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .pool button img{width:46px;height:46px;border-radius:50%;object-fit:cover;background:var(--line)}
+  .pool button .pn{font-size:13px;font-weight:900;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+  .pool button .pc{font-size:11px;font-weight:900;color:var(--gold)}
+  .pool button[aria-pressed="true"]{border-color:var(--sel-line);background:var(--sel-bg);box-shadow:var(--shadow)}
+  .pool button[aria-pressed="true"]::after{content:"✓";position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
+  .cand{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .cand h3{margin:0 0 8px;font-size:17px;font-weight:900}
+  .cand .pickbtn{margin-top:10px;min-height:44px;padding:8px 18px;border-radius:12px;cursor:pointer;border:1.5px solid var(--sel-line);background:var(--card2);color:var(--accent);font-family:inherit;font-size:14.5px;font-weight:900}
+  .unit .cost{font-size:11.5px;font-weight:900;color:var(--gold);white-space:nowrap}
+  .unit.hit{border-color:var(--sel-line);background:var(--sel-bg)}
+  .analysis{background:var(--card);border:2px solid var(--sel-line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+  .analysis h3{margin:0 0 4px;font-size:20px;font-weight:900}
+  .analysis .note{color:var(--muted);font-size:14px;line-height:1.65;margin:6px 0 0}
+  .overlaprow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+  .overlaprow .cn{font-weight:900;font-size:15.5px;min-width:150px}
+  .overlaprow .cn small{display:block;color:var(--muted);font-weight:700;font-size:12.5px}
+  .overlaprow .units{flex:1;min-width:200px}
+  .unlock{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);margin-bottom:12px}
+  .unlock>img{width:72px;height:72px;border-radius:16px;object-fit:cover;flex:none;background:var(--line)}
+  .unlock h3{margin:0 0 4px;font-size:20px;font-weight:900}
+  .unlock p{margin:0 0 8px;font-size:15px;line-height:1.7}
+  .unlock p:last-child{margin-bottom:0}
+  .unlock .cond{font-weight:900;color:var(--accent);font-size:16px}
+  @media(max-width:479px){.unlock>img{width:56px;height:56px}}
+  /* smeech planner */
+  .free3{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
+  @media(min-width:640px){.free3{grid-template-columns:repeat(3,1fr)}}
+  .plansteps{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
+  @media(min-width:640px){.plansteps{grid-template-columns:repeat(3,1fr)}}
+  .planstep{background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.6}
+  .planstep .big{font-size:19px;font-weight:900;color:var(--accent)}
+  .formula{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);margin-bottom:12px}
+  .formula.active{border:2px solid var(--sel-line)}
+  .formula h3{margin:0 0 4px;font-size:19px;font-weight:900}
+  .formula .note{color:var(--muted);font-size:14px;line-height:1.65;margin:6px 0 0}
+  .formula p{font-size:15px;line-height:1.7;margin:8px 0 0}
+  .traitchips{display:flex;flex-wrap:wrap;gap:6px}
+  .traitchip{background:var(--sel-bg);border:1px solid var(--sel-line);color:var(--accent);border-radius:999px;padding:4px 12px;font-size:13.5px;font-weight:900}
+  .unit .tag{font-size:11px;font-weight:900;padding:1px 8px;border-radius:999px;white-space:nowrap;background:linear-gradient(135deg,#d946ef,#f59e0b);color:#fff}
+  .unit .tag.add{background:var(--accent);color:var(--accent-ink)}
+  .unit.new{border-color:#d97706;box-shadow:0 0 0 1.5px #d97706 inset;background:var(--warn-bg)}
+  .unit .tag.new{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+  .addons{display:grid;gap:9px}
+  .addon{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.65}
+  .addon b{color:var(--accent)}
+  .role.fodder{background:#78716c}
+  .carrytag{font-size:11px;font-weight:900;padding:1px 8px;border-radius:999px;display:inline-block;margin-top:3px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+  .carrytag.two{background:var(--sel-bg);color:var(--accent);border:1px solid var(--sel-line)}
+  .carry-note{flex:1;min-width:0;font-size:14px;line-height:1.6;color:var(--muted);font-weight:700;padding-top:8px}
+  .carry-note b{color:var(--warn-ink)}
+  .smeechlink{display:inline-block;margin-top:12px;min-height:44px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--sel-line);background:var(--sel-bg);color:var(--accent);font-size:15px;font-weight:900;text-decoration:none}
+  /* small non-sticky summary above results */
+  .summarybar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:13.5px;font-weight:700;color:var(--muted)}
+  .summarybar .sumtxt{flex:1;min-width:0;line-height:1.5}
+  .summarybar .sumtxt b{color:var(--ink)}
+  .summarybar button{flex:none;min-height:40px;padding:7px 14px;border-radius:10px;cursor:pointer;border:1.5px solid var(--sel-line);background:var(--card);color:var(--accent);font-family:inherit;font-size:13.5px;font-weight:900}
+  /* level-by-level collab plan */
+  .lvlgrid{display:grid;gap:10px;margin-top:10px}
+  @media(min-width:760px){.lvlgrid{grid-template-columns:1fr 1fr}}
+  .lvlcard{background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px}
+  .lvlcard.final{border-color:var(--sel-line)}
+  .lvlhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+  .lvlno{flex:none;min-width:52px;text-align:center;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:900;font-size:16px;padding:6px 10px;border-radius:10px}
+  .lvlhead .lvltitle{font-weight:900;font-size:16px;line-height:1.35;flex:1;min-width:140px}
+  .lvlrow{display:flex;gap:9px;padding:7px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.6}
+  .lvlrow .llbl{flex:none;width:58px;font-weight:900;color:var(--accent);font-size:13px;padding-top:3px}
+  .lvlrow .lbody{flex:1;min-width:0}
+  .lvlrow .unit{padding:2px 9px 2px 3px;font-size:13px}
+  .lvlrow .unit img{width:25px;height:25px}
+  .lvlrow p{margin:5px 0 0}
+  .lvlrow p:first-child{margin-top:0}
+  .lvlrec{background:var(--sel-bg);border:1px solid var(--sel-line);border-radius:10px;padding:9px 12px;font-size:14.5px;font-weight:700;line-height:1.65;margin-top:10px}
+  /* unlock reminders + smeech A/B verdict label */
+  .unit .tag.unlock{background:#b45309;color:#fff}
+  .unit .tag.maybe{background:#78716c;color:#fff}
+  .pool button .unlocktag{position:absolute;top:6px;left:6px;font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;background:#b45309;color:#fff;line-height:1.3}
+  .pool button .unlocktag.maybe{background:#78716c}
+  .unlockwarn{background:var(--warn-bg);border:1.5px solid var(--warn-line);color:var(--warn-ink);border-radius:12px;padding:11px 14px;margin:12px 0 4px;font-size:14.5px;line-height:1.7}
+  .unlockwarn b{font-weight:900}
+  .unlockwarn ul{margin:6px 0 0;padding-left:20px}
+  .slabel{border:2px solid var(--good);background:var(--card2);border-radius:12px;padding:11px 14px;margin:10px 0;font-size:15px;line-height:1.65}
+  .slabel.b{border-color:var(--warn-line);background:var(--warn-bg);color:var(--warn-ink)}
+  .slabel .sbig{font-size:17px;font-weight:900;line-height:1.45}
+  .slabel.a .sbig{color:var(--good)}
+  .slabel .traitchips{margin:8px 0 2px}
+  .slabel p{margin:7px 0 0}
+  .filleropt{display:flex;gap:9px;align-items:flex-start;flex-wrap:wrap;padding:7px 0;border-top:1px dashed var(--line)}
+  .filleropt .freason{flex:1;min-width:180px;font-size:14px;line-height:1.6}
+  .checklist{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0 2px;color:var(--ink)}
+  .checklist .cttl{font-weight:900;font-size:15.5px;margin-bottom:6px}
+  .checklist ul{list-style:none;margin:0;padding:0}
+  .checklist li{padding:5px 0 5px 26px;position:relative;line-height:1.65;font-size:14.5px;border-top:1px dashed var(--line)}
+  .checklist li:first-child{border-top:0}
+  .checklist li::before{content:"□";position:absolute;left:2px;font-weight:900;color:var(--accent)}
+  .checklist .stop{color:var(--bad);font-weight:900}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>TFT <span class="prism">徽章局</span>助手</h1>
+    <p class="sub">Set 19 Prismatic Tour · 19.1c 資料快照（2026-12-13）</p>
+    <p class="eb-source">以下係指定版本嘅參考，唔係即時勝率。更新遊戲後請先對照 <a href="https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/" target="_blank" rel="noopener noreferrer">Riot 版本公告</a>。</p>
+    <div class="share-line"><button type="button" class="pickbtn" id="shareSetup">複製今場配搭連結</button><span id="shareStatus" role="status"></span><input id="shareFallback" aria-label="今場配搭連結" readonly hidden></div>
+    <div class="principle">
+      <span>揀你實際有嘅徽章（最多 6 個）。部份開局有三徽章；普通對局未必有。記住：<b>唔使全部用晒 — 一個做主、一個做副、其他有用就用、唔啱嗰個就放棄</b>，打一套完整強陣好過幾邊唔到岸。</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="工具分頁">
+    <button type="button" role="tab" id="tabBtnEmblem" aria-selected="true" aria-controls="tab-emblem">徽章配搭</button>
+    <button type="button" role="tab" id="tabBtnCollab" aria-selected="false" aria-controls="tab-collab">合作 Collab</button>
+  </nav>
+
+  <section id="tab-emblem" role="tabpanel" aria-labelledby="tabBtnEmblem">
+  <div class="step" id="emblemPickStep"><span class="no">1</span><h2>揀你手上嘅徽章</h2><p>揀 1–6 個徽章 · 撳一下揀，再撳取消</p></div>
+
+  <div class="selbar" aria-live="polite">
+    <div class="slots" id="slots"></div>
+    <span class="count" id="count">已揀 0/6</span>
+    <button class="clearbtn" id="clearBtn" type="button" disabled>清除</button>
+    <div class="limitmsg" id="limitMsg">已經揀滿 6 個 — 先取消一個，先可以再揀。</div>
+  </div>
+
+  <div class="grid" id="emblemGrid"></div>
+  <div id="earlyBoard"></div>
+
+  <div class="step" id="resultStep"><span class="no">2</span><h2>實戰成型陣</h2><p>揀咗徽章即刻計，唔使㩒確認</p></div>
+  <div id="results"></div>
+
+  <details id="tierDetails">
+    <summary>徽章強弱一覽（22 個）<span class="chev">▾</span></summary>
+    <div class="tierrows" id="tierRows"></div>
+  </details>
+
+  </section>
+
+  <section id="tab-collab" role="tabpanel" aria-labelledby="tabBtnCollab" hidden>
+    <div class="step"><span class="no">1</span><h2>合作 Collab 係點玩</h2><p>Collab 冇 8 級；開到 3 Collab 計一個羈絆，係湊 9 羈絆解 斯米奇 嘅關鍵一環</p></div>
+    <div class="mech">
+      <p>每場隨機抽 <b>40 組預設組合</b>其中一組（每組 5–6 隻棋），全場 8 個玩家同一組，嗰啲棋會多咗「合作 Collab」羈絆，原本羈絆保留。索娜係唯一永久 Collab 成員，要解鎖先有。<b>冇 Collab 徽章</b>，唔使諗用徽章湊。</p>
+      <div class="tiers3">
+        <div class="tierbox"><div class="big">3 Collab</div><div class="sm">靈感後 +12% AD/AP</div></div>
+        <div class="tierbox"><div class="big">5 Collab</div><div class="sm">靈感後 +22% AD/AP<br>（最高級，冇 8 級）</div></div>
+      </div>
+      <p>Collab 棋造成或承受傷害累計 8 次就「靈感」，攞上面嘅屬性加成；<b>每累積 7 次靈感（玩家對戰）免費送一隻 Collab 棋複製</b>，送嘅棋費用隨 Stage 升（前期多數 1–2 費，Stage 5 後有機會 4–5 費）。所以前期平平哋開 3 Collab 攞免費棋升星，係最抵嗰步。</p>
+      <p><b>斯米奇要 9 等開 9 個非 Unique 羈絆先解鎖</b>，而 3 隻 Collab 成員開嘅 Collab 羈絆本身就計一個 — 網上面嘅打法就係用今場 Collab 組幫手湊齊嗰 9 個。認咗今場組之後，下面規劃器會按公式棋盤<b>逐個羈絆數清楚</b>，明確標籤係「8 等已夠 9 羈絆，升 9 等隨便上邊隻都解」定係「8 等未夠，9 等要補邊隻棋開邊個羈絆」，唔使自己估。</p>
+    </div>
+
+    <div class="mech" style="margin-top:12px">
+      <p><b>留意：有啲合作棋本身係解鎖棋</b>，開局商店買唔到，要做完條件先出現，低等嗰陣唔好預佢哋在場湊 3 合作：<b>泰貝爾</b>要留安妮追 2 星＋俾 1 件裝先解到（未解到用安妮頂保鑣位）；<b>伊芙琳</b>要 3 名不同 K/DA 或叛徒英雄上場；<b>吉茵珂絲／汎</b>要 7 等先開始計條件，最快 7–8 等入場；<b>弗拉迪米爾</b>要 8 等先解。認咗今場組之後，工具會逐隻提醒你要留邊啲牌、邊隻幾時先入到場。納瑟斯／睿娜妲．格萊斯克／加里歐／星朵拉來源分歧，可能已唔使解鎖，以遊戲內為準。</p>
+    </div>
+
+    <div class="step" id="collabPickStep"><span class="no">2</span><h2>認今場係邊組</h2><p>撳你見到有 Collab 圖示嘅棋（1–6 隻），通常撳 2–3 隻就認到</p></div>
+    <div class="selbar" aria-live="polite">
+      <div class="slots" id="collabSlots"></div>
+      <span class="count" id="collabCount">已揀 0/6</span>
+      <button class="clearbtn" id="collabClear" type="button" disabled>清除</button>
+      <div class="limitmsg" id="collabLimit">已經揀滿 6 隻 — 先取消一隻，先可以再揀。</div>
+    </div>
+    <div id="collabPool"></div>
+    <div class="step"><span class="no">✓</span><h2>今場點湊</h2><p>認到組即刻分析：最平開 3、湊 5 點上、同邊隊陣容重疊</p></div>
+    <div id="ebCollabBoard"></div><div id="collabResult"></div>
+
+    <div class="step" id="smeechStep"><span class="no">3</span><h2>用合作湊 9 羈絆解 斯米奇</h2><p>規劃器：逐個羈絆數清楚，標籤 8 等夠唔夠 9、9 等補邊隻 · 斯米奇 7 費 爵士樂＋殺戮者</p></div>
+    <div class="unlock">
+      <img src="data:image/webp;base64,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" alt="斯米奇">
+      <div>
+        <h3>斯米奇（7 費）</h3>
+        <p class="cond">解鎖條件：9 等或以上 ＋ 一場戰鬥同時開 9 個或以上非 Unique 羈絆</p>
+        <p><b>一定要 9 等，8 等解唔到</b> — 就算 8 等棋盤已經開齊 9 個羈絆，都要升到 9 等打一場先解。分別只係：<b>8 等已夠 9 羈絆</b>嗰陣，升 9 等隨便上邊隻都解，唔使補位；<b>8 等未夠 9 個</b>嗰陣，升 9 等要補一隻指定棋開埋第 9 個羈絆先解到。下面規劃器會按今場組實際計數，俾明確標籤同補位棋名，唔好喺 8 等等解鎖。解鎖後下一間商店最右格保證出現，<b>記得留 7 金買佢</b>。</p>
+        <p><b>未齊料唔好升 9 等：</b>8 等有錢唔代表要即升 — 先數清楚棋盤實際有幾多個羈絆、補位棋留咗喺後備席未、升等錢加留 7 金夠唔夠，逐項核對先好升。下面規劃器每個標籤都有「升 9 等前檢查清單」，跟住做就唔會白升。</p>
+        <p>Unique 單人羈絆唔計（例如 蒙多醫生、婕莉、好運姐 嗰啲專屬羈絆），湊數嗰陣唔好數埋。技能儲 Beats，累計放出 15 Beats 就送一個你未開羈絆嘅徽章（之後門檻提高）— 後期等於免費徽章機，同徽章局疊加好勁。</p>
+      </div>
+    </div>
+    <div class="mech" style="margin-bottom:12px">
+      <p><b>三個「白嫖」羈絆</b>，唔使湊對，係成套公式嘅核心：</p>
+      <div class="free3">
+        <div class="tierbox"><div class="big">梅爾 單開 R&amp;B</div><div class="sm">一隻 梅爾 就計一個羈絆<br>（梅爾 仲帶奧術大師）</div></div>
+        <div class="tierbox"><div class="big">心鋼單開</div><div class="sm">心鋼之聲任意一隻就計一個<br>（伊澤瑞爾／卡桑帝／賽特 等）</div></div>
+        <div class="tierbox"><div class="big">3 Collab</div><div class="sm">場上 3 隻今場 Collab 成員<br>Collab 本身計一個羈絆</div></div>
+      </div>
+      <p><b>公式結構：</b>預先砌一套「6 人口 7 羈絆」底座（已經包 梅爾＋心鋼兩個白嫖位）。底座入面有一隻啱啱係今場 Collab 成員（叫「目標卡」），8 等再上多 2 隻 Collab 成員開 3 Collab，成個 8 人口棋盤實際有幾多個羈絆要逐個數 — 多數係 8 個，要升 9 等補一隻指定棋開第 9 個；有啲組 8 等已經夠 9 個，升 9 等隨便上邊隻都解。規劃器會揀真係湊得齊 9 個嘅上牌組合（最平嗰兩隻有時會令 9 等補乜都唔夠，嗰啲會避開），再俾 A／B 標籤。</p>
+    </div>
+    <div id="smeechPlan"></div>
+    <div class="mech" style="margin-bottom:12px">
+      <p><b>天然夠，唔使公式（A 標籤例子）：</b>打緊爵士樂 吉茵珂絲 陣（吉茵珂絲、梅爾、希瓦娜、悠咪、布郎姆、加里歐、安妮、路西恩 嗰 8 隻本身已經開 9 個羈絆：Ionic Spark、金曲製造機、R&amp;B、奧術大師、主唱、ILLBEATS、要不要來首安可曲、爵士樂、重裝戰士），升 9 等隨便上邊隻都解，唔使補位，解完換 斯米奇 上場。</p>
+      <p><b>解到之後點打：</b>即刻換走補位湊數棋，上 斯米奇；底座棋（梅爾、加里歐、路西恩／巴德）通常本身係爵士樂陣組件，唔使全拆 — 留一隻爵士樂棋配 斯米奇 開 2 爵士樂，全隊按開咗幾多個羈絆加血增傷，唔好解完即刻拆到得返 3–4 個羈絆。裝備俾嗜血者／史特拉克手套／泰坦的決意一類近戰續航裝。湊數棋全部 1 星、唔使俾裝。</p>
+      <p><b>原則：順手先解。</b>開局認組對目標卡，提早留底座共用棋（梅爾、加里歐、斯溫、卡桑帝／伊澤瑞爾，多套公式都用得着）。打緊爵士樂／古典樂／合作相關陣、經濟容許上 9 等、只需要換 1–2 隻湊數棋一回合就值得；要拆散成型陣容、或者血量危險仲硬衝 9 等，就唔好 — 斯米奇 係後期副 C／主 C，唔係翻盤保證。</p>
+    </div>
+
+    <div class="step"><span class="no">4</span><h2>索娜點開</h2><p>Collab 線封頂 · 7 費 Producer＋Collab</p></div>
+    <div class="unlock">
+      <img src="data:image/webp;base64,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" alt="索娜">
+      <div>
+        <h3>索娜（7 費）</h3>
+        <p class="cond">解鎖條件：10 等 ＋ Collab 棋喺玩家對戰靈感 20 次</p>
+        <p>靈感次數好可能係 10 等後先開始計（以遊戲內提示為準），即係升到 10 等之後仲要打幾場儲夠 20 次，唔係全場累計。</p>
+        <p>上場時揀一隊樂團加入 — 心鋼之聲／K/DA／殺五社／True Damage／Ionic Spark 五選一，獲得嗰隊羈絆幫手湊級數；額外 AD 同攻速會轉 AP。</p>
+        <p><b>值唔值得衝：</b>索娜 係順風 win-more 封頂，唔好硬衝 10 等。血量健康＋經濟領先＋今場 Collab 組同你陣容重疊，先考慮上 10 等；唔係嘅話，9 等開 斯米奇 同補強棋盤通常更實際。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <h2>數據來源同說明</h2>
+    <ul>
+      <li>第一率、前四率、平均名次：只引用 <a href="https://op.gg/tft/meta-trends/comps" target="_blank" rel="noopener">OP.GG 19.1c 一般排位成型陣</a>同名陣容家族（全球白金以上、最近 72 小時、12/13 擷取；全站樣本唔等於個別陣容樣本）。<a href="https://www.metatft.com/comps" target="_blank" rel="noopener">MetaTFT</a> 用嚟對照一般 Meta；<a href="https://tftacademy.com/tierlist/comps" target="_blank" rel="noopener">TFT Academy</a> 用嚟睇打法。三站唔混算；冇三徽章開局或逐級棋盤專屬勝率。</li>
+      <li>配搭分 = 陣容強度（平均名次越低越高分）+ 徽章配合（你嘅徽章係該隊第 1 想要加最多分，其次遞減）+ 主徽章強度加成。每張卡有分項數字，唔係黑箱。</li>
+      <li>徽章平均名次有倖存者偏差：徽章通常喺陣容成型先會上場，數字會靚過實際，只作強弱參考，唔好當保證。</li>
+      <li>「稀有」= 冇合成配方，開局或者增幅先攞到；其餘徽章可以用金鏟／平底鍋合成。</li>
+      <li>Hyperpop 徽章樣本太細，Tier 未定，平均名次只作參考。</li>
+      <li>前期過渡（前期棋子、Stage 2/3/4 打法、升人口／抽牌節奏）嚟自 TFT Academy 各陣容頁嘅 Early Units 同 Stage 提示（Patch 19.1b，2026-12-12 收集）；標明推斷嘅隊係 Academy 未有專頁，按同類陣容節奏推斷，唔係官方數據。心鋼之聲 賽特 需要 hero augment，Academy 評 X 級。</li>
+      <li>推薦裝備（主C／主坦／副C 配裝）嚟自 TFT Academy 各陣容頁嘅實際配裝同 Item Priority（Patch 19.1b）；迅捷先鋒 凱爾、殺五社 凱爾、海灘流行樂 塔莉雅 速9 三隊 Academy 未有專頁，裝備標明推斷建議。裝備繁中名對照 MetaBot zh_TW 合成表。</li>
+      <li>升星目標：重抽隊三星主C 跟 Academy Stage 提示（Hyperpop 四隻、賈克斯、維爾戈、達瑞文、馬爾札哈、賽特 等）；速8／速9 隊唔追三星、四五費兩星就夠，部分係按玩法常識推斷。</li>
+      <li>合作 Collab：40 組預設組合、3／5 級效果（+12%／+22%）、每 7 次靈感送複製，嚟自 TFTraits Collab 頁同 OP.GG Set 19（Patch 19.1c）；斯米奇 解鎖（9 等＋9 個非 Unique 羈絆）、索娜 解鎖（10 等＋靈感 20 次）經 OP.GG、PivotTFT 交叉核對。第 11／37／38 組名單未核實，工具容許手動補齊；索娜 靈感係咪 10 等後先計未實機核實，以遊戲內提示為準。</li>
+      <li>用 Collab 湊 9 羈絆解 斯米奇 嘅公式（F1–F3 底座、目標卡、兜底掛件）嚟自「手刃猫咪TFT」兩條影片：<a href="https://youtu.be/fZVZ4PMbbGU" target="_blank" rel="noopener">簡化版（2:53）</a>、<a href="https://youtu.be/jBTsGkbz2JI" target="_blank" rel="noopener">詳細版（6:56）</a>，羈絆數逐套驗算，9 等門檻經 OP.GG、Mobalytics 核實。影片 F4 組（目標卡 犽凝／慨影／拉克絲）底座名單未交代、未核實，工具改用兜底打法，唔亂砌；影片聲稱四套覆蓋 40 組入面 35 組，已知冇目標卡嘅第 2、4、6、12、28 組用兜底公式。</li>
+      <li>合作主力分級（主C／副C／主坦／湊數）同適用裝備：按 OP.GG 陣容主C、MID.GG 棋子平均名次、TFT Academy 實配裝整理（Patch 19.1c）；英雄中文名用台服正式譯名（OP.GG 繁中版核對）。</li>
+      <li>合作逐級棋盤（3–9 等每級成副棋盤用邊幾隻、新加／換走邊隻、開幾多合作同羈絆、留邊啲牌、升等定抽牌）係按今場組員費用、主力分級、解鎖時機同斯米奇公式自動生成嘅打法建議，唔係官方數據；實際要按血量、經濟同商店嚟調整。解鎖棋（泰貝爾留安妮 2 星＋裝、伊芙琳湊 3 隻 K/DA／叛徒、吉茵珂絲／汎 7 等先計條件、弗拉迪米爾 8 等）未解到之前唔計入 3 合作數；納瑟斯／睿娜妲．格萊斯克／加里歐／星朵拉係咪仲要解鎖來源分歧（遊戲檔案列為解鎖棋，OP.GG 繁中版未顯示條件），可能已唔使解鎖，以遊戲內為準。</li>
+      <li>斯米奇羈絆計數：只計已啟動嘅非 Unique 羈絆，心鋼之聲／R&amp;B 1 隻即啟動，合作／海灘流行樂／Ionic Spark／殺五社／搖滾樂／True Damage 要 3 隻，K/DA 計星等總和要 3（規劃按湊數棋 1 星計），其餘 2 隻啟動；棋子羈絆表嚟自遊戲檔案（tft.ninja Patch 19.1）同 OP.GG 繁中版交叉核對。A／B 標籤係按「底座 6 隻＋2 隻今場合作棋」公式棋盤計，你實際棋盤唔同，羈絆數會唔同，要按同一方法自己數一次。</li>
+      <li>3–4 等「開局最多羈絆」搜尋 1–2 費棋；5–9 等係由前一級延伸嘅過渡建議。棋費、解鎖與羈絆門檻對照 <a href="https://op.gg/tft/set/19" target="_blank" rel="noopener">OP.GG Set 19</a>，片中四等陣容另有原片連結。數據為 19.1c、2026-12-13 快照，唔係實戰模擬或即時數據。</li>
+    </ul>
+  </footer>
+</div>
+
+<button class="jumpbtn" id="jumpBtn" type="button">睇推薦陣容 ↓</button>
+
+<script src="icons.js"></script>
+<script src="v2.js"></script>
+<script src="emblem-data.js"></script>
+<script src="emblem-board.js"></script>
+<script>
+var EMBLEMS = [
+  {en:"Slayer",        zh:"殺戮者",     tier:"S+", avg:3.33, craft:true},
+  {en:"Choreographer", zh:"編舞者",     tier:"S",  avg:3.47, craft:false},
+  {en:"Juggernaut",    zh:"重裝戰士",   tier:"S",  avg:3.66, craft:false},
+  {en:"Hitmaker",      zh:"金曲製造機", tier:"A",  avg:3.40, craft:true},
+  {en:"Bodyguard",     zh:"保鑣",       tier:"A",  avg:3.85, craft:true},
+  {en:"Frontman",      zh:"主唱",       tier:"A",  avg:3.84, craft:true},
+  {en:"Prodigy",       zh:"不世之才",   tier:"A",  avg:3.90, craft:true},
+  {en:"Swiftstriker",  zh:"迅捷先鋒",   tier:"B",  avg:3.84, craft:true},
+  {en:"Manager",       zh:"經紀人",     tier:"B",  avg:3.96, craft:false},
+  {en:"Pentakill",     zh:"殺五社",     tier:"B",  avg:3.96, craft:true},
+  {en:"Rock",          zh:"搖滾",       tier:"B",  avg:3.92, craft:true},
+  {en:"IllBeats",      zh:"ILLBEATS",   tier:"B",  avg:4.04, craft:true},
+  {en:"Beach Pop",     zh:"海灘流行樂", tier:"B",  avg:4.05, craft:true},
+  {en:"Renegade",      zh:"叛徒",       tier:"C",  avg:4.06, craft:true},
+  {en:"Arcanist",      zh:"奧術大師",   tier:"C",  avg:4.07, craft:true},
+  {en:"K/DA",          zh:"K/DA",       tier:"C",  avg:4.15, craft:true},
+  {en:"True Damage",   zh:"True Damage",tier:"C",  avg:4.16, craft:false},
+  {en:"Jazz",          zh:"爵士樂",     tier:"C",  avg:4.19, craft:false},
+  {en:"Heartsteel",    zh:"心鋼之聲",   tier:"D",  avg:4.13, craft:true},
+  {en:"Classical",     zh:"古典樂",     tier:"D",  avg:4.17, craft:true},
+  {en:"Ionic Spark",   zh:"Ionic Spark",tier:"D",  avg:4.27, craft:true},
+  {en:"Hyperpop",      zh:"Hyperpop",   tier:"?",  avg:3.38, craft:false, smallSample:true}
+];
+
+var COMPS = [
+  {name:"重裝戰士 Ashe", play:"6級重抽", avg:4.14, win:9.7, top4:58.6,
+   units:["Ashe","Annie","Lulu","Taric","Zac","Syndra","Ziggs","Yorick"],
+   wants:["Choreographer","Hyperpop","Beach Pop"],
+   tip:"今版最穩，6級抽 Ashe 三星，編舞者徽章俾前排升羈絆。"},
+  {name:"古典樂 Jhin", play:"速8", avg:4.22, win:15.2, top4:55.4,
+   units:["Jhin","Thresh","Vladimir","Mel","Galio","K'Sante","Nasus","Lucian","Smeech"],
+   wants:["Slayer","Hitmaker","Choreographer","Bodyguard","Frontman"],
+   tip:"殺戮者徽章俾 Jhin 或 Vladimir 爆發最高，速8成型。"},
+  {name:"迅捷先鋒 Kayle", play:"速8", avg:4.24, win:9.8, top4:56.4,
+   units:["Kayle","Yorick","Mel","Locke","Galio","Bard","Swain","Olaf","Smeech"],
+   wants:["Slayer","Jazz","Rock","Pentakill","Swiftstriker"],
+   tip:"殺戮者＋爵士樂雙徽章係天胡開局，速8搵 Kayle。"},
+  {name:"Hyperpop Ziggs", play:"5級重抽", avg:4.32, win:18.6, top4:52.4,
+   units:["Ziggs","Kobuko","Seraphine","Teemo","Lulu","Tristana","Garen","Swain"],
+   wants:["Choreographer","Arcanist","Frontman"],
+   tip:"5級慢慢抽，編舞者徽章俾 Kobuko。"},
+  {name:"保鑣 Jax", play:"6級重抽", avg:4.35, win:18.0, top4:51.2,
+   units:["Jax","Seraphine","Nasus","Kennen","Lillia","Leona","K'Sante","Vi"],
+   wants:["Juggernaut","Manager","K/DA","Classical"],
+   tip:"重裝戰士＋經紀人雙徽章完美配合，6級抽 Jax。"},
+  {name:"殺戮者 Viego", play:"7級重抽", avg:4.36, win:11.6, top4:52.4,
+   units:["Viego","Briar","Amumu","Yasuo","Yone","Camille","Kayn"],
+   wants:["Heartsteel","Choreographer"],
+   tip:"7級抽 Viego，心鋼徽章外加開羈絆。"},
+  {name:"叛徒 Qiyana", play:"6級重抽", avg:4.38, win:11.7, top4:52.5,
+   units:["Qiyana","Gragas","Evelynn","Graves","Ekko","K'Sante","Kennen"],
+   wants:["Renegade","True Damage","Prodigy"],
+   tip:"叛徒徽章升羈絆級數，6級抽 Qiyana。"},
+  {name:"重裝戰士 Vayne", play:"速8", avg:4.38, win:9.7, top4:54.9,
+   units:["Vayne","Graves","Zac","Pyke","Twisted Fate","Yorick","Gnar","Olaf","Taric"],
+   wants:["IllBeats","Renegade"],
+   tip:"叛徒徽章俾 Vayne，速8成型。"},
+  {name:"重裝戰士 Draven", play:"7級重抽", avg:4.39, win:13.8, top4:51.6,
+   units:["Draven","Kai'Sa","Braum","Yorick","Gragas","Gnar","Olaf"],
+   wants:["IllBeats","Juggernaut"],
+   tip:"7級抽 Draven。"},
+  {name:"編舞者 Ahri", play:"速8", avg:4.42, win:12.5, top4:53.3,
+   units:["Ahri","Garen","Alune","Leona","Yone","Malzahar","K'Sante","Viego"],
+   wants:["Choreographer","Prodigy"],
+   tip:"編舞者徽章俾 Alune／Leona，速8。"},
+  {name:"殺五社 Kayle", play:"速8", avg:4.43, win:10.9, top4:51.0,
+   units:["Kayle","Yorick","Mordekaiser","Locke","Viego","Swain","Karthus","Gnar","Olaf"],
+   wants:["Choreographer","Pentakill","Slayer"],
+   tip:"殺五社垂直陣，速8。"},
+  {name:"爵士樂 Jinx", play:"速8", avg:4.45, win:8.9, top4:51.5,
+   units:["Jinx","Shyvana","Mel","Yuumi","Smeech","Galio","Braum","Lucian","Annie"],
+   wants:["Jazz","Arcanist"],
+   tip:"爵士徽章升羈絆，速8搵 Jinx。"},
+  {name:"不世之才 Malzahar", play:"7級重抽", avg:4.48, win:12.3, top4:49.8,
+   units:["Malzahar","Amumu","Alune","Ekko","Braum","Lux","Neeko"],
+   wants:["Prodigy","Choreographer"],
+   tip:"7級抽 Malzahar。"},
+  {name:"奧術大師 Aurora", play:"速8", avg:4.49, win:10.8, top4:51.8,
+   units:["Aurora","Alistar","Locke","Mel","Pyke","Galio","Bard","Swain"],
+   wants:["Arcanist"],
+   tip:"TFT Academy 評 A 級，速8 AP 陣。"},
+  {name:"Ionic Spark Jinx", play:"速8", avg:4.49, win:12.7, top4:48.6,
+   units:["Jinx","Shyvana","Gwen","Miss Fortune","Leona","Tibbers","Annie","Aurora","Elise"],
+   wants:["Arcanist","Ionic Spark"],
+   tip:"奧術徽章先係關鍵，Ionic Spark 徽章價值低。"},
+  {name:"海灘流行樂 Graves", play:"速8", avg:4.54, win:8.9, top4:50.0,
+   units:["Graves","Zac","Taliyah","Nunu","Pyke","Renekton","Taric","Syndra","Zoe"],
+   wants:["Beach Pop"],
+   tip:"海灘徽章俾 Taliyah／Yuumi。"},
+  {name:"海灘流行樂 Taliyah", play:"速9", avg:4.57, win:9.6, top4:49.2,
+   units:["Taliyah","Graves","Zac","Yuumi","Pyke","Renekton","Illaoi","Zoe","Taric"],
+   wants:["Beach Pop"],
+   tip:"速9上限陣，要經濟好先玩。"},
+  {name:"心鋼之聲 Sett", play:"5級重抽", avg:4.40, win:17.0, top4:53.0,
+   units:["Sett","Leona","Aphelios","K'Sante","Kayn","Alune","Yone","Ezreal"],
+   wants:["Frontman","Prodigy"],
+   tip:"主唱徽章最佳去向，5級抽 Sett。"}
+];
+
+var TIER_BONUS = {"S+":12,"S":10,"A":7,"B":4,"C":1,"D":-4,"?":3};
+var FIT_POINTS = [34,22,14,9,9];
+var WEAK = ["Ionic Spark","Classical","Heartsteel"];
+var byEn = {};
+EMBLEMS.forEach(function(e){ byEn[e.en]=e; });
+
+var selected = []; // array of en names, max 6
+
+function tierClass(t){ return t==="S+"?"t-sp":t==="S"?"t-s":t==="A"?"t-a":t==="B"?"t-b":t==="C"?"t-c":t==="D"?"t-d":"t-q"; }
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+var CHAMP_ZH = {"Ahri":"阿璃","Akali":"阿卡莉","Alistar":"亞歷斯塔","Alune":"亞盧妮","Amumu":"阿姆姆","Annie":"安妮","Aphelios":"亞菲利歐","Ashe":"艾希","Aurora":"歐羅拉","Bard":"巴德","Baron Nashor":"巴龍納什","Braum":"布郎姆","Briar":"布蕾爾","Camille":"卡蜜兒","Dr. Mundo":"蒙多醫生","Draven":"達瑞文","Ekko":"艾克","Elise":"伊莉絲","Evelynn":"伊芙琳","Ezreal":"伊澤瑞爾","Galio":"加里歐","Garen":"蓋倫","Gnar":"吶兒","Gragas":"古拉格斯","Graves":"葛雷夫","Gwen":"關","Illaoi":"伊羅旖","Jax":"賈克斯","Jhin":"燼","Jinx":"吉茵珂絲","K'Sante":"卡桑帝","Kai'Sa":"凱莎","Karthus":"卡爾瑟斯","Katarina":"卡特蓮娜","Kayle":"凱爾","Kayn":"慨影","Kennen":"凱能","Kobuko":"柯布柯","Leona":"雷歐娜","Lillia":"莉莉亞","Locke":"洛克","Lucian":"路西恩","Lulu":"露璐","Lux":"拉克絲","Malzahar":"馬爾札哈","Mel":"梅爾","Miss Fortune":"好運姐","Mordekaiser":"魔鬥凱薩","Nasus":"納瑟斯","Neeko":"妮可","Nidalee":"奈德麗","Nunu":"努努和威朗普","Olaf":"歐拉夫","Pyke":"派克","Qiyana":"姬亞娜","Rakan":"銳空","Rell":"銳兒","Renata Glasc":"睿娜妲．格萊斯克","Renekton":"雷尼克頓","Samira":"煞蜜拉","Senna":"姍娜","Seraphine":"瑟菈紛","Sett":"賽特","Shyvana":"希瓦娜","Smeech":"斯米奇","Sona":"索娜","Swain":"斯溫","Syndra":"星朵拉","Taliyah":"塔莉雅","Taric":"塔里克","Teemo":"提摩","Thresh":"瑟雷西","Tibbers":"泰貝爾","Tristana":"崔絲塔娜","Twisted Fate":"逆命","Varus":"法洛士","Vayne":"汎","Vi":"菲艾","Viego":"維爾戈","Vladimir":"弗拉迪米爾","Xayah":"剎雅","Yasuo":"犽宿","Yone":"犽凝","Yorick":"約瑞科","Yunara":"尤娜拉","Yuumi":"悠咪","Wukong":"悟空","Lee Sin":"李星","Janna":"珍娜","Zac":"札克","Zeri":"婕莉","Ziggs":"希格斯","Zoe":"柔依"};
+function zh(name){ return CHAMP_ZH[name] || name; }
+var ZH_KEYS = Object.keys(CHAMP_ZH).sort(function(a,b){ return b.length-a.length; });
+function zhText(s){
+  if(!s) return s;
+  ZH_KEYS.forEach(function(k){ s = s.split(k).join(CHAMP_ZH[k]); });
+  return s;
+}
+
+
+/* ---------- emblem picker ---------- */
+var grid = document.getElementById("emblemGrid");
+EMBLEMS.forEach(function(e){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "emblem"; b.dataset.en = e.en;
+  b.setAttribute("aria-pressed","false");
+  b.setAttribute("aria-label", e.zh + "徽章 " + e.en + " " + e.tier + " 級");
+  b.innerHTML =
+    '<span class="tier '+tierClass(e.tier)+'">'+e.tier+'</span>' +
+    '<span class="zh">'+esc(e.zh)+'</span>' +
+    '<span class="en">'+esc(e.en)+' Emblem</span>' +
+    '<span class="meta"><span class="avg">平均名次 '+e.avg.toFixed(2)+(e.smallSample?"（樣本太細）":"")+'</span>' +
+    (e.craft ? '<span class="craft">可合成</span>' : '<span class="rare">稀有 · 不可合成</span>') +
+    '</span>';
+  b.addEventListener("click", function(){ toggle(e.en); });
+  grid.appendChild(b);
+});
+
+/* ---------- tier list ---------- */
+var tierOrder = {"S+":0,"S":1,"A":2,"B":3,"C":4,"D":5,"?":6};
+var sortedEmblems = EMBLEMS.slice().sort(function(a,b){
+  return tierOrder[a.tier]-tierOrder[b.tier] || a.avg-b.avg;
+});
+var tierRows = document.getElementById("tierRows");
+sortedEmblems.forEach(function(e){
+  var row = document.createElement("div");
+  row.className = "trow";
+  row.innerHTML =
+    '<span class="tier '+tierClass(e.tier)+'">'+e.tier+'</span>' +
+    '<span><span class="nm">'+esc(e.zh)+'</span> <span class="en">'+esc(e.en)+'</span>' +
+    (e.craft ? '' : ' <span class="rare">稀有</span>') + '</span>' +
+    '<span class="right"><span class="a">'+e.avg.toFixed(2)+'</span><br><span class="k">平均名次'+(e.smallSample?" · 樣本太細":"")+'</span></span>';
+  var btn = document.createElement("button");
+  btn.type="button"; btn.textContent="揀"; btn.dataset.en=e.en;
+  btn.setAttribute("aria-pressed","false");
+  btn.setAttribute("aria-label","揀"+e.zh+"徽章");
+  btn.addEventListener("click", function(){ toggle(e.en); });
+  row.appendChild(btn);
+  tierRows.appendChild(row);
+});
+
+/* ---------- selection logic ---------- */
+var limitMsg = document.getElementById("limitMsg");
+function toggle(en){
+  var i = selected.indexOf(en);
+  if(i >= 0){ selected.splice(i,1); limitMsg.classList.remove("show"); }
+  else{
+    if(selected.length >= 6){
+      limitMsg.classList.add("show");
+      document.querySelector(".selbar").scrollIntoView({block:"nearest"});
+      return;
+    }
+    selected.push(en); limitMsg.classList.remove("show");
+  }
+  render();
+}
+document.getElementById("clearBtn").addEventListener("click", function(){
+  selected = []; limitMsg.classList.remove("show"); render();
+});
+
+/* ---------- scoring ---------- */
+function scoreComp(comp){
+  var matched = []; // {en, wantRank}
+  comp.wants.forEach(function(w, idx){
+    if(selected.indexOf(w) >= 0) matched.push({en:w, rank:idx});
+  });
+  var base = (5 - (EB.stats[EB_MATCH[comp.name]]?.[0] ?? comp.avg)) * 30;
+  var fit = 0;
+  matched.forEach(function(m){ fit += FIT_POINTS[Math.min(m.rank, FIT_POINTS.length-1)]; });
+  var mainBonus = matched.length ? TIER_BONUS[byEn[matched[0].en].tier] : 0;
+  return {comp:comp, matched:matched, base:base, fit:fit, mainBonus:mainBonus,
+          total: base + fit + mainBonus};
+}
+
+function usageHtml(scored, external){
+  if(external){
+    return selected.map(function(en){
+      return '<span class="use sub">外加唔靠 · '+esc(byEn[en].zh)+'</span>';
+    }).join("");
+  }
+  var mainEn = scored.matched.length ? scored.matched[0].en : null;
+  var subEn = scored.matched.length > 1 ? scored.matched[1].en : null;
+  var usefulEns = scored.matched.slice(2).map(function(m){return m.en;});
+  var html = "";
+  selected.forEach(function(en){
+    var e = byEn[en];
+    if(en === mainEn) html += '<span class="use main">主 · '+esc(e.zh)+'</span>';
+    else if(en === subEn) html += '<span class="use sub">副 · '+esc(e.zh)+'</span>';
+    else if(usefulEns.indexOf(en) >= 0) html += '<span class="use useful">有用 · '+esc(e.zh)+'</span>';
+    else html += '<span class="use drop">放棄唔用 · '+esc(e.zh)+'</span>';
+  });
+  return html;
+}
+
+
+/* ---------- icons (local copies under assets/) ---------- */
+var CHAMP_FILE = {"Seraphine":"DA_Seraphine19_Indie.webp",
+  "Akali":"DA_Akali_TrueDamage19.webp","K'Sante":"DA_KSante19.webp",
+  "Kai'Sa":"DA_Kaisa19.webp","Dr. Mundo":"DA_DrMundo19.webp"};
+/* 非官方攻略工具，棋子及裝備圖來自 Riot Data Dragon。 */
+var CHAMP_NO_ICON = {};
+function champIcon(name){
+  if(CHAMP_NO_ICON[name]){
+    return '<span class="champ-fallback" aria-hidden="true">'+esc(zh(name).charAt(0))+'</span>';
+  }
+  var f = CHAMP_FILE[name] || ("DA_" + name.replace(/[\s'.]/g,"") + "19.webp");
+  return TFT_ICONS[f] ? '<img src="'+TFT_ICONS[f]+'" alt="" loading="lazy">' : '<span class="champ-fallback" aria-hidden="true">'+esc(zh(name).charAt(0))+'</span>';
+}
+var ITEMS = {
+  "Infinity Edge":["無盡之刃","DA_InfinityEdge.webp"],
+  "Guinsoo's Rageblade":["鬼索的狂暴之刃","DA_GuinsoosRageblade.webp"],
+  "Blue Buff":["藍Buff","DA_BlueBuff.webp"],
+  "Red Buff":["紅Buff","DA_RedBuff.webp"],
+  "Void Staff":["虛空之杖","DA_VoidStaff.webp"],
+  "Archangel's Staff":["大天使之杖","DA_ArchangelsStaff.webp"],
+  "Morellonomicon":["黑魔禁書","DA_Morellonomicon.webp"],
+  "Rabadon's Deathcap":["死亡之帽","DA_RabadonsDeathcap.webp"],
+  "Spear of Shojin":["精進之矛","DA_SpearOfShojin.webp"],
+  "Sterak's Gage":["史特拉克手套","DA_SteraksGage.webp"],
+  "Deathblade":["死神之刃","DA_Deathblade.webp"],
+  "Last Whisper":["最後耳語","DA_LastWhisper.webp"],
+  "Hand of Justice":["正義手套","DA_HandOfJustice.webp"],
+  "Striker's Flail":["打手連枷","DA_StrikersFlail.webp"],
+  "Jeweled Gauntlet":["寶石手套","DA_JeweledGauntlet.webp"],
+  "Thief's Gloves":["竊賊手套","DA_ThiefsGloves.webp"],
+  "Kraken's Fury":["海妖之怒","DA_KrakensFury.webp"],
+  "Bloodthirster":["嗜血者","DA_Bloodthirster.webp"],
+  "Quicksilver":["水銀兜帽","DA_Quicksilver.webp"],
+  "Titan's Resolve":["泰坦的決意","DA_TitansResolve.webp"],
+  "Protector's Vow":["保衛者之誓","DA_ProtectorsVow.webp"],
+  "Sunfire Cape":["日炎斗篷","DA_SunfireCape.webp"],
+  "Crownguard":["皇冠守衛","DA_Crownguard.webp"],
+  "Edge of Night":["夜色緣界","DA_EdgeOfNight.webp"],
+  "Gargoyle Stoneplate":["石像鬼磐核","DA_GargoyleStoneplate.webp"],
+  "Spirit Visage":["振奮盔甲","DA_SpiritVisage.webp"],
+  "Warmog's Armor":["好戰者鎧甲","DA_WarmogsArmor.webp"],
+  "Giant Slayer":["Giant Slayer",""]
+};
+
+/* 每隊：gear = [棋子, 角色, [裝備...]]；stars = 三星/兩星/唔使追 + 備註 */
+var GEAR = {
+"重裝戰士 Ashe":{rows:[["Ashe","主C",["Deathblade","Last Whisper","Infinity Edge"]],["Annie","主坦",["Gargoyle Stoneplate","Crownguard","Gargoyle Stoneplate"]],["Lulu","副C",["Spear of Shojin","Archangel's Staff","Blue Buff"]]],s3:["Ashe","Lulu"],s2:["Annie","Taric","Zac","Yorick","Taliyah"],s0:["Ziggs","Syndra"]},
+"古典樂 Jhin":{rows:[["Jhin","主C",["Deathblade","Infinity Edge","Last Whisper"]],["Thresh","主坦",["Spirit Visage","Crownguard","Gargoyle Stoneplate"]],["Vladimir","副C",["Blue Buff","Morellonomicon"]]],s3:[],s2:["Jhin","Thresh","Vladimir","Mel","Smeech"],s0:["Lucian","Nasus","Galio","K'Sante"]},
+"迅捷先鋒 Kayle":{infer:true,rows:[["Kayle","主C",["Guinsoo's Rageblade","Jeweled Gauntlet","Striker's Flail"]],["Yorick","主坦",["Gargoyle Stoneplate","Warmog's Armor","Crownguard"]]],s3:[],s2:["Kayle","Yorick","Mel","Locke","Smeech"],s0:["Bard","Swain","Olaf","Galio"]},
+"Hyperpop Ziggs":{rows:[["Ziggs","主C",["Guinsoo's Rageblade","Jeweled Gauntlet","Striker's Flail"]],["Kobuko","主坦",["Gargoyle Stoneplate","Gargoyle Stoneplate","Spirit Visage"]],["Seraphine","副C",["Void Staff","Morellonomicon","Spear of Shojin"]]],s3:["Ziggs","Kobuko","Seraphine","Lulu"],s2:["Teemo","Garen","Swain"],s0:["Tristana"]},
+"保鑣 Jax":{rows:[["Jax","主C",["Titan's Resolve","Bloodthirster","Spear of Shojin"]],["Nasus","主坦",["Warmog's Armor","Spirit Visage","Crownguard"]],["Seraphine","副C",["Morellonomicon","Void Staff","Spear of Shojin"]]],s3:["Jax"],s3note:"另外 Kennen 或 Lillia 其中一隻三星就夠；Seraphine 三星理想但太難，可放棄。",s2:["Nasus","Leona","K'Sante","Vi","Zeri"],s0:["Yunara","Annie"]},
+"殺戮者 Viego":{rows:[["Viego","主C",["Edge of Night","Infinity Edge","Hand of Justice"]],["Amumu","主坦",["Gargoyle Stoneplate","Crownguard","Warmog's Armor"]],["Briar","副C",["Sterak's Gage","Bloodthirster","Titan's Resolve"]]],s3:["Viego"],s2:["Briar","Amumu"],s0:["Kayn","Camille","Yasuo","Yone"]},
+"叛徒 Qiyana":{rows:[["Qiyana","主C",["Hand of Justice","Edge of Night","Deathblade"]],["Gragas","主坦",["Gargoyle Stoneplate","Spirit Visage","Crownguard"]],["Evelynn","副C",["Jeweled Gauntlet","Rabadon's Deathcap","Hand of Justice"]]],s3:["Qiyana"],s3note:"Evelynn／Gragas／Kennen 三星隨緣，唔好為佢哋停低抽。",s2:["Ekko","K'Sante","Graves","Akali"],s0:[],s0note:"其餘前期棋唔使追"},
+"重裝戰士 Vayne":{rows:[["Vayne","主C",["Guinsoo's Rageblade","Kraken's Fury","Last Whisper"]],["Zac","主坦",["Protector's Vow","Gargoyle Stoneplate","Sunfire Cape"]],["Graves","副C",["Sterak's Gage","Hand of Justice","Striker's Flail"]]],s3:[],s2:["Vayne","Graves","Zac","Pyke","Twisted Fate"],s0:["Gnar","Taric","Olaf","Yorick"]},
+"重裝戰士 Draven":{rows:[["Draven","主C",["Blue Buff","Last Whisper","Infinity Edge"]],["Braum","主坦",["Gargoyle Stoneplate","Crownguard","Warmog's Armor"]],["Viego","副C",["Infinity Edge","Sterak's Gage","Edge of Night"]]],s3:["Draven","Viego"],s2:["Braum","Yorick","Twisted Fate"],s0:["Gnar","Olaf","Taric","Kai'Sa"]},
+"編舞者 Ahri":{rows:[["Ahri","主C",["Spear of Shojin","Rabadon's Deathcap","Jeweled Gauntlet"]],["Garen","主坦",["Gargoyle Stoneplate","Sterak's Gage","Sterak's Gage"]],["Alune","副C",["Morellonomicon","Spear of Shojin","Jeweled Gauntlet"]]],s3:[],s2:["Ahri","Alune","Garen","Dr. Mundo"],s0:["Lux","Elise","Annie","Ekko","Neeko","Leona","Yone"]},
+"殺五社 Kayle":{infer:true,rows:[["Kayle","主C",["Guinsoo's Rageblade","Jeweled Gauntlet","Striker's Flail"]],["Yorick","主坦",["Gargoyle Stoneplate","Warmog's Armor","Crownguard"]],["Mordekaiser","副C",["Sterak's Gage","Bloodthirster","Titan's Resolve"]]],s3:[],s2:["Kayle","Yorick","Mordekaiser","Locke","Karthus"],s0:["Gnar","Olaf","Viego","Swain"]},
+"爵士樂 Jinx":{rows:[["Jinx","主C",["Last Whisper","Infinity Edge","Guinsoo's Rageblade"]],["Shyvana","主坦",["Crownguard","Protector's Vow","Gargoyle Stoneplate"]],["Yuumi","副C",["Blue Buff","Jeweled Gauntlet","Striker's Flail"]],["Mel","副C",["Void Staff","Morellonomicon"]]],s3:[],s2:["Jinx","Yuumi","Mel","Shyvana","Smeech"],s2note:"Yuumi／Mel 邊隻先兩星就圍繞邊隻。",s0:["Annie","Zoe","Taric","Lucian","Braum","Galio"]},
+"不世之才 Malzahar":{rows:[["Malzahar","主C",["Rabadon's Deathcap","Jeweled Gauntlet","Striker's Flail"]],["Amumu","主坦",["Gargoyle Stoneplate","Spirit Visage","Warmog's Armor"]],["Alune","副C",["Morellonomicon","Blue Buff"]]],s3:["Malzahar"],s2:["Amumu","Alune","Dr. Mundo"],s0:["Lux","Neeko","Ekko","Braum","Kennen","Lillia"]},
+"奧術大師 Aurora":{rows:[["Aurora","主C",["Jeweled Gauntlet","Striker's Flail","Spear of Shojin"]],["Alistar","主坦",["Protector's Vow","Protector's Vow","Spirit Visage"]],["Mel","副C",["Void Staff","Morellonomicon"]],["Locke","副C",["Thief's Gloves"]]],s3:[],s2:["Aurora","Locke","Alistar","Mel","Pyke","Graves"],s0:["Bard","Galio","Swain","Rell"]},
+"Ionic Spark Jinx":{rows:[["Jinx","主C",["Guinsoo's Rageblade","Last Whisper","Infinity Edge"]],["Shyvana","主坦",["Spirit Visage","Gargoyle Stoneplate","Spirit Visage"]],["Gwen","副C",["Void Staff","Rabadon's Deathcap","Bloodthirster"]]],s3:[],s2:["Jinx","Shyvana","Gwen","Miss Fortune","Mel","Dr. Mundo"],s0:["Elise","Annie","Tibbers","Leona","Aurora"]},
+"海灘流行樂 Graves":{rows:[["Graves","主C",["Hand of Justice","Sterak's Gage","Quicksilver"]],["Zac","主坦",["Warmog's Armor","Gargoyle Stoneplate","Crownguard"]],["Taliyah","副C",["Spear of Shojin","Jeweled Gauntlet","Rabadon's Deathcap"]],["Yuumi","副C",["Morellonomicon","Void Staff"]]],s3:[],s2:["Graves","Taliyah","Zac","Yuumi","Pyke"],s0:["Taric","Zoe","Renekton","Annie","Illaoi","Nunu","Syndra"]},
+"海灘流行樂 Taliyah":{infer:true,rows:[["Taliyah","主C",["Spear of Shojin","Jeweled Gauntlet","Rabadon's Deathcap"]],["Zac","主坦",["Warmog's Armor","Gargoyle Stoneplate","Crownguard"]],["Graves","副C",["Hand of Justice","Sterak's Gage","Quicksilver"]]],s3:[],s2:["Taliyah","Graves","Zac","Yuumi","Pyke"],s2note:"再加 9 級搵 5 費封頂（兩星）。",s0:["Taric","Zoe","Renekton","Annie","Illaoi"]},
+"心鋼之聲 Sett":{rows:[["Sett","主C",["Infinity Edge","Hand of Justice","Striker's Flail"]],["Leona","主坦",["Protector's Vow","Crownguard","Gargoyle Stoneplate"]],["Aphelios","副C",["Guinsoo's Rageblade","Last Whisper","Red Buff"]]],s3:["Sett"],s2:["Leona","Aphelios","Alune","Yone","Ezreal"],s0:["Kayn","K'Sante","Elise"]}
+};
+var EARLY_UNITS = {
+"重裝戰士 Ashe":["Ziggs","Kobuko","Renekton","Ashe"],
+"古典樂 Jhin":["Renata Glasc","Nasus","Lillia","Samira"],
+"迅捷先鋒 Kayle":["Zoe","Lux","Taric","Renekton","Gnar"],
+"Hyperpop Ziggs":["Ziggs","Kobuko","Seraphine","Lulu","Tristana"],
+"保鑣 Jax":["Yunara","Annie","Seraphine","Kennen","Lillia","Nasus"],
+"殺戮者 Viego":["Viego","Elise","Sett","Kayn","Camille","Yasuo"],
+"叛徒 Qiyana":["Qiyana","Evelynn","Gragas","Kennen","Ekko","K'Sante"],
+"重裝戰士 Vayne":["Gnar","Karthus","Taric","Olaf"],
+"重裝戰士 Draven":["Viego","Taric","Olaf","Gnar","Kai'Sa"],
+"編舞者 Ahri":["Lux","Elise","Annie","Ekko","Neeko","Alune"],
+"殺五社 Kayle":["Gnar","Olaf","Zoe","Lux"],
+"爵士樂 Jinx":["Zoe","Taric","Renekton"],
+"不世之才 Malzahar":["Malzahar","Kennen","Lillia","Lux","Neeko"],
+"奧術大師 Aurora":["Taric","Zoe","Annie","Renekton"],
+"Ionic Spark Jinx":["Yunara","Sett","Elise","Annie"],
+"海灘流行樂 Graves":["Zoe","Taric","Renekton","Annie"],
+"海灘流行樂 Taliyah":["Zoe","Taric","Renekton","Annie"],
+"心鋼之聲 Sett":["Sett","Elise","Kayn","Ezreal","K'Sante"]
+};
+
+function unitChip(name, star, dim){
+  var cls = "unit" + (star===3 ? " s3" : star===2 ? " s2" : "") + (dim ? " dim" : "");
+  var badge = star ? '<span class="star">★'+star+'</span>' : "";
+  return '<span class="'+cls+'">'+champIcon(name)+esc(zh(name))+badge+'</span>';
+}
+function gearHtml(c){
+  var g = GEAR[c.name];
+  if(!g) return "";
+  var roleCls = {"主C":"carry","主坦":"tank","副C":"sub"};
+  var rows = g.rows.map(function(r){
+    var items = r[2].map(function(en){
+      var it = ITEMS[en] || [en, ""];
+      return '<div class="gitem">'+(TFT_ICONS[it[1]] ? '<img src="'+TFT_ICONS[it[1]]+'" alt="" loading="lazy">' : '')+
+        '<div class="iz">'+esc(it[0])+'</div>'+(it[0]!==en?'<div class="ie">'+esc(en)+'</div>':'')+'</div>';
+    }).join("");
+    var nCls = r[2].length===2 ? " two" : r[2].length===1 ? " one" : "";
+    return '<div class="gear-row"><div class="gear-holder">'+champIcon(r[0])+
+      '<div class="hn">'+esc(zh(r[0]))+'</div><span class="role '+roleCls[r[1]]+'">'+r[1]+'</span></div>'+
+      '<div class="gear-items'+nCls+'">'+items+'</div></div>';
+  }).join("");
+  return '<div class="secttl">推薦裝備</div>' +
+    (g.infer ? '<p class="infernote">Academy 未有此隊專頁，以下裝備係推斷建議。</p>' : '') +
+    '<div class="gear">'+rows+'</div>';
+}
+function starsHtml(c){
+  var g = GEAR[c.name];
+  if(!g) return "";
+  function row(lbl, cls, list, star, dim, note){
+    var body = list.length
+      ? '<div class="units">'+list.map(function(n){ return unitChip(n, star, dim); }).join("")+'</div>'
+      : '<div class="star-none">'+(note || "冇")+'</div>';
+    return '<div class="star-row"><span class="star-lbl '+cls+'">'+lbl+'</span>'+body+'</div>' +
+      (list.length && note ? '<p class="star-note">'+esc(zhText(note))+'</p>' : '');
+  }
+  return '<div class="secttl">升星目標 — 邊隻要追、邊隻唔使</div><div class="stars">' +
+    row("★3 追三星","l3",g.s3,3,false,g.s3.length ? g.s3note : "冇 — 唔好追三星，下面兩星就夠") +
+    row("★2 兩星就夠","l2",g.s2,2,false,g.s2note) +
+    row("唔使追","l0",g.s0,0,true,g.s0note) +
+  '</div>';
+}
+
+var EARLY = {
+"重裝戰士 Ashe":{units:"Ziggs 2星開局、Kobuko、Renekton；Stage 1 PvE 解鎖 Kobuko／Ashe",s2:"有 Ziggs 2星＋AP 裝先玩，裝備優先 Lulu ＞ 坦 ＞ Ashe",s3:"升 6 抽 2 星穩連勝，儲 50 金＋慢抽三星",s4:"三星齊升人口補前排／Beach Pop，剩裝俾 Taliyah",tempo:"6 級慢抽，三星齊先上 7／8"},
+"古典樂 Jhin":{units:"Renata Glasc、Nasus、Lillia、Samira（拎 Jhin 裝）",s2:"盡快上 Classical，Renata＋Nasus 開局最快解鎖 Thresh",s3:"升人口加前排拖時間儲錢，順利中段解鎖 Thresh 即俾裝",s4:"4-1／4-2 升 8，企位解鎖 Vladimir，抽 Jhin 2／Thresh 2／Mel，穩住上 9 搵 Smeech",tempo:"標準速 8，唔好 7 級亂抽"},
+"迅捷先鋒 Kayle":{infer:true,units:"升星 AP 開局（Zoe／Lux 拎 Kayle 裝）＋便宜前排 Taric／Renekton／Gnar，留 Swiftstriker／Pentakill 便宜棋",s2:"最強棋盤連勝保血，合 Kayle 核心裝",s3:"升人口加前排，7 級左右湊解鎖 Kayle 條件",s4:"4-1／4-2 升 8 大抽 Kayle 2＋Yorick＋Mel，穩住上 9 補 Smeech",tempo:"速 8，前期唔大抽"},
+"Hyperpop Ziggs":{units:"Ziggs、Kobuko、Seraphine、Lulu、Tristana，上最多 Hyperpop 儲 hype",s2:"選秀前抽 4 次解鎖 Seraphine，合 Ziggs／Kobuko 裝",s3:"5 級 50 金＋慢抽三星，完成兩隻主 C 三件裝",s4:"第 4 隻三星後升人口補前排，開 Choreographer／Arcanist，Teemo 2 封頂",tempo:"唔買經驗，5 級慢抽"},
+"保鑣 Jax":{units:"Yunara、Annie（解鎖 Tibbers）、Seraphine；留 Kennen／Lillia／Nasus",s2:"選秀前抽 4 次解鎖 Seraphine，合 Jax 核心裝",s3:"升 6 抽 2 星穩連勝，儲 50 金＋慢抽三星（Kennen 或 Lillia 一隻三星就夠）",s4:"三星太難就放棄 Seraphine 第 4 隻三星，盡快上 6 保鑣，Vi 開 2 EDM，Zeri 封頂",tempo:"6 級慢抽，唔提早上 7"},
+"殺戮者 Viego":{units:"Viego 連勝儲劍、Elise、Sett；留 Kayn／Camille／Yasuo",s2:"Viego 開局儲劍，劍增幅／選秀優先",s3:"加殺戮者同前排，先集中裝 Viego／Briar 一隻＋坦",s4:"4-1 前 Viego 2／Briar 2／Amumu 2，之後慢抽三星",tempo:"7 級慢抽"},
+"叛徒 Qiyana":{units:"Qiyana、Evelynn（Stage 1 PvE 解鎖）、True Damage 便宜棋；留 Gragas／Kennen／Ekko／K'Sante",s2:"有早期合裝升星就連勝，冇就連敗",s3:"升 6 抽 2 星穩連勝，儲 50 金＋慢抽三星",s4:"兌換 True Damage 大獎（400+）抽齊三星，升人口補前排，Akali 封頂",tempo:"6 級慢抽，連敗都唔好 5 級亂抽"},
+"重裝戰士 Vayne":{units:"Gnar 核心、Karthus；留 Taric／Olaf",s2:"強 AD 開局圍繞 Gnar，合通用 AD 裝坦裝連勝",s3:"留重裝戰士配 Pentakill，領先提早升 7 解鎖 Vayne",s4:"升 8 抽 Vayne 2＋4 Trickshot，持有者升星後上 9，剩 AD 裝俾 Pyke／Draven",tempo:"速 8，上限唔高，靠 Stage 3–4 強勢保名次"},
+"重裝戰士 Draven":{units:"Viego 連勝儲劍、Taric、Olaf、Gnar、Kai'Sa",s2:"儲劍，劍優先",s3:"加 Trickshot 同前排，先集中裝 Draven／Viego 一隻＋坦",s4:"4-1 前 Viego 2＋Draven 2＋坦 2 星，慢抽三星，齊升人口開 4 Trickshot 同 Choreographer",tempo:"7 級慢抽，唔好 6 級抽乾"},
+"編舞者 Ahri":{units:"Lux、Elise、Annie、Ekko；留 Neeko，抽牌前解鎖 Alune",s2:"升星 AP 開局，合 Ahri／Mel 裝",s3:"升人口加 Prodigy 同前排，1–2 費棋裝備可靈活合之後賣",s4:"升 8 抽 Ahri 2＋2 星前排＋Alune 2，穩住上 9 搵 Mundo",tempo:"速 8，前期唔抽"},
+"殺五社 Kayle":{infer:true,units:"Pentakill 便宜棋 Gnar／Olaf ＋升星 AP 棋 Zoe／Lux 拎 Kayle 裝",s2:"最強棋盤連勝，合攻速／AP 裝保血儲錢",s3:"升人口加 Pentakill 同前排，7 級湊解鎖 Kayle，唔大抽",s4:"4-1／4-2 升 8 大抽 Kayle 2＋Yorick＋Mordekaiser，穩住上 9",tempo:"速 8，前期唔大抽"},
+"爵士樂 Jinx":{units:"Zoe 拎裝、Taric、Renekton",s2:"升星 AP 開局連勝，除 Blue Buff 唔好太貪核心裝",s3:"加 Arcanist 同前排，Stage 3 完前完成 Mel 同坦裝",s4:"升 8 抽 Jinx 2＋升星前排，Yuumi／Mel 邊隻先升星圍繞邊隻，穩住上 9",tempo:"速 8，唔為爵士羈絆上弱棋"},
+"不世之才 Malzahar":{units:"Malzahar 連勝、Kennen、Lillia；留 Lux／Neeko",s2:"Malzahar 開局，好食法杖優先",s3:"加 Prodigy 同前排，Stage 3 完前完成 Malzahar 裝，有錢 3-5 提早升 7",s4:"4-1 前 Malzahar 2＋坦 2 星，慢抽三星，齊升人口搵 Manager／Baron Nashor",tempo:"7 級慢抽"},
+"奧術大師 Aurora":{units:"Taric、Zoe、Annie、Renekton",s2:"合啱用 AP 裝連勝，任何升星開局都得",s3:"儲錢解鎖 Pyke；Alistar 喺 PvE 回合解鎖",s4:"升 8 大抽前先解鎖 Pyke，升星坦＋Locke 2＋Aurora 2 就穩，上 9 搵 5 費",tempo:"速 8，Stage 3 唔亂抽"},
+"Ionic Spark Jinx":{units:"Yunara 拎 Jinx 裝、Sett；留 Elise／Annie",s2:"升星 Ionic Spark 開局，有 Rageblade 就 4 人口 2 Frontman → 5 人口 2 Swiftstriker",s3:"大幅領先提早升 7 解鎖 Jinx，7 Ionic Spark 攞消耗品都得",s4:"升 8 抽 Jinx 2＋Shyvana 2，Aurora 拎裝直到解鎖 Gwen，9 級 Miss Fortune 封頂",tempo:"速 8，7 級唔抽乾（除非解鎖 Jinx）"},
+"海灘流行樂 Graves":{units:"Zoe 拎 AP 裝、Taric 拎坦裝、Renekton、Annie",s2:"Beach Pop 連勝開局，啱裝即合",s3:"升人口加 Beach Pop 同前排，領先升 7 解鎖 Zac，早期 5 費留住解鎖 Taliyah",s4:"升 8 大抽 7 Beach Pop＋Yuumi，4 費持有者升星先升人口，儲錢上 9 搵 Pyke",tempo:"速 8，7 級唔抽乾"},
+"海灘流行樂 Taliyah":{infer:"前期棋子係 Academy Beach Beats 實數據，速 9 節奏係推斷建議",units:"Zoe 拎 AP 裝、Taric 拎坦裝、Renekton、Annie（同 Graves 隊）",s2:"Beach Pop 連勝開局，啱裝即合，經濟優先",s3:"更加唔好抽牌，經濟優先，血量健康先玩速 9",s4:"8 級輕抽穩住（Taliyah／Graves 2 星或前排升星）就停，5-1 前後上 9 補 Pyke 同 5 費封頂；血低改打速 8 版保名次",tempo:"速 9，血低改速 8"},
+"心鋼之聲 Sett":{warn:"需要 Sett hero augment 先玩得，Academy 評 X 級（情境隊），冇 hero augment 唔好硬玩",units:"Sett 主角、Elise；留 Kayn／Ezreal／K'Sante",s2:"裝合俾 Sett 連勝，唔買經驗",s3:"5 級 50 金＋慢抽 Sett 3 先升人口，完成 Sett 三件裝再坦裝，Ezreal 副 C",s4:"8 級 7 心鋼＋Manager，剩裝 Aphelios，AP 剩裝 Alune",tempo:"5 級慢抽，冇 hero augment 唔好硬玩"}
+};
+function earlyHtml(c){
+  var e = EARLY[c.name];
+  if(!e) return "";
+  var inferMsg = e.infer === true ? "Academy 未有專頁，以下係推斷建議" : (e.infer || "");
+  return '<details class="early"><summary>前期過渡<span class="chev">▾</span></summary><div class="early-body">' +
+    (e.warn ? '<div class="infer">⚠ '+esc(zhText(e.warn))+'</div>' : '') +
+    (inferMsg ? '<div class="infer">'+esc(inferMsg)+'</div>' : '') +
+    ((EARLY_UNITS[c.name]||[]).length
+      ? '<div class="units early-units">'+EARLY_UNITS[c.name].map(function(n){ return unitChip(n,0,false); }).join("")+'</div>'
+      : '') +
+    '<div class="erow"><span class="elbl">前期棋子</span><span class="etxt">'+esc(zhText(e.units))+'</span></div>' +
+    '<div class="erow"><span class="elbl">Stage 2</span><span class="etxt">'+esc(zhText(e.s2))+'</span></div>' +
+    '<div class="erow"><span class="elbl">Stage 3</span><span class="etxt">'+esc(zhText(e.s3))+'</span></div>' +
+    '<div class="erow"><span class="elbl">Stage 4</span><span class="etxt">'+esc(zhText(e.s4))+'</span></div>' +
+    '<div class="erow"><span class="elbl">節奏</span><span class="etxt tempo">'+esc(zhText(e.tempo))+'</span></div>' +
+  '</div></details>';
+}
+
+function cardHtml(scored, rankLabel, isTop, external){
+  var c = scored.comp;
+  var g = GEAR[c.name] || {s3:[],s2:[]};
+  var units = c.units.map(function(u){
+    var star = g.s3.indexOf(u) >= 0 ? 3 : g.s2.indexOf(u) >= 0 ? 2 : 0;
+    return unitChip(u, star, false);
+  }).join("");
+  return '<article class="card'+(isTop?" top":"")+'">' +
+    '<div class="card-head">' +
+      '<div class="rank">'+rankLabel+'</div>' +
+      '<div><h3>'+esc(zhText(c.name))+(isTop?'<span class="besttag">排序首選</span>':'')+'</h3>' +
+      '<div class="play">'+esc(c.play)+'</div></div>' +
+      '<div class="score"><div class="num">'+Math.round(scored.total)+'</div><div class="lbl">配搭分</div></div>' +
+    '</div>' +
+    v2Render(scored) +
+    ebStats(c) +
+    '<p class="breakdown">配搭分 = 陣容強度 '+Math.round(scored.base)+' + 徽章配合 '+scored.fit+' + 主徽章強度 '+(scored.mainBonus>=0?"+":"")+scored.mainBonus+'</p>' +
+    '<div class="secttl">徽章用法</div><div class="usage">'+usageHtml(scored, external)+'</div>' +
+    '<div class="secttl">核心棋子</div><div class="units">'+units+'</div>' +
+    '<p class="legend"><span class="g3">金框 ★3</span> = 要追三星 · <b>★2</b> = 兩星就夠 · 冇標 = 唔使追</p>' +
+    starsHtml(c) + gearHtml(c) +
+    '<p class="tip">'+esc(zhText(c.tip))+'</p>' + earlyHtml(c) +
+  '</article>';
+}
+
+function verdictHtml(text){
+  return '<div class="verdict"><span class="vlabel">結論</span>'+text+'</div>';
+}
+function cardsHtml(list, external){
+  return '<div class="cards">' + list.map(function(s,i){
+    return cardHtml(s, i+1, i===0 && !external, external);
+  }).join("") + '</div>';
+}
+
+function summaryBarHtml(text, targetId){
+  return '<div class="summarybar"><span class="sumtxt">'+text+'</span>' +
+    '<button type="button" onclick="document.getElementById(\''+targetId+'\').scrollIntoView({behavior:\'smooth\',block:\'start\'})">返去改選擇 ↑</button></div>';
+}
+function renderResults(){
+  var box = document.getElementById("results");
+  if(selected.length === 0){
+    box.innerHTML = '<div class="empty">未揀徽章。<br>喺上面撳返你手上嗰 <b>1 至 6 個徽章</b>（按你今場實際攞到嘅徽章），<br>呢度即刻出最佳陣容同邊個徽章做主。</div>';
+    return;
+  }
+  var scoredAll = COMPS.map(scoreComp);
+  var matched = scoredAll.filter(function(s){ return s.matched.length > 0; });
+  matched.sort(ebSortComp);
+
+  var html = summaryBarHtml("已揀徽章：<b>" + selected.map(function(en){ return esc(byEn[en].zh); }).join("、") + "</b>（" + selected.length + "/6）", "emblemPickStep");
+  var weakPicked = selected.filter(function(en){ return WEAK.indexOf(en) >= 0; });
+  /* 單徽章模式嘅結論已經講埋弱徽章，唔使重複警告 */
+  if(weakPicked.length && selected.length > 1){
+    html += '<div class="warn">⚠ '+weakPicked.map(function(en){return esc(byEn[en].zh);}).join("、")+
+      ' 徽章本身偏弱（D 級），唔好圍繞佢建隊，當外加屬性用就好。</div>';
+  }
+
+  if(ebSort!=="fit" && matched.length){
+    box.innerHTML=html+cardsHtml(matched.slice(0,6),false);
+    return;
+  }
+  if(matched.length === 0){
+    var top3 = scoredAll.slice().sort(function(a,b){ return a.comp.avg - b.comp.avg; }).slice(0,3);
+    html += '<div class="warn">你揀嘅徽章今版冇強陣想要 — 唔好硬湊，直接打下面最強嘅 3 隊，徽章當外加屬性。</div>';
+    html += cardsHtml(top3, true);
+    box.innerHTML = html;
+    return;
+  }
+
+  /* ---------- 揀 1 個：值唔值得做主軸 ---------- */
+  if(selected.length === 1){
+    var e = byEn[selected[0]];
+    var top1 = matched[0];
+    var strong = ["S+","S","A"].indexOf(e.tier) >= 0;
+    var weakTier = ["C","D"].indexOf(e.tier) >= 0;
+    if(strong){
+      html += verdictHtml(esc(e.zh)+'（'+e.tier+' 級）<b>值得圍繞佢建隊</b>。首選打 <b>'+esc(zhText(top1.comp.name))+'</b>（'+esc(top1.comp.play)+'），徽章做主軸。');
+    }else if(weakTier){
+      html += verdictHtml(esc(e.zh)+'（'+e.tier+' 級）<b>唔好為佢轉陣</b>，當外加屬性用，打返強陣。下面先列用得着佢嘅隊，之後有唔靠徽章嘅最強陣做對照 — 多數情況下對照組嗰邊更穩。');
+    }else if(e.tier === "B"){
+      html += verdictHtml(esc(e.zh)+'（B 級）可以用嚟建隊，但唔值得為佢放棄更強嘅開局。啱路就打 <b>'+esc(zhText(top1.comp.name))+'</b>（'+esc(top1.comp.play)+'），唔啱路就當外加。');
+    }else{
+      html += verdictHtml(esc(e.zh)+' 徽章樣本太細、強度未定，唔好圍繞佢 all-in。可以用嘅隊入面首選 <b>'+esc(zhText(top1.comp.name))+'</b>（'+esc(top1.comp.play)+'）。');
+    }
+    var top5one = matched.slice(0,5);
+    html += '<h3 class="grouphead">圍繞'+esc(e.zh)+'徽章嘅隊</h3>';
+    html += '<p class="groupsub">按配搭分排頭 '+top5one.length+' 隊，徽章做主軸。</p>';
+    html += cardsHtml(top5one, false);
+    if(matched.length < 5){
+      html += '<p class="fewnote">用得着呢個徽章嘅強陣只有 '+matched.length+' 隊，唔使為咗湊數去打弱陣。</p>';
+    }
+    if(weakTier){
+      var shownNames = top5one.map(function(s){ return s.comp.name; });
+      var contrastList = scoredAll.slice()
+        .sort(function(a,b){ return a.comp.avg - b.comp.avg; })
+        .filter(function(s){ return shownNames.indexOf(s.comp.name) < 0; })
+        .slice(0,3);
+      html += '<h3 class="grouphead">對照：唔靠徽章嘅最強陣</h3>';
+      html += '<p class="groupsub">今版平均名次最好嘅陣，徽章只當外加屬性，唔使為佢改陣。</p>';
+      html += cardsHtml(contrastList, true);
+    }
+    box.innerHTML = html;
+    return;
+  }
+
+  /* ---------- 揀 2 個：雙用優先，唔得就分組 ---------- */
+  if(selected.length === 2){
+    var both = matched.filter(function(s){ return s.matched.length === 2; });
+    var nameA = byEn[selected[0]].zh, nameB = byEn[selected[1]].zh;
+    if(both.length > 0){
+      var ordered = matched.slice().sort(function(a,b){
+        return b.matched.length - a.matched.length || b.total - a.total || a.comp.avg - b.comp.avg;
+      });
+      var topBoth = both[0];
+      var mainZh2 = byEn[topBoth.matched[0].en].zh;
+      var subZh2 = byEn[topBoth.matched[1].en].zh;
+      html += verdictHtml('有隊同時用晒兩個徽章 — 打 <b>'+esc(zhText(topBoth.comp.name))+'</b>（'+esc(topBoth.comp.play)+'），<b>'+esc(mainZh2)+'</b> 做主、'+esc(subZh2)+' 做副，唔使放棄任何一個。');
+      html += '<h3 class="grouphead">雙徽章同時用得着嘅隊排最前</h3>';
+      html += '<p class="groupsub">頭 '+both.length+' 隊同時用到'+esc(nameA)+'同'+esc(nameB)+'，之後係只用到其中一個嘅隊。</p>';
+      html += cardsHtml(ordered.slice(0,5), false);
+      box.innerHTML = html;
+      return;
+    }
+    /* 冇隊同時用到：分兩組 */
+    var groupA = matched.filter(function(s){ return s.matched[0].en === selected[0]; }).slice(0,3);
+    var groupB = matched.filter(function(s){ return s.matched[0].en === selected[1]; }).slice(0,3);
+    var bestA = groupA[0], bestB = groupB[0];
+    if(bestA && bestB){
+      var winner = bestA.total >= bestB.total ? bestA : bestB;
+      var winMain = byEn[winner.matched[0].en].zh;
+      var winDrop = selected.filter(function(en){ return en !== winner.matched[0].en; })
+        .map(function(en){ return byEn[en].zh; }).join("、");
+      html += verdictHtml('冇強陣同時用晒'+esc(nameA)+'同'+esc(nameB)+'，唔好硬湊。建議以 <b>'+esc(winMain)+'</b> 為主打 <b>'+esc(zhText(winner.comp.name))+'</b>（'+esc(winner.comp.play)+'），'+esc(winDrop)+' 放棄唔用。下面分兩組俾你比較。');
+    }else{
+      html += verdictHtml('冇強陣同時用晒兩個徽章，揀下面用得着嗰組嚟打，另一個放棄唔用。');
+    }
+    html += '<h3 class="grouphead">以'+esc(nameA)+'為主</h3>';
+    html += '<p class="groupsub">'+esc(nameA)+'做主軸，'+esc(nameB)+'放棄唔用。</p>';
+    html += groupA.length ? cardsHtml(groupA, false)
+      : '<p class="fewnote">今版冇強陣以'+esc(nameA)+'做主軸。</p>';
+    html += '<h3 class="grouphead">以'+esc(nameB)+'為主</h3>';
+    html += '<p class="groupsub">'+esc(nameB)+'做主軸，'+esc(nameA)+'放棄唔用。</p>';
+    html += groupB.length ? cardsHtml(groupB, false)
+      : '<p class="fewnote">今版冇強陣以'+esc(nameB)+'做主軸。</p>';
+    box.innerHTML = html;
+    return;
+  }
+
+  /* ---------- 揀 3–6 個：主 + 副 + 有用 + 放棄 ---------- */
+  var top = matched[0];
+  var mainZh = byEn[top.matched[0].en].zh;
+  var subZh = top.matched.length > 1 ? byEn[top.matched[1].en].zh : null;
+  var usefuls = top.matched.slice(2).map(function(m){ return byEn[m.en].zh; });
+  var drops = selected.filter(function(en){
+    return !top.matched.some(function(m){ return m.en === en; });
+  }).map(function(en){ return byEn[en].zh; });
+  var verdict = '打 <b>'+esc(zhText(top.comp.name))+'</b>（'+esc(top.comp.play)+'），用得着 '+top.matched.length+'／'+selected.length+' 個徽章，主徽章用 <b>'+esc(mainZh)+'</b>';
+  if(subZh) verdict += '，副徽章用 '+esc(subZh);
+  if(usefuls.length) verdict += '，'+usefuls.map(esc).join("、")+' 都有用';
+  if(drops.length) verdict += '，'+drops.map(esc).join("、")+' 放棄唔用，唔好為佢改陣';
+  verdict += '。';
+  html += verdictHtml(verdict);
+
+  var top5 = matched.slice(0,5);
+  html += cardsHtml(top5, false);
+  if(matched.length < 5){
+    html += '<p class="fewnote">用得着你徽章嘅強陣只有 '+matched.length+' 隊，唔使為咗湊數去打弱陣 — 上面揀一隊專心打就得。</p>';
+  }
+  box.innerHTML = html;
+}
+
+/* ---------- render all ---------- */
+function render(){
+  document.querySelectorAll(".emblem").forEach(function(b){
+    b.setAttribute("aria-pressed", selected.indexOf(b.dataset.en) >= 0 ? "true" : "false");
+  });
+  document.querySelectorAll(".trow button").forEach(function(b){
+    var on = selected.indexOf(b.dataset.en) >= 0;
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.textContent = on ? "✓ 已揀" : "揀";
+  });
+  var slots = document.getElementById("slots");
+  var html = "";
+  selected.forEach(function(en){
+    html += '<span class="slot filled">'+esc(byEn[en].zh)+
+      '<button type="button" data-remove="'+esc(en)+'" aria-label="取消'+esc(byEn[en].zh)+'">✕</button></span>';
+  });
+  if(selected.length < 6){
+    html += '<span class="slot">'+(selected.length === 0 ? "撳下面揀徽章（最多 6 個）" : "可再揀 "+(6-selected.length)+" 個")+'</span>';
+  }
+  slots.innerHTML = html;
+  slots.querySelectorAll("[data-remove]").forEach(function(b){
+    b.addEventListener("click", function(){ toggle(b.dataset.remove); });
+  });
+  document.getElementById("count").textContent = "已揀 " + selected.length + "/6";
+  document.getElementById("clearBtn").disabled = selected.length === 0;
+  renderResults();
+  ebRender();
+  updateJump();
+}
+
+/* ---------- jump button ---------- */
+var jumpBtn = document.getElementById("jumpBtn");
+var resultsVisible = false;
+function updateJump(){
+  jumpBtn.classList.toggle("show", selected.length > 0 && !resultsVisible);
+}
+jumpBtn.addEventListener("click", function(){
+  document.getElementById("resultStep").scrollIntoView({behavior:"smooth", block:"start"});
+});
+if("IntersectionObserver" in window){
+  new IntersectionObserver(function(entries){
+    resultsVisible = entries[0].isIntersecting;
+    updateJump();
+  }, {threshold:0.5}).observe(document.getElementById("resultStep"));
+}
+
+/* ---------- tabs ---------- */
+var tabBtnEmblem = document.getElementById("tabBtnEmblem");
+var tabBtnCollab = document.getElementById("tabBtnCollab");
+function showTab(which){
+  var emblem = which === "emblem";
+  document.getElementById("tab-emblem").hidden = !emblem;
+  document.getElementById("tab-collab").hidden = emblem;
+  tabBtnEmblem.setAttribute("aria-selected", emblem ? "true" : "false");
+  tabBtnCollab.setAttribute("aria-selected", emblem ? "false" : "true");
+  jumpBtn.style.display = emblem ? "" : "none";
+  window.scrollTo({top:0});
+  ebRender();
+}
+tabBtnEmblem.addEventListener("click", function(){ showTab("emblem"); });
+tabBtnCollab.addEventListener("click", function(){ showTab("collab"); });
+
+/* ---------- collab ---------- */
+var COLLAB_COST = {};
+[["Elise","Gnar","Katarina","Kayn","Kennen","Lillia","Sett","Taric","Varus","Yunara","Zoe"],
+ ["Camille","Ezreal","Gragas","Illaoi","Karthus","Lux","Nasus","Qiyana","Renata Glasc","Renekton"],
+ ["Amumu","Bard","Braum","Briar","Draven","Evelynn","Galio","K'Sante","Malzahar","Senna","Syndra","Tibbers"],
+ ["Ahri","Aurora","Garen","Graves","Jhin","Jinx","Locke","Mel","Shyvana","Vayne","Xayah","Yone","Yorick","Yuumi"],
+ ["Dr. Mundo","Miss Fortune","Rell","Twisted Fate","Vi","Vladimir","Zeri"]
+].forEach(function(list, i){ list.forEach(function(n){ COLLAB_COST[n] = i+1; }); });
+
+var COLLAB_GROUPS = [
+ [1,["Taric","Camille","Ezreal","Senna","Tibbers","Dr. Mundo"]],
+ [2,["Gnar","Camille","Nasus","Shyvana","Yuumi"]],
+ [3,["Kennen","Sett","Karthus","Bard","Evelynn","Twisted Fate"]],
+ [4,["Lillia","Camille","Karthus","Braum","Aurora"]],
+ [5,["Kayn","Taric","Renata Glasc","Bard","Shyvana"]],
+ [6,["Gnar","Kennen","Gragas","Amumu","Aurora"]],
+ [7,["Kayn","Varus","Illaoi","Karthus","Tibbers","Graves"]],
+ [8,["Elise","Kayn","Karthus","Malzahar","Jhin"]],
+ [9,["Sett","Yunara","Qiyana","Braum","Xayah"]],
+ [10,["Gnar","Kennen","Ezreal","Renata Glasc","Evelynn","Locke"]],
+ [12,["Gnar","Yunara","Gragas","Qiyana","Syndra","Vladimir"]],
+ [13,["Varus","Zoe","Nasus","Bard","Draven"]],
+ [14,["Elise","Gnar","Ezreal","Gragas","Qiyana","Jinx"]],
+ [15,["Katarina","Lux","Renekton","Evelynn","K'Sante","Rell"]],
+ [16,["Lillia","Illaoi","Renata Glasc","Briar","Mel"]],
+ [17,["Katarina","Zoe","Gragas","Malzahar","Garen"]],
+ [18,["Lillia","Sett","Renata Glasc","Draven","Jinx","Vi"]],
+ [19,["Lillia","Ezreal","Renekton","Malzahar","Jinx","Zeri"]],
+ [20,["Katarina","Yunara","Renekton","Draven","Ahri"]],
+ [21,["Katarina","Taric","Karthus","Galio","Xayah"]],
+ [22,["Sett","Zoe","Renata Glasc","Senna","Tibbers","Rell"]],
+ [23,["Yunara","Zoe","Illaoi","K'Sante","Jhin"]],
+ [24,["Varus","Lux","Renekton","Braum","Garen"]],
+ [25,["Sett","Gragas","Karthus","Briar","Yuumi"]],
+ [26,["Lillia","Lux","Qiyana","Bard","Yorick"]],
+ [27,["Elise","Gragas","Renata Glasc","Draven","Graves"]],
+ [28,["Gnar","Taric","Illaoi","Malzahar","Ahri"]],
+ [29,["Katarina","Varus","Illaoi","Senna","Tibbers","Twisted Fate"]],
+ [30,["Elise","Zoe","Nasus","Braum","Yone"]],
+ [31,["Taric","Varus","Qiyana","Briar","Vayne","Miss Fortune"]],
+ [32,["Lillia","Yunara","Ezreal","Galio","Garen"]],
+ [33,["Gnar","Gragas","Renekton","K'Sante","Mel"]],
+ [34,["Kennen","Karthus","Renekton","Draven","Yone"]],
+ [35,["Sett","Varus","Nasus","Malzahar","Aurora"]],
+ [36,["Kennen","Zoe","Lux","Evelynn","Galio","Dr. Mundo"]],
+ [39,["Zoe","Camille","Illaoi","Bard","Xayah"]],
+ [40,["Elise","Karthus","Qiyana","K'Sante","Ahri"]]
+];
+
+var collabSel = [];
+var collabChosen = null; /* group number user confirmed from candidates */
+
+function overlapCount(name){
+  return COMPS.filter(function(c){ return c.units.indexOf(name) >= 0; }).length;
+}
+function byCostThenOverlap(a,b){
+  return COLLAB_COST[a]-COLLAB_COST[b] || overlapCount(b)-overlapCount(a) || (a<b?-1:1);
+}
+function collabChip(name, hit, dim){
+  var ut = (typeof unlockTagHtml === "function") ? unlockTagHtml(name) : "";
+  return '<span class="unit'+(hit?" hit":"")+(dim?" dim":"")+'">'+champIcon(name)+esc(zh(name))+
+    '<span class="cost">'+COLLAB_COST[name]+'費</span>'+ut+'</span>';
+}
+
+/* 解鎖合作棋（定義要喺棋池建立之前） */
+/* avail = 規劃上最早當佢入到場嘅等級；未解到唔計入 3 合作數 */
+var UNLOCK_INFO = {
+  "Tibbers":{avail:6, when:"Stage 2–3（約 6 等）", cond:"留安妮追 2 星＋俾 1 件裝", keep:"安妮（追 2 星＋俾 1 件裝）",
+    alt:"未解到用安妮頂保鑣位（安妮本身 Ionic Spark／奧術大師／重裝戰士，前期頂前排）"},
+  "Evelynn":{avail:6, when:"Stage 2–3（約 6 等）", cond:"3 名不同 K/DA 或叛徒英雄上場", keep:"莉莉亞／妮可／古拉格斯／凱莎（K/DA）或姬亞娜／煞蜜拉（叛徒），湊 3 名不同上場",
+    alt:"未解到用姬亞娜頂叛徒位"},
+  "Jinx":{avail:8, when:"最快 7–8 等", cond:"7 等＋Ionic Spark 或金曲製造機英雄持有 3 件裝", keep:"伊莉絲／安妮／拉克絲（Ionic Spark）或路西恩／姍娜（金曲製造機）其中一隻，7 等俾滿 3 件裝",
+    alt:"未解到用姍娜／路西恩頂金曲製造機、伊莉絲／安妮頂 Ionic Spark"},
+  "Vayne":{avail:8, when:"最快 7–8 等", cond:"7 等＋搖滾樂或炫技射手 5 個不重複星等", keep:"歐拉夫／卡蜜兒／斯溫／洛克（搖滾樂）或吶兒／達瑞文／凱莎（炫技射手）升星湊 5 個不重複星等",
+    alt:"未解到用達瑞文／凱莎頂炫技射手位"},
+  "Vladimir":{avail:9, when:"8 等解鎖、9 等穩陣入場", cond:"8 等＋戰場前 2 排只部署 1 位英雄", keep:"唔使留牌；8 等 PvE 回合臨時收起前排，只留 1 隻喺前 2 排",
+    alt:"8 等之前唔好預佢在場，5 合作要 9 等先齊"}
+};
+/* 來源分歧：遊戲檔案列為解鎖棋，OP.GG 繁中版未顯示條件，可能已唔使解鎖 */
+var DISPUTED_UNLOCK = {"Nasus":1,"Renata Glasc":1,"Galio":1,"Syndra":1};
+
+/* pool picker grouped by cost */
+var poolBox = document.getElementById("collabPool");
+for(var cost=1; cost<=5; cost++){
+  var names = Object.keys(COLLAB_COST).filter(function(n){ return COLLAB_COST[n]===cost; }).sort();
+  var head = document.createElement("div");
+  head.className = "costhead"; head.textContent = cost + " 費（" + names.length + " 隻）";
+  poolBox.appendChild(head);
+  var pool = document.createElement("div"); pool.className = "pool";
+  names.forEach(function(n){
+    var b = document.createElement("button");
+    b.type = "button"; b.dataset.name = n;
+    b.setAttribute("aria-pressed","false");
+    b.setAttribute("aria-label", zh(n) + " " + COLLAB_COST[n] + "費");
+    b.innerHTML = champIcon(n) + '<span class="pn">'+esc(zh(n))+'</span><span class="pc">'+COLLAB_COST[n]+' 費</span>' +
+      (UNLOCK_INFO[n] ? '<span class="unlocktag">要解鎖</span>' : (DISPUTED_UNLOCK[n] ? '<span class="unlocktag maybe">可能唔使解鎖</span>' : ''));
+    b.addEventListener("click", function(){ toggleCollab(n); });
+    pool.appendChild(b);
+  });
+  poolBox.appendChild(pool);
+}
+
+function toggleCollab(name){
+  var i = collabSel.indexOf(name);
+  var lim = document.getElementById("collabLimit");
+  if(i >= 0){ collabSel.splice(i,1); lim.classList.remove("show"); }
+  else{
+    if(collabSel.length >= 6){ lim.classList.add("show"); return; }
+    collabSel.push(name); lim.classList.remove("show");
+  }
+  collabChosen = null;
+  renderCollab();
+}
+document.getElementById("collabClear").addEventListener("click", function(){
+  collabSel = []; collabChosen = null;
+  document.getElementById("collabLimit").classList.remove("show");
+  renderCollab();
+});
+
+
+/* 合作池主力分級：[級別, [裝備], 備註]；湊數唔俾裝 */
+var COLLAB_CARRY = {
+"Elise":["主坦",["Gargoyle Stoneplate","Warmog's Armor","Protector's Vow"],""],
+"Gnar":["副C",["Guinsoo's Rageblade","Kraken's Fury","Giant Slayer"],"剩裝先俾"],
+"Katarina":["副C",["Jeweled Gauntlet","Striker's Flail","Spear of Shojin"],"⚠ 陣容弱（平均名次約 5.9），唔好圍繞佢建隊、唔好追三星"],
+"Kayn":["湊數",[],""],
+"Kennen":["湊數",[],""],
+"Lillia":["湊數",[],""],
+"Sett":["主C",["Infinity Edge","Hand of Justice","Striker's Flail"],"⚠ 要有 hero augment 先玩得，冇就唔好追"],
+"Taric":["主坦",["Gargoyle Stoneplate","Warmog's Armor","Protector's Vow"],""],
+"Varus":["湊數",[],""],
+"Yunara":["湊數",[],"⚠ 陣容弱（平均名次約 6.2–6.4），唔好做主力、唔好追"],
+"Zoe":["湊數",[],"⚠ 陣容弱（平均名次約 6.7），前期拎 AP 裝過渡俾主C，唔好追"],
+"Camille":["副C",["Infinity Edge","Bloodthirster","Titan's Resolve"],"剩裝先俾"],
+"Ezreal":["主C",["Infinity Edge","Striker's Flail","Blue Buff"],"6 級重抽主C"],
+"Gragas":["主坦",["Gargoyle Stoneplate","Spirit Visage","Crownguard"],""],
+"Illaoi":["主坦",["Warmog's Armor","Gargoyle Stoneplate","Protector's Vow"],""],
+"Karthus":["副C",["Spear of Shojin","Jeweled Gauntlet","Striker's Flail"],"剩 AP 裝先俾"],
+"Lux":["副C",["Blue Buff","Rabadon's Deathcap","Jeweled Gauntlet"],""],
+"Nasus":["主坦",["Warmog's Armor","Spirit Visage","Crownguard"],"可能唔使解鎖，以遊戲內為準"],
+"Qiyana":["主C",["Hand of Justice","Edge of Night","Deathblade"],"6 級重抽主C"],
+"Renata Glasc":["主C",["Spear of Shojin","Morellonomicon","Jeweled Gauntlet"],"6 級重抽主C；可能唔使解鎖，以遊戲內為準"],
+"Renekton":["主坦",["Warmog's Armor","Gargoyle Stoneplate","Protector's Vow"],""],
+"Amumu":["主坦",["Gargoyle Stoneplate","Crownguard","Warmog's Armor"],""],
+"Bard":["副C",["Spear of Shojin","Jeweled Gauntlet","Rabadon's Deathcap"],""],
+"Braum":["主坦",["Gargoyle Stoneplate","Crownguard","Warmog's Armor"],""],
+"Briar":["副C",["Sterak's Gage","Bloodthirster","Titan's Resolve"],""],
+"Draven":["主C",["Blue Buff","Last Whisper","Infinity Edge"],"7 級重抽主C"],
+"Evelynn":["副C",["Jeweled Gauntlet","Rabadon's Deathcap","Hand of Justice"],"解鎖棋：3 名不同 K/DA 或叛徒英雄上場先解到，留莉莉亞／妮可／古拉格斯／姬亞娜，Stage 2–3 入場"],
+"Galio":["主坦",["Gargoyle Stoneplate","Protector's Vow","Spirit Visage"],"可能唔使解鎖，以遊戲內為準"],
+"K'Sante":["主坦",["Gargoyle Stoneplate","Warmog's Armor","Protector's Vow"],"心鋼單開，坦裝或剩裝"],
+"Malzahar":["主C",["Rabadon's Deathcap","Jeweled Gauntlet","Striker's Flail"],"7 級重抽主C"],
+"Senna":["副C",["Guinsoo's Rageblade","Last Whisper","Infinity Edge"],""],
+"Syndra":["副C",["Blue Buff","Rabadon's Deathcap","Jeweled Gauntlet"],"可能唔使解鎖，以遊戲內為準"],
+"Tibbers":["主坦",["Gargoyle Stoneplate","Warmog's Armor","Crownguard"],"解鎖前排：留安妮追 2 星＋俾 1 件裝先解到（Stage 2–3）；未解到用安妮頂保鑣位，唔好預佢低等在場"],
+"Ahri":["主C",["Spear of Shojin","Rabadon's Deathcap","Jeweled Gauntlet"],"速8主C"],
+"Aurora":["主C",["Jeweled Gauntlet","Striker's Flail","Spear of Shojin"],"速8主C"],
+"Garen":["主坦",["Gargoyle Stoneplate","Sterak's Gage","Sterak's Gage"],""],
+"Graves":["主C",["Hand of Justice","Sterak's Gage","Quicksilver"],"速8主C"],
+"Jhin":["主C",["Deathblade","Infinity Edge","Last Whisper"],"速8主C"],
+"Jinx":["主C",["Last Whisper","Infinity Edge","Guinsoo's Rageblade"],"速8主C（解鎖：7 等＋Ionic Spark／金曲製造機英雄持有 3 件裝，留伊莉絲／安妮／拉克絲或路西恩／姍娜俾滿裝，最快 7–8 等入場）"],
+"Locke":["副C",["Jeweled Gauntlet","Hand of Justice","Rabadon's Deathcap"],"或者竊賊手套"],
+"Mel":["副C",["Void Staff","Morellonomicon","Spear of Shojin"],"R&B 單開，剩 AP 裝俾佢好值"],
+"Shyvana":["主坦",["Crownguard","Protector's Vow","Gargoyle Stoneplate"],""],
+"Vayne":["主C",["Guinsoo's Rageblade","Kraken's Fury","Last Whisper"],"速8主C（解鎖：7 等＋搖滾樂或炫技射手 5 個不重複星等，留歐拉夫／卡蜜兒／斯溫／洛克或吶兒／達瑞文／凱莎升星，最快 7–8 等入場）"],
+"Xayah":["主C",["Guinsoo's Rageblade","Last Whisper","Infinity Edge"],"速8主C"],
+"Yone":["副C",["Bloodthirster","Sterak's Gage","Titan's Resolve"],""],
+"Yorick":["主坦",["Gargoyle Stoneplate","Warmog's Armor","Crownguard"],""],
+"Yuumi":["副C",["Blue Buff","Jeweled Gauntlet","Striker's Flail"],"先兩星可以圍繞佢打"],
+"Dr. Mundo":["主坦",["Warmog's Armor","Gargoyle Stoneplate","Spirit Visage"],"後期主坦"],
+"Miss Fortune":["主C",["Blue Buff","Giant Slayer","Infinity Edge"],"後期主C"],
+"Rell":["主坦",["Warmog's Armor","Gargoyle Stoneplate","Protector's Vow"],"後期主坦"],
+"Twisted Fate":["主C",["Guinsoo's Rageblade","Void Staff","Rabadon's Deathcap"],"後期主C"],
+"Vi":["主C",["Infinity Edge","Hand of Justice","Sterak's Gage"],"後期近戰主C"],
+"Vladimir":["副C",["Blue Buff","Morellonomicon","Jeweled Gauntlet"],"解鎖：8 等 PvE 回合前 2 排只部署 1 位，解到之後 9 等先穩陣入場；剩 AP 裝"],
+"Zeri":["主C",["Guinsoo's Rageblade","Kraken's Fury","Last Whisper"],"後期主C"]
+};
+function carriesHtml(roster){
+  var order = {"主C":0,"副C":1,"主坦":2,"湊數":3};
+  var roleCls = {"主C":"carry","主坦":"tank","副C":"sub","湊數":"fodder"};
+  var list = roster.filter(function(n){ return COLLAB_CARRY[n]; }).slice().sort(function(a,b){
+    return order[COLLAB_CARRY[a][0]]-order[COLLAB_CARRY[b][0]] || COLLAB_COST[a]-COLLAB_COST[b];
+  });
+  if(!list.length) return "";
+  var rows = list.map(function(n){
+    var c = COLLAB_CARRY[n], role = c[0], cost = COLLAB_COST[n];
+    var tag = "";
+    if(role === "主C" && cost <= 3 && n !== "Sett") tag = '<span class="carrytag">合作追三星</span>';
+    else if(role === "主C" && n === "Sett") tag = '<span class="carrytag">有 augment 先追三星</span>';
+    else if((role === "主C" || role === "主坦") && cost >= 4) tag = '<span class="carrytag two">兩星就夠</span>';
+    var holder = '<div class="gear-holder">'+champIcon(n)+
+      '<div class="hn">'+esc(zh(n))+'</div><span class="role '+roleCls[role]+'">'+role+' · '+cost+'費</span>'+tag+'</div>';
+    var body;
+    if(role === "湊數" || !c[1].length){
+      body = '<div class="carry-note">湊羈絆，唔俾裝'+(c[2] ? '。<b>'+esc(c[2])+'</b>' : '')+'</div>';
+    }else{
+      var items = c[1].map(function(en){
+        var it = ITEMS[en] || [en, ""];
+        return '<div class="gitem">'+(TFT_ICONS[it[1]] ? '<img src="'+TFT_ICONS[it[1]]+'" alt="" loading="lazy">' : '')+
+          '<div class="iz">'+esc(it[0])+'</div>'+(it[0]!==en?'<div class="ie">'+esc(en)+'</div>':'')+'</div>';
+      }).join("");
+      body = '<div class="gear-items">'+items+'</div>' +
+        (c[2] ? '' : '');
+    }
+    return '<div class="gear-row">'+holder+body+'</div>' +
+      (role !== "湊數" && c[2] ? '<p class="note" style="margin:-2px 2px 2px">'+esc(zh(n))+'：'+esc(c[2])+'</p>' : '');
+  }).join("");
+  return '<div class="secttl">今場主力 — 邊隻俾裝、邊隻湊數</div>' +
+    '<p class="note" style="margin:0 0 9px">主C俾三件裝圍繞佢建隊，副C拎剩裝，主坦俾坦裝，湊數唔俾裝。1–3 費主C有合作免費複製幫手，追三星最賺；4–5 費兩星就夠，唔好為複製等三星。</p>' +
+    '<div class="gear">'+rows+'</div>';
+}
+
+
+/* ---------- 解鎖棋 + 羈絆計數（斯米奇 A/B 標籤用） ---------- */
+/* 其他解鎖棋（補位棋唔揀呢啲，費事 9 等買唔到） */
+var HARD_UNLOCK_ALL = {"Tibbers":1,"Evelynn":1,"Jinx":1,"Vayne":1,"Vladimir":1,"Ashe":1,"Lulu":1,"Samira":1,
+  "Seraphine":1,"Tristana":1,"Kobuko":1,"Alune":1,"Kayle":1,"Thresh":1,"Wukong":1,"Yasuo":1,"Zac":1,
+  "Gwen":1,"Janna":1,"Lee Sin":1,"Mordekaiser":1,"Pyke":1,"Taliyah":1,"Teemo":1,"Alistar":1,"Smeech":1,"Sona":1};
+function availLvl(n){ return UNLOCK_INFO[n] ? UNLOCK_INFO[n].avail : 1; }
+function unlockTagHtml(n){
+  if(UNLOCK_INFO[n]) return '<span class="tag unlock">要解鎖</span>';
+  if(DISPUTED_UNLOCK[n]) return '<span class="tag maybe">可能唔使解鎖</span>';
+  return "";
+}
+function unlockWarnHtml(roster){
+  var hard = roster.filter(function(n){ return UNLOCK_INFO[n]; });
+  var disp = roster.filter(function(n){ return DISPUTED_UNLOCK[n]; });
+  if(!hard.length && !disp.length) return "";
+  var html = '<div class="unlockwarn">';
+  if(hard.length){
+    html += '<b>⚠ 今場有解鎖合作棋，低等唔好預佢哋在場湊 3 合作，要提早留牌：</b><ul>' +
+      hard.map(function(n){
+        var u = UNLOCK_INFO[n];
+        return '<li><b>'+esc(zh(n))+'</b>（'+COLLAB_COST[n]+'費，'+esc(u.when)+'先入到場）：'+esc(u.cond)+'。要留：<b>'+esc(u.keep)+'</b>。'+esc(u.alt)+'。</li>';
+      }).join("") + '</ul>';
+  }
+  if(disp.length){
+    html += '<p style="margin:'+(hard.length?"8px":"0")+' 0 0"><b>'+esc(disp.map(function(n){return zh(n);}).join("、"))+'</b> 可能唔使解鎖（來源分歧），以遊戲內為準 — 商店見到就照買，唔使為佢哋特別留牌解鎖。</p>';
+  }
+  return html + '</div>';
+}
+
+/* 羈絆表：只列非 Unique 羈絆（Unique 唔計入斯米奇 9 羈絆，棋嘅第二羈絆照計） */
+var UNIT_TRAITS = {
+"Elise":["Ionic Spark","主唱"],"Gnar":["殺五社","炫技射手"],"Katarina":["古典樂","殺戮者"],"Kayn":["心鋼之聲","殺戮者"],
+"Kennen":["True Damage","保鑣"],"Lillia":["K/DA","保鑣"],"Sett":["心鋼之聲","主唱"],"Taric":["海灘流行樂","重裝戰士"],
+"Varus":["搖滾樂","要不要來首安可曲"],"Yunara":["Ionic Spark","迅捷先鋒"],"Zoe":["海灘流行樂","奧術大師"],
+"Camille":["搖滾樂","殺戮者"],"Ezreal":["心鋼之聲","要不要來首安可曲"],"Gragas":["K/DA","重裝戰士"],
+"Illaoi":["ILLBEATS","主唱"],"Karthus":["殺五社","奧術大師"],"Lux":["Ionic Spark","不世之才"],
+"Nasus":["古典樂","保鑣"],"Qiyana":["True Damage","叛徒"],"Renata Glasc":["古典樂","編舞者"],"Renekton":["海灘流行樂","主唱"],
+"Amumu":[],"Bard":["爵士樂","迅捷先鋒"],"Braum":["ILLBEATS","重裝戰士"],"Briar":["Ionic Spark","殺戮者"],
+"Draven":["ILLBEATS","炫技射手"],"Evelynn":["K/DA","叛徒"],"Galio":["爵士樂","主唱"],"K'Sante":["心鋼之聲","保鑣"],
+"Malzahar":["不世之才"],"Senna":["True Damage","金曲製造機"],"Syndra":["海灘流行樂","編舞者"],"Tibbers":["Ionic Spark","保鑣"],
+"Ahri":["K/DA","編舞者"],"Aurora":["Ionic Spark","叛徒"],"Garen":["編舞者"],"Graves":["海灘流行樂","叛徒"],
+"Jhin":["古典樂","要不要來首安可曲"],"Jinx":["Ionic Spark","金曲製造機"],"Locke":["搖滾樂","迅捷先鋒"],
+"Mel":["R&B","奧術大師"],"Shyvana":["Ionic Spark","主唱"],"Vayne":["搖滾樂","炫技射手"],"Xayah":["古風","金曲製造機"],
+"Yone":["心鋼之聲","殺戮者"],"Yorick":["殺五社","重裝戰士"],"Yuumi":["ILLBEATS","要不要來首安可曲"],
+"Dr. Mundo":["經紀人"],"Miss Fortune":["金曲製造機"],"Rell":["R&B"],"Twisted Fate":["炫技射手"],
+"Vi":["電子舞曲","重裝戰士"],"Vladimir":["古典樂","奧術大師"],"Zeri":["迅捷先鋒"],
+"Ziggs":["超流行","奧術大師","迅捷先鋒"],"Kobuko":["超流行","主唱"],"Neeko":["K/DA","要不要來首安可曲","不世之才"],
+"Olaf":["殺五社","搖滾樂","重裝戰士"],"Annie":["Ionic Spark","奧術大師","重裝戰士"],"Ashe":["海灘流行樂","迅捷先鋒"],
+"Jax":["電子舞曲","保鑣","迅捷先鋒"],"Lucian":["爵士樂","金曲製造機","要不要來首安可曲"],"Lulu":["超流行","編舞者"],
+"Samira":["古典樂","叛徒","炫技射手"],"Seraphine":[],"Tristana":["超流行","金曲製造機"],
+"Ekko":["True Damage","重裝戰士","不世之才"],"Kai'Sa":["K/DA","炫技射手"],"Swain":["搖滾樂","奧術大師","主唱"],
+"Viego":["殺五社","編舞者","殺戮者"],"Alistar":[],"Alune":["心鋼之聲","經紀人","不世之才"],"Kayle":["殺五社","迅捷先鋒"],
+"Leona":["K/DA","保鑣","經紀人"],"Thresh":["古典樂","主唱"],"Wukong":["古風"],"Yasuo":["True Damage","殺戮者"],
+"Zac":["海灘流行樂","重裝戰士"],"Gwen":["Ionic Spark"],"Janna":["古風","不世之才"],"Lee Sin":["古風"],
+"Mordekaiser":["殺五社"],"Nidalee":["編舞者"],"Nunu":["主唱"],"Pyke":["搖滾樂","叛徒"],
+"Taliyah":["海灘流行樂","要不要來首安可曲"],"Teemo":["超流行"],"Smeech":["爵士樂","殺戮者"],"Sona":["合作"]
+};
+var EXTRA_COST = {"Ziggs":1,"Kobuko":1,"Neeko":1,"Olaf":1,"Annie":2,"Ashe":2,"Jax":2,"Lucian":2,"Lulu":2,
+"Samira":2,"Seraphine":2,"Tristana":2,"Ekko":3,"Kai'Sa":3,"Swain":3,"Viego":3,"Alistar":4,"Alune":4,
+"Kayle":4,"Leona":4,"Thresh":4,"Wukong":4,"Yasuo":4,"Zac":4,"Gwen":5,"Janna":5,"Lee Sin":5,
+"Mordekaiser":5,"Nidalee":5,"Nunu":5,"Pyke":5,"Taliyah":5,"Teemo":5,"Smeech":7,"Sona":7};
+function unitCost(n){ return COLLAB_COST[n] || EXTRA_COST[n] || 9; }
+var TRAIT_MIN = {"心鋼之聲":1,"R&B":1,"合作":3,"海灘流行樂":3,"Ionic Spark":3,"殺五社":3,"搖滾樂":3,"True Damage":3,"K/DA":3};
+function traitMin(t){ return TRAIT_MIN[t] || 2; }
+/* 數已啟動非 Unique 羈絆；K/DA 按 1 星計星等（要總和 3）；合作按場上今場合作棋隻數計 */
+function countTraits(board, roster){
+  var counts = {};
+  board.forEach(function(n){
+    (UNIT_TRAITS[n] || []).forEach(function(t){ counts[t] = (counts[t] || 0) + 1; });
+  });
+  counts["合作"] = board.filter(function(n){ return roster.indexOf(n) >= 0; }).length;
+  var active = [], near = [];
+  Object.keys(counts).forEach(function(t){
+    if(counts[t] >= traitMin(t)) active.push(t);
+    else if(counts[t] === traitMin(t) - 1 && counts[t] > 0) near.push(t);
+  });
+  active.sort(); near.sort();
+  return {active:active, counts:counts, near:near};
+}
+function strengthOf(n){
+  var role = COLLAB_CARRY[n] ? COLLAB_CARRY[n][0] : "湊數";
+  var w = {"主C":4,"主坦":3,"副C":2,"湊數":0}[role];
+  return w*10 + overlapCount(n)*2 - unitCost(n);
+}
+/* 9 等補位候選：補一隻就夠 9 個羈絆嘅棋，平優先，唔揀解鎖棋（買唔到） */
+function fillerOptions(board, roster){
+  var cur = countTraits(board, roster);
+  if(cur.active.length >= 9) return [];
+  var opts = [];
+  Object.keys(UNIT_TRAITS).forEach(function(n){
+    if(board.indexOf(n) >= 0 || HARD_UNLOCK_ALL[n]) return;
+    var after = countTraits(board.concat([n]), roster);
+    if(after.active.length < 9) return;
+    var opened = after.active.filter(function(t){ return cur.active.indexOf(t) < 0; });
+    opts.push({name:n, cost:unitCost(n), opened:opened, disputed:!!DISPUTED_UNLOCK[n],
+      inRoster:roster.indexOf(n) >= 0});
+  });
+  opts.sort(function(a,b){
+    return a.cost-b.cost || (a.disputed?1:0)-(b.disputed?1:0) ||
+      b.opened.length-a.opened.length || strengthOf(b.name)-strengthOf(a.name);
+  });
+  /* 多樣化：唔同開法各揀最平一隻先，唔好三個選擇都係開同一個羈絆 */
+  var picked = [], seenKey = {};
+  opts.forEach(function(o){
+    var k = o.opened.join("+");
+    if(!seenKey[k] && picked.length < 3){ seenKey[k] = 1; picked.push(o); }
+  });
+  opts.forEach(function(o){ if(picked.length < 3 && picked.indexOf(o) < 0) picked.push(o); });
+  return picked;
+}
+function fillerReason(o, board, roster){
+  var cur = countTraits(board, roster);
+  return o.opened.map(function(t){
+    if(t === "心鋼之聲" || t === "R&B") return "單開"+t+"（1 隻即啟動）";
+    if(t === "合作") return "係第 3 隻今場合作棋，開合作";
+    var holders = board.filter(function(n){ return (UNIT_TRAITS[n] || []).indexOf(t) >= 0; });
+    if(t === "K/DA") return "場上已有"+holders.map(function(n){return zh(n);}).join("、")+"，補佢星等總和夠 3 開 K/DA（按 1 星計）";
+    return "場上已有"+holders.map(function(n){return zh(n);}).join("、")+"帶"+t+"（"+cur.counts[t]+"/"+traitMin(t)+"），補佢夠 "+traitMin(t)+" 隻開"+t;
+  }).join("；");
+}
+/* 兜底掛件具體化：每組 3 隻，8 等上 2 隻、9 等補第 3 隻，逐組計數 */
+function addonPlans(roster){
+  var base = SMEECH_FORMULAS[1].base(roster);
+  var defs = [
+    {label:"掛件 1（ILLBEATS＋重裝戰士）", slots:[["Braum"],["Yuumi"],["Taric","Olaf","Annie","Gragas","Illaoi"]]},
+    {label:"掛件 2（搖滾樂＋殺戮者）", slots:[["Camille"],["Varus","Olaf","Locke"],["Katarina","Kayn","Briar"]]},
+    {label:"掛件 3（編舞者＋殺戮者）", slots:[["Viego"],["Renata Glasc","Syndra","Ahri","Garen","Nidalee"],["Katarina","Kayn","Briar"]]},
+    {label:"掛件 4（古典樂＋編舞者）", slots:[["Renata Glasc"],["Katarina","Nasus","Jhin"],["Syndra","Ahri","Garen","Nidalee"]]}
+  ];
+  return defs.map(function(d){
+    var best = null;
+    d.slots[0].forEach(function(a){ d.slots[1].forEach(function(b){ d.slots[2].forEach(function(c){
+      var trio = [a,b,c];
+      if(trio[0]===trio[1] || trio[0]===trio[2] || trio[1]===trio[2]) return;
+      if(trio.some(function(n){ return base.indexOf(n) >= 0; })) return;
+      for(var ninthIdx=0; ninthIdx<3; ninthIdx++){
+        var ninth = trio[ninthIdx];
+        var two = trio.filter(function(n,i){ return i !== ninthIdx; });
+        var board8 = base.concat(two);
+        var cnt = countTraits(board8, roster);
+        var after = countTraits(board8.concat([ninth]), roster);
+        var opened = after.active.filter(function(t){ return cnt.active.indexOf(t) < 0; });
+        var overlap = trio.filter(function(n){ return roster.indexOf(n) >= 0; }).length;
+        var total = trio.reduce(function(sum,n){ return sum + unitCost(n); }, 0);
+        var score = (after.active.length >= 9 ? 1000 : 0) + cnt.active.length*100 + overlap*10 - total;
+        if(!best || score > best.score){
+          best = {score:score, label:d.label, trio:trio, two:two, ninth:ninth, board8:board8,
+            count:cnt, opened:opened, total:total, overlap:overlap};
+        }
+      }
+    }); }); });
+    return best;
+  }).filter(function(x){ return x; });
+}
+/* 統一斯米奇棋盤：底座 6 隻＋2 隻今場合作棋（揀真係湊得齊 9 個嘅組合），逐個數羈絆俾 A/B 標籤 */
+function smeechBoardData(roster){
+  var m = matchFormula(roster);
+  if(!m){
+    var plans = addonPlans(roster).sort(function(a,b){
+      return b.overlap-a.overlap || a.total-b.total;
+    });
+    var best = plans[0];
+    return {formula:null, base:SMEECH_FORMULAS[1].base(roster), extra:best.two, board8:best.board8,
+      count:best.count, fillers:[{name:best.ninth, cost:unitCost(best.ninth), opened:best.opened,
+        disputed:!!DISPUTED_UNLOCK[best.ninth], inRoster:roster.indexOf(best.ninth) >= 0}],
+      addonPlans:plans, bestAddon:best, alt:null};
+  }
+  var f = m.formula, base = f.base(roster);
+  var cand = roster.filter(function(n){ return base.indexOf(n) < 0 && availLvl(n) <= 8; });
+  if(cand.length < 2){
+    ["Taric","Katarina","Kayn","Olaf","Neeko","Annie","Elise","Sett"].forEach(function(n){
+      if(cand.length < 2 && base.indexOf(n) < 0 && roster.indexOf(n) < 0) cand.push(n);
+    });
+  }
+  function evalCombo(combo){
+    var board8 = base.concat(combo);
+    var cnt = countTraits(board8, roster);
+    var fills = fillerOptions(board8, roster);
+    var reach = (cnt.active.length >= 9 || fills.length) ? 1 : 0;
+    var total = combo.reduce(function(sum,n){ return sum + unitCost(n); }, 0) +
+      (cnt.active.length >= 9 ? 0 : (fills.length ? fills[0].cost : 99));
+    var hardPen = combo.filter(function(n){ return UNLOCK_INFO[n]; }).length;
+    var str = combo.reduce(function(sum,n){ return sum + strengthOf(n); }, 0);
+    var collabN = board8.filter(function(n){ return roster.indexOf(n) >= 0; }).length;
+    return {combo:combo, board8:board8, count:cnt, fillers:fills, reach:reach, total:total,
+      hardPen:hardPen, str:str, collabN:collabN};
+  }
+  function better(a,b){
+    if(!b) return true;
+    if(a.reach !== b.reach) return a.reach > b.reach;
+    if(a.count.active.length !== b.count.active.length) return a.count.active.length > b.count.active.length;
+    if(a.total !== b.total) return a.total < b.total;
+    if(a.hardPen !== b.hardPen) return a.hardPen < b.hardPen;
+    if(a.collabN !== b.collabN) return a.collabN > b.collabN;
+    return a.str > b.str;
+  }
+  var best = null, bestNoHard = null;
+  for(var i=0;i<cand.length;i++){
+    for(var j=i+1;j<cand.length;j++){
+      var ev = evalCombo([cand[i], cand[j]]);
+      if(better(ev, best)) best = ev;
+      if(!ev.hardPen && better(ev, bestNoHard)) bestNoHard = ev;
+    }
+  }
+  if(!best && cand.length === 1) best = evalCombo(cand.slice());
+  var alt = null;
+  if(best && best.hardPen && bestNoHard &&
+     bestNoHard.combo.join(",") !== best.combo.join(",")) alt = bestNoHard;
+  return {formula:f, hitTargets:m.hitTargets, base:base, extra:best.combo, board8:best.board8,
+    count:best.count, fillers:best.fillers, addonPlans:null, bestAddon:null, alt:alt};
+}
+/* 升 9 等前檢查清單：未齊料唔好升等（實戰教訓：8 等有錢就升 9、留 7 金，結果羈絆未夠解唔到） */
+function smeechChecklistHtml(data, roster){
+  var cnt = data.count, n = cnt.active.length, isA = n >= 9;
+  var first = data.fillers[0] || null;
+  var items = [];
+  items.push('<b>數清楚而家棋盤實際啟動幾多個非 Unique 羈絆：</b>上面公式棋盤係 <b>'+n+' 個</b>（'+esc(cnt.active.join("、"))+'）。你實際棋盤如果同公式唔同，要按你場上嗰 8 隻逐個重新數，唔好照抄呢個數。');
+  items.push(isA
+    ? '<b>差幾多個：差 0 個。</b>8 等已夠 9 羈絆，升 9 等隨便上邊隻都解，唔使補位棋。'
+    : '<b>差幾多個：差 '+(9-n)+' 個。</b>8 等未夠 9 羈絆，<span class="stop">而家升 9 等都解唔到斯米奇</span>，一定要補位棋開埋第 9 個先得。');
+  if(!isA && first){
+    items.push('<b>補位棋係邊隻、留咗未：</b>補 <b>'+esc(zh(first.name))+'</b> 開'+esc(first.opened.join("＋"))+
+      (data.fillers.length>1 ? '（或者 '+data.fillers.slice(1).map(function(o){return esc(zh(o.name));}).join("／")+'）' : '')+
+      '。佢係咪<b>已經喺後備席留住</b>？<span class="stop">未留到就唔好升住 — 8 等先抽到／留住補位棋，先好升 9 等。</span>唔好諗住升完 9 等先慢慢搵，嗰陣錢同回合都唔夠。');
+  }
+  items.push('<b>金錢夠唔夠：</b>升 9 等嘅錢 ＋ <b>留 7 金買斯米奇</b>，兩樣加埋先係要預嘅錢。升完之後剩唔夠 7 金，就算解到都買唔到，唔好升住／唔好再抽牌。');
+  items.push('<b>常見數錯位，逐個避開：</b>合作得 2 隻唔計羈絆（要 3 隻先計）；K/DA 計星等總和，唔夠 3 星等唔計（兩隻 1 星 K/DA 唔算開）；Unique 單人羈絆唔計（例如蒙多醫生、婕莉、好運姐嗰啲專屬羈絆）；海灘流行樂／Ionic Spark／殺五社／搖滾樂／True Damage 得 2 隻唔計，要 3 隻先啟動。');
+  items.push(isA
+    ? '<b>正確順序：</b>8 等確認夠 9 羈絆＋錢夠（升等錢＋7 金）→ 升 9 等隨便上第 9 隻 → 打一場解鎖 → 買斯米奇換走最弱嗰隻。'
+    : '<b>正確順序：</b>8 等先抽到補位棋留喺後備席 → 確認羈絆數同錢都夠 → 先升 9 等 → 上補位棋開齊 9 羈絆 → 打一場解鎖 → 買斯米奇換走補位棋。<span class="stop">未齊料就升等，係最常見嘅白升。</span>');
+  return '<div class="checklist"><div class="cttl">升 9 等前檢查清單（逐項核對先好升）</div><ul>' +
+    items.map(function(t){ return '<li>'+t+'</li>'; }).join("") + '</ul></div>';
+}
+/* A/B 明確標籤：列出 8 等已有羈絆逐個數，B 要講明 9 等補邊隻開邊個羈絆 */
+function smeechLabelHtml(data, roster){
+  var cnt = data.count, n = cnt.active.length;
+  var chips = '<div class="traitchips">' + cnt.active.map(function(t,i){
+    return '<span class="traitchip">'+(i+1)+'. '+esc(t)+'</span>';
+  }).join("") + '</div>';
+  var hardInBoard = data.board8.filter(function(x){ return UNLOCK_INFO[x]; });
+  var caveat = hardInBoard.length ?
+    '<p>⚠ 呢個棋盤包解鎖棋 <b>'+esc(hardInBoard.map(function(x){return zh(x);}).join("、"))+'</b>，要跟上面提醒提早留牌解到先上到場；未解到就唔好照呢個數。</p>' : "";
+  if(n >= 9){
+    var htmlA = '<div class="slabel a"><div class="sbig">✅ A 標籤：8 等已夠 9 羈絆 — 升 9 等隨便上邊隻都解到斯米奇，唔使補位</div>' +
+      '<p>8 等棋盤（'+esc(data.board8.map(function(x){return zh(x);}).join("、"))+'）逐個數有 '+n+' 個已啟動非 Unique 羈絆：</p>' + chips +
+      '<p>記住等級門檻係 9 等：8 等本身解唔到，升到 9 等打一場即解，第 9 隻上最強棋或者第 4 隻合作棋都得。留 7 金買斯米奇。</p>' + caveat;
+    if(data.alt){
+      htmlA += '<p>如果解鎖棋未解到，備選棋盤係上 <b>'+esc(data.alt.combo.map(function(x){return zh(x);}).join("＋"))+'</b>，嗰陣 8 等得 '+data.alt.count.active.length+' 個羈絆' +
+        (data.alt.fillers.length ? '，升 9 等要補 <b>'+esc(zh(data.alt.fillers[0].name))+'</b> 開'+esc(data.alt.fillers[0].opened.join("＋"))+'先夠 9 個' : '') + '。</p>';
+    }
+    return htmlA + smeechChecklistHtml(data, roster) + '</div>';
+  }
+  var first = data.fillers[0];
+  var htmlB = '<div class="slabel b"><div class="sbig">⚠ B 標籤：8 等得 '+n+' 個羈絆，未夠 9 個 — ' +
+    (first ? '升 9 等要補「'+esc(zh(first.name))+'」開'+esc(first.opened.join("＋"))+'，先夠 9 個解鎖斯米奇' : '補一隻都唔夠，要換棋盤先解到') + '</div>' +
+    '<p>8 等棋盤（'+esc(data.board8.map(function(x){return zh(x);}).join("、"))+'）逐個數有 '+n+' 個已啟動非 Unique 羈絆：</p>' + chips;
+  if(cnt.near.length){
+    htmlB += '<p>差 1 隻就開到嘅羈絆：<b>'+esc(cnt.near.map(function(t){
+      return t+"（"+cnt.counts[t]+"/"+traitMin(t)+"）";
+    }).join("、"))+'</b> — 9 等補位棋就係要補齊其中一個。</p>';
+  }
+  if(data.fillers.length){
+    htmlB += '<p><b>9 等補位選擇（揀一隻上，打一場即解）：</b></p>' + data.fillers.map(function(o){
+      return '<div class="filleropt">' + planChip(o.name, o.inRoster ? "今場合作棋" : "補位棋", "add", o.inRoster) +
+        '<div class="freason"><b>'+esc(zh(o.name))+'（'+o.cost+'費）</b>開'+esc(o.opened.join("＋"))+'：'+esc(fillerReason(o, data.board8, roster))+'。1 星、唔使俾裝，解完即換走上斯米奇。</div></div>';
+    }).join("");
+  }else{
+    htmlB += '<p>呢個棋盤補任何一隻都開唔到第 9 個羈絆，要換走一隻湊數棋，換隻帶差 1 隻嗰啲羈絆嘅棋先得，唔好硬升 9 等等解鎖。</p>';
+  }
+  if(data.alt){
+    htmlB += '<p>如果解鎖棋未解到，備選棋盤係 8 等上 <b>'+esc(data.alt.combo.map(function(x){return zh(x);}).join("＋"))+'</b>，嗰陣 8 等得 '+data.alt.count.active.length+' 個羈絆' +
+      (data.alt.fillers.length ? '，升 9 等要補 <b>'+esc(zh(data.alt.fillers[0].name))+'</b> 開'+esc(data.alt.fillers[0].opened.join("＋"))+'先夠 9 個' : '') + '。</p>';
+  }
+  htmlB += '<p>留 7 金買斯米奇；補位棋提早留住，唔好等 9 等先搵。</p>' + caveat + smeechChecklistHtml(data, roster) + '</div>';
+  return htmlB;
+}
+
+/* ---------- level-by-level collab plan (3-9): full board every level ---------- */
+/* 每一級列出成副棋盤（隻數 = 等級），上一級延伸落去：加 1 隻，或者換 1 隻再加 2 隻。
+   棋盤以今場合作組為核心（平＋已解鎖＋主力優先），其餘位用公式底座棋同平價強棋補，
+   逐步過渡到 8 等斯米奇公式棋盤、9 等解鎖棋盤。解鎖棋未到可用等級唔會出現喺棋盤。 */
+function boardAvailLvl(n){
+  if(UNLOCK_INFO[n]) return UNLOCK_INFO[n].avail;
+  if(n === "Jax") return 5; /* 底座棋，唔好預佢開局在場 */
+  return 1;
+}
+function buildLevelBoards(roster){
+  var data = smeechBoardData(roster);
+  var target8 = data.board8.slice();
+  var base = data.base.slice();
+  var isA = data.count.active.length >= 9;
+  function role(n){ return COLLAB_CARRY[n] ? COLLAB_CARRY[n][0] : null; }
+  var carries = roster.filter(function(n){ return role(n) === "主C"; })
+    .sort(function(a,b){ return unitCost(a)-unitCost(b) || strengthOf(b)-strengthOf(a); });
+  var reroll = carries.filter(function(n){ return unitCost(n) <= 3; })[0] || null;
+  var rerollLvl = reroll ? (unitCost(reroll) <= 2 ? 3 : 5) : 99;
+  var POOL = ["Annie","Olaf","Neeko","Kobuko","Ziggs","Tristana","Samira","Ekko","Kai'Sa"];
+  var COST_CAP = {3:2, 4:3, 5:3, 6:3, 7:4, 8:5, 9:7};
+  var IDEAL_CAP = {3:2, 4:2, 5:3, 6:3, 7:4, 8:5, 9:5};
+  var TARGET_W = {3:14, 4:22, 5:36, 6:58, 7:95, 8:0, 9:0};
+
+  function candidates(lvl){
+    var seen = {}, out = [];
+    roster.concat(base).concat(target8).concat(POOL).forEach(function(n){
+      if(seen[n]) return; seen[n] = 1;
+      if(boardAvailLvl(n) > lvl) return;
+      if(unitCost(n) > COST_CAP[lvl]) return;
+      if(HARD_UNLOCK_ALL[n] && target8.indexOf(n) < 0 && base.indexOf(n) < 0) return;
+      out.push(n);
+    });
+    return out;
+  }
+  function unitScore(n, lvl){
+    var r = role(n), s = 0;
+    if(roster.indexOf(n) >= 0){
+      s += {"主C":46,"主坦":36,"副C":26,"湊數":6}[r || "湊數"] + 18;
+    }else if(n === "Annie"){
+      s += roster.indexOf("Tibbers") >= 0 ? 34 : 24;
+    }else{
+      s += 18;
+    }
+    if(target8.indexOf(n) >= 0) s += TARGET_W[lvl];
+    if(base.indexOf(n) >= 0) s += 14;
+    if(reroll && n === reroll && lvl >= rerollLvl) s += 80;
+    if(lvl >= 7 && roster.indexOf(n) >= 0 && unitCost(n) >= 4 && (r === "主C" || r === "主坦")) s += 22;
+    s += overlapCount(n) * 3;
+    s -= Math.max(0, unitCost(n) - IDEAL_CAP[lvl]) * 24;
+    s -= unitCost(n) * 1.5;
+    return s;
+  }
+  function boardScore(board, lvl){
+    var s = 0;
+    board.forEach(function(n){ s += unitScore(n, lvl); });
+    var cnt = countTraits(board, roster);
+    s += cnt.active.length * 16 + cnt.near.length * 4;
+    var cn = board.filter(function(n){ return roster.indexOf(n) >= 0; }).length;
+    if(cn >= 5) s += 100;
+    else if(cn >= 3) s += 58;
+    else s += cn * 24;
+    return s;
+  }
+  function combos(list, k){
+    var out = [];
+    (function rec(start, cur){
+      if(cur.length === k){ out.push(cur.slice()); return; }
+      for(var i = start; i < list.length; i++){ cur.push(list[i]); rec(i+1, cur); cur.pop(); }
+    })(0, []);
+    return out;
+  }
+  function collabN(board){ return board.filter(function(n){ return roster.indexOf(n) >= 0; }).length; }
+  function targetN(board){ return board.filter(function(n){ return target8.indexOf(n) >= 0; }).length; }
+
+  /* ---- 3 等開局棋盤 ---- */
+  var cand3 = candidates(3);
+  var cheapCollab3 = roster.filter(function(n){
+    return boardAvailLvl(n) <= 3 && unitCost(n) <= 2;
+  });
+  var needCollab3 = Math.min(2, cheapCollab3.length);
+  var best3 = null, best3Score = -1e9;
+  combos(cand3, 3).forEach(function(b){
+    if(collabN(b) < needCollab3) return;
+    if(reroll && rerollLvl <= 3 && b.indexOf(reroll) < 0) return;
+    var s = boardScore(b, 3);
+    if(s > best3Score){ best3Score = s; best3 = b; }
+  });
+  if(!best3) best3 = cand3.slice(0, 3);
+
+  var boards = [{lvl:3, board:best3.slice(), added:best3.slice(), removed:[]}];
+  var prev = best3.slice();
+
+  /* ---- 4–7 等：加 1 隻，或者換 1 隻＋加 2 隻 ---- */
+  for(var lvl = 4; lvl <= 7; lvl++){
+    var cand = candidates(lvl).filter(function(n){ return prev.indexOf(n) < 0; });
+    var availCollab = roster.filter(function(n){ return boardAvailLvl(n) <= lvl; }).length;
+    var options = [];
+    cand.forEach(function(a){ options.push({board:prev.concat([a]), removed:[]}); });
+    prev.forEach(function(out){
+      if(reroll && out === reroll && lvl >= rerollLvl) return;
+      var keep = prev.filter(function(n){ return n !== out; });
+      combos(cand, 2).forEach(function(pair){
+        options.push({board:keep.concat(pair), removed:[out]});
+      });
+    });
+    /* 約束優先次序：重抽嗰級一定要保住 3 合作（免費複製）；6 等前保 3 合作優先過底座進度，
+       7 等先全力轉公式棋盤。逐層放寬，唔會因為湊唔齊就成副亂砌。 */
+    var tiers = [];
+    if(lvl <= 5) tiers = [{c:3}, {}];
+    else if(lvl === 6) tiers = [{c:3,t:4}, {t:4}, {c:3}, {}];
+    else tiers = [{c:3,t:6}, {t:6}, {}];
+    function pick(cond){
+      var best = null, bs = -1e9;
+      options.forEach(function(o){
+        if(reroll && lvl >= rerollLvl && o.board.indexOf(reroll) < 0) return;
+        if(cond.c && availCollab >= 3 && collabN(o.board) < cond.c) return;
+        if(cond.t && targetN(o.board) < cond.t) return;
+        var s = boardScore(o.board, lvl) - (o.removed.length ? (lvl === 7 ? 8 : 16) : 0);
+        if(s > bs){ bs = s; best = o; }
+      });
+      return best;
+    }
+    var chosen = null;
+    for(var ti = 0; ti < tiers.length && !chosen; ti++) chosen = pick(tiers[ti]);
+    var added = chosen.board.filter(function(n){ return prev.indexOf(n) < 0; });
+    boards.push({lvl:lvl, board:chosen.board.slice(), added:added, removed:chosen.removed.slice()});
+    prev = chosen.board.slice();
+  }
+
+  /* ---- 8 等：斯米奇公式棋盤（底座 6 隻＋2 隻） ---- */
+  boards.push({lvl:8, board:target8.slice(),
+    added:target8.filter(function(n){ return prev.indexOf(n) < 0; }),
+    removed:prev.filter(function(n){ return target8.indexOf(n) < 0; })});
+  prev = target8.slice();
+
+  /* ---- 9 等：解鎖棋盤（8 等棋盤＋補位棋／最強第 9 隻） ---- */
+  var ninth = null;
+  if(!isA && data.fillers.length) ninth = data.fillers[0].name;
+  if(!ninth){
+    var rest = roster.filter(function(n){
+      return prev.indexOf(n) < 0 && boardAvailLvl(n) <= 9;
+    }).sort(function(a,b){ return strengthOf(b)-strengthOf(a); });
+    ninth = rest[0] || POOL.filter(function(n){ return prev.indexOf(n) < 0; })[0];
+  }
+  var board9 = prev.concat([ninth]);
+  boards.push({lvl:9, board:board9, added:[ninth], removed:[]});
+
+  boards.forEach(function(b){
+    var cnt = countTraits(b.board, roster);
+    b.collabN = collabN(b.board);
+    b.collabTier = b.collabN >= 5 ? 5 : (b.collabN >= 3 ? 3 : 0);
+    b.traits = cnt.active;
+    b.near = cnt.near;
+    b.counts = cnt.counts;
+  });
+  return {boards:boards, data:data, reroll:reroll, rerollLvl:rerollLvl, ninth:ninth, isA:isA};
+}
+
+function levelPlanHtml(roster){
+  function role(n){ return COLLAB_CARRY[n] ? COLLAB_CARRY[n][0] : "湊數"; }
+  function names(list){ return list.map(function(n){ return zh(n); }).join("、"); }
+  function uniq(list){
+    var out=[]; list.forEach(function(n){ if(n && out.indexOf(n)<0) out.push(n); }); return out;
+  }
+  function row(lbl, body){ return '<div class="lvlrow"><span class="llbl">'+lbl+'</span><div class="lbody">'+body+'</div></div>'; }
+  function card(lvl, title, rows, final){
+    return '<div class="lvlcard'+(final?" final":"")+'"><div class="lvlhead"><span class="lvlno">'+lvl+' 等</span>' +
+      '<span class="lvltitle">'+title+'</span></div>'+rows+'</div>';
+  }
+
+  var built = buildLevelBoards(roster);
+  var boards = built.boards, data = built.data, reroll = built.reroll;
+  var formula = data.formula, base = data.base;
+  var baseLabel = formula ? (formula.id+" 底座") : "兜底 F2 底座";
+  var isA = built.isA;
+  var firstFiller = data.fillers[0] || null;
+  var sortedStrong = roster.slice().sort(function(a,b){ return strengthOf(b)-strengthOf(a) || unitCost(a)-unitCost(b); });
+  var carries = roster.filter(function(n){ return role(n)==="主C"; })
+    .sort(function(a,b){ return unitCost(a)-unitCost(b) || strengthOf(b)-strengthOf(a); });
+  var tanks = roster.filter(function(n){ return role(n)==="主坦"; })
+    .sort(function(a,b){ return unitCost(a)-unitCost(b) || strengthOf(b)-strengthOf(a); });
+  var subs = roster.filter(function(n){ return role(n)==="副C"; });
+  var fodder = roster.filter(function(n){ return role(n)==="湊數"; });
+  var hardUnlocks = roster.filter(function(n){ return UNLOCK_INFO[n]; });
+  var five = sortedStrong.slice(0,5);
+  var dropFive = roster.filter(function(n){ return five.indexOf(n)<0; });
+  var lateMains = roster.filter(function(n){ return unitCost(n)>=4 && (role(n)==="主C" || role(n)==="主坦"); });
+  var keepNames = uniq(carries.concat(tanks));
+  var mainCount = carries.length + tanks.length;
+
+  function boardChip(n, isNew){
+    var tags = "";
+    if(isNew) tags += '<span class="tag new">新加</span>';
+    if(roster.indexOf(n) >= 0) tags += '<span class="tag">合作</span>';
+    if(reroll && n === reroll) tags += '<span class="tag add">主C</span>';
+    return '<span class="unit'+(roster.indexOf(n)>=0?" hit":"")+(isNew?" new":"")+'">'+champIcon(n)+esc(zh(n))+
+      '<span class="cost">'+unitCost(n)+'費</span>'+tags+unlockTagHtml(n)+'</span>';
+  }
+  function boardChips(b){
+    var order = {"主C":0,"主坦":1,"副C":2,"湊數":3};
+    var sorted = b.board.slice().sort(function(a,c){
+      return unitCost(a)-unitCost(c) ||
+        (order[role(a)]!==undefined?order[role(a)]:2)-(order[role(c)]!==undefined?order[role(c)]:2) ||
+        (a<c?-1:1);
+    });
+    return '<div class="units">'+sorted.map(function(n){
+      return boardChip(n, b.lvl > 3 && b.added.indexOf(n) >= 0);
+    }).join("")+'</div>';
+  }
+  function reserveChips(list){
+    return '<div class="units">'+list.map(function(n){
+      return planChip(n, roster.indexOf(n)>=0 ? "合作" : null, null, roster.indexOf(n)>=0);
+    }).join("")+'</div>';
+  }
+  function unlockKeepText(lvl){
+    var locked = hardUnlocks.filter(function(n){ return boardAvailLvl(n) > lvl; });
+    if(!locked.length) return "";
+    return '解鎖棋 <b>'+esc(names(locked))+'</b> 未解到，唔好預佢哋在場：' + locked.map(function(n){
+      return esc(zh(n))+'要留'+esc(UNLOCK_INFO[n].keep)+'（'+esc(UNLOCK_INFO[n].when)+'入場）';
+    }).join("；") + '。';
+  }
+  function titleFor(b){
+    if(b.lvl === 3){
+      if(b.collabN >= 3) return "開局 3 隻合作，即開 3 合作";
+      if(b.collabN >= 2) return "開局 3 隻："+b.collabN+" 隻合作＋強棋頂位";
+      if(b.collabN === 1) return "開局 3 隻：1 隻合作＋2 隻強棋";
+      return "開局 3 隻最強棋盤，合作棋留住等升等";
+    }
+    if(b.lvl === 8) return isA ? "公式棋盤 8 隻：已夠 9 羈絆（A 標籤）"
+                                : "公式棋盤 8 隻：得 "+b.traits.length+" 個羈絆（B 標籤）";
+    if(b.lvl === 9) return isA ? "解鎖棋盤 9 隻：上最強第 9 隻即解斯米奇"
+                                : "解鎖棋盤 9 隻：補"+zh(built.ninth)+"開齊 9 羈絆解斯米奇";
+    if(reroll && ((unitCost(reroll)===2 && b.lvl===6) || (unitCost(reroll)===3 && b.lvl===7) ||
+                  (unitCost(reroll)===1 && b.lvl===5))){
+      return b.lvl+" 隻圍繞"+zh(reroll)+"，慢抽追三星";
+    }
+    if(b.collabTier === 5) return b.lvl+" 隻：開 5 合作（+22%）";
+    if(b.collabTier === 3) return b.lvl+" 隻：開 3 合作（+12%）";
+    return b.lvl+" 隻：未開到 3 合作，先保棋盤強度";
+  }
+  function guideFor(b){
+    var lvl = b.lvl;
+    if(lvl === 3){
+      var cheap = roster.filter(function(n){ return boardAvailLvl(n)<=3 && unitCost(n)<=2; });
+      if(b.collabN >= 3) return '<p>開局 3 隻都係合作棋，即開 <b>3 合作</b>，由第一場開始儲靈感攞免費複製，複製優先俾主力升星。唔抽牌，儲錢升 4 等。</p>';
+      if(b.collabN >= 2) return '<p>開局上呢 3 隻，合作棋有 '+b.collabN+' 隻，差 '+(3-b.collabN)+' 隻就開 3 合作 — 4 等補埋第 3 隻合作棋，開始儲靈感攞免費複製。唔抽牌，儲錢升 4 等。</p>';
+      if(cheap.length) return '<p>今場平合作棋得 '+cheap.length+' 隻，開局先上 '+b.collabN+' 隻合作＋強棋保血；其餘合作棋見到留住，升等／解鎖到先上。唔抽牌，儲錢升 4 等。</p>';
+      return '<p>今場冇平合作棋（全部 3 費以上或者要解鎖），開局上最強 3 隻保血，<b>合作棋見到留住喺後備席</b>，等升等買得起／解鎖到先一次過上。唔抽牌，儲錢升 4 等。</p>';
+    }
+    if(lvl === 4) return '<p>4 等唔抽牌，儲錢升 5 等；連勝提早升保連勝，連敗儲利息。'+(b.collabTier===3?'已經開 3 合作，靈感免費複製優先俾主力升星。':'未開到 3 合作唔好硬湊弱棋，等平合作棋／解鎖棋到先上。')+'</p>';
+    if(lvl === 5){
+      if(reroll && unitCost(reroll)===1) return '<p><b>有賽特 hero augment：</b>5 等儲 50 金慢抽追賽特三星，三星齊先升人口。<b>冇 augment 唔好追</b>，賽特當湊數前排，儲錢升 6 等打返正常陣。</p>';
+      if(reroll) return '<p>5 等唔大抽，儲利息升 '+(unitCost(reroll)===2?'6':'7')+' 等先慢抽主C <b>'+esc(zh(reroll))+'</b>；血量危險先輕抽穩血。</p>';
+      return '<p>5 等唔抽牌，儲利息升 6 等；維持棋盤強度同合作靈感就夠。</p>';
+    }
+    if(lvl === 6){
+      if(reroll && unitCost(reroll)===2) return '<p>6 等儲 50 金<b>慢抽追 '+esc(zh(reroll))+' 三星</b>（合作免費複製幫手），棋盤圍繞佢同主坦；差 1–2 隻三星或者血量危險先升 7 等。</p>';
+      if(reroll && unitCost(reroll)===3) return '<p>6 等唔大抽，上齊合作同前排穩血，儲錢升 7 等先慢抽 <b>'+esc(zh(reroll))+'</b> 追三星。</p>';
+      if(reroll && unitCost(reroll)===1) return '<p>有 augment 就賽特三星齊先升 7 等補前排；冇 augment 唔好停留，升 7 等搵返正常主力。</p>';
+      return '<p>今場冇 1–3 費主C追三星，6 等唔大抽，儲錢升 7／8 等搵 <b>'+esc(names(lateMains.length?lateMains:keepNames))+'</b> 兩星做主力。</p>';
+    }
+    if(lvl === 7){
+      var s = "";
+      if(reroll && unitCost(reroll)===3) s = '<p>7 等儲 50 金<b>慢抽追 '+esc(zh(reroll))+' 三星</b>'+(b.collabTier===3?'，合作免費複製優先俾佢':'；留意呢副棋盤為咗轉公式棋盤，合作跌到 '+b.collabN+' 隻冇免費複製，靠慢抽追 — 如果想保住 3 合作追三星，就 7 等唔好轉底座，8 等先一次過換公式棋盤（會換多幾隻）')+'；三星齊或者差太多就升 8 等補主坦兩星，唔好抽到冇錢升人口。</p>';
+      else if(reroll) s = '<p>'+esc(zh(reroll))+' 三星齊就升 8 等補主坦／副C兩星；未齊三星唔好提早升走，除非血量危險要穩血。</p>';
+      else s = '<p>7 等輕抽補前排兩星穩血就停，儲錢升 8 等大抽 <b>'+esc(names(lateMains.length?lateMains:keepNames))+'</b> 兩星。</p>';
+      var jv = hardUnlocks.filter(function(n){ return n==="Jinx" || n==="Vayne"; });
+      if(jv.length) s += '<p>7 等開始計解鎖條件：'+jv.map(function(n){
+        return '<b>'+esc(zh(n))+'</b>要'+esc(UNLOCK_INFO[n].cond)+'，要留'+esc(UNLOCK_INFO[n].keep);
+      }).join("；")+'。解到先入場，唔好預佢哋 7 等在場。</p>';
+      return s;
+    }
+    if(lvl === 8){
+      return '<p>8 等大抽搵 <b>'+esc(names(lateMains.length?lateMains:keepNames))+'</b> 兩星穩血；唔好有錢就即升 9 等 — '+
+        (isA ? '先確認棋盤真係夠 9 羈絆＋升等錢加留 7 金夠，先升 9 等。'
+             : '<b>先抽到補位棋 '+(firstFiller?esc(zh(firstFiller.name)):'')+' 留喺後備席</b>，確認羈絆數同錢（升等錢＋留 7 金）都夠，先升 9 等上補位棋；未留到補位棋就唔好升住。')+
+        '8 等本身解唔到斯米奇，唔好喺 8 等等解鎖。</p>';
+    }
+    /* 9 */
+    return '<p>'+(isA
+      ? '升 9 等上 <b>'+esc(zh(built.ninth))+'</b> 打一場即解斯米奇，唔使補位。'
+      : '升 9 等上補位棋 <b>'+esc(zh(built.ninth))+'</b> 開'+esc(firstFiller?firstFiller.opened.join("＋"):"")+'，夠 9 個羈絆打一場即解斯米奇。')+
+      '<b>留 7 金</b>買斯米奇，解完即換走補位／最弱嗰隻上斯米奇，留一隻爵士樂棋配佢開 2 爵士樂，唔好解完拆到得返 3–4 個羈絆。</p>';
+  }
+
+  var html = '<div class="secttl">逐級棋盤（3–9 等，每級成副棋盤列明）</div>' +
+    '<p class="note" style="margin:0 0 4px">每一格係嗰級<b>成副棋盤</b>：3 等用邊 3 隻、4 等用邊 4 隻，一路去到 9 等 9 隻，隻數同等級一樣。金框「新加」係今級先上嘅棋，換走邊隻會寫明；合作棋有「合作」標記。棋盤以今場組為核心（主C <b>'+(carries.length?esc(names(carries)):"冇")+'</b>、主坦 <b>'+(tanks.length?esc(names(tanks)):"冇")+'</b>'+
+    (subs.length ? '、副C '+esc(names(subs)) : '') + (fodder.length ? '、湊數 '+esc(names(fodder))+'（唔俾裝、唔追）' : '') +
+    '），其餘位用'+esc(baseLabel)+'棋同平價強棋補，逐步過渡到 8 等公式棋盤、9 等解鎖棋盤。'+
+    (hardUnlocks.length ? '解鎖棋 <b>'+esc(names(hardUnlocks))+'</b> 未解到之前唔會出現喺棋盤，唔計入合作數。' : '') +
+    (roster.length<5 ? '名單未齊（'+roster.length+' 隻），湊 5 嗰部分補齊名單先準。' : '') + '</p><div class="lvlgrid">';
+
+  boards.forEach(function(b, idx){
+    var next = boards[idx+1] || null;
+    var change;
+    if(b.lvl === 3){
+      change = '<p>開局就上呢 3 隻'+(reroll && b.board.indexOf(reroll)>=0 ? '，主C <b>'+esc(zh(reroll))+'</b> 已經在場，裝備同複製優先俾佢' : '')+'。</p>';
+    }else{
+      change = '<p>今級新加 <b>'+esc(names(b.added))+'</b>'+
+        (b.removed.length ? '，換走 <b>'+esc(names(b.removed))+'</b>（'+esc(names(b.removed))+' 落後備席／賣走，唔好再留複製）' : '，上一級嗰 '+(b.lvl-1)+' 隻全部保留')+'。</p>';
+      var prevB = boards[idx-1];
+      if(prevB && prevB.collabTier === 3 && b.collabTier === 0){
+        change += '<p>⚠ 合作由 3 隻跌到 '+b.collabN+' 隻，'+b.lvl+' 等開始轉公式棋盤湊羈絆，3 合作嘅靈感加成會冇咗 — 呢步係為咗 8／9 等解斯米奇；唔想跌合作就轉 B 路線開 5 合作，唔好跟公式棋盤。</p>';
+      }
+      if(b.lvl === 8 && reroll && b.removed.indexOf(reroll) >= 0){
+        change += '<p>⚠ 8 等公式棋盤要換走主C <b>'+esc(zh(reroll))+'</b> 先湊得齊羈絆 — 如果佢已經三星又唔想拆，就唔好硬解斯米奇，轉下面 B 路線開 5 合作保陣；要解就解完 9 等再換返佢入嚟頂最弱嗰隻。</p>';
+      }
+    }
+    var collabTxt = b.collabTier === 5 ? '<b>開 5 合作（靈感後 +22% AD/AP）</b>'
+      : b.collabTier === 3 ? '<b>開 3 合作（靈感後 +12% AD/AP）</b>'+(b.collabN>3 ? '，場上 '+b.collabN+' 隻合作棋，第 4 隻唔升合作級數' : '')
+      : '<b>未開到 3 合作</b>（場上 '+b.collabN+' 隻合作棋，差 '+(3-b.collabN)+' 隻）';
+    var traitTxt = '<p>'+collabTxt+'。已啟動羈絆 <b>'+b.traits.length+' 個</b>：'+
+      (b.traits.length ? esc(b.traits.join("、")) : "冇")+'。'+
+      (b.near.length ? '差 1 隻就開到：'+esc(b.near.map(function(t){
+        return t+"（"+b.counts[t]+"/"+traitMin(t)+"）";
+      }).join("、"))+'。' : '')+'</p>';
+
+    /* 留牌：下一級新加＋未上場主力＋底座未齊＋補位棋 */
+    var reserves = [];
+    if(next) reserves = reserves.concat(next.added);
+    reserves = reserves.concat(keepNames.filter(function(n){ return boardAvailLvl(n) <= 9; }));
+    if(b.lvl >= 5) reserves = reserves.concat(base);
+    if(b.lvl >= 7) reserves = reserves.concat(five);
+    if(b.lvl === 8 && !isA && firstFiller) reserves.push(firstFiller.name);
+    reserves = uniq(reserves).filter(function(n){ return b.board.indexOf(n) < 0; });
+    reserves.sort(function(a,c){
+      var na = next && next.added.indexOf(a)>=0 ? 0 : 1;
+      var nc = next && next.added.indexOf(c)>=0 ? 0 : 1;
+      return na-nc || unitCost(a)-unitCost(c);
+    });
+    reserves = reserves.slice(0,6);
+    var onBoardMains = keepNames.filter(function(n){ return b.board.indexOf(n) >= 0; });
+    var reserveTxt = "";
+    if(next && next.added.length){
+      reserveTxt += '<p>下一級（'+next.lvl+' 等）加 <b>'+esc(names(next.added))+'</b>，見到先留住喺後備席'+
+        (next.removed.length ? '；'+next.lvl+' 等會換走 <b>'+esc(names(next.removed))+'</b>，佢嘅複製唔使再留' : '')+'。</p>';
+    }
+    if(onBoardMains.length){
+      reserveTxt += '<p>場上主力 <b>'+esc(names(onBoardMains))+'</b> 嘅複製留住升星'+
+        (reroll && b.board.indexOf(reroll)>=0 ? '，尤其主C '+esc(zh(reroll))+' 追三星要留齊複製（慢抽嗰陣唔好賣）' : '')+'。</p>';
+    }
+    if(b.lvl >= 5 && b.lvl < 8){
+      var baseLeft = base.filter(function(n){ return b.board.indexOf(n) < 0; });
+      if(baseLeft.length) reserveTxt += '<p>斯米奇'+esc(baseLabel)+'未齊：<b>'+esc(names(baseLeft))+'</b> 見到就留，唔好等 8 等先搵。</p>';
+    }
+    if(b.lvl === 8 && !isA && firstFiller){
+      reserveTxt += '<p><b>補位棋 '+esc(zh(firstFiller.name))+' 要而家留喺後備席</b>，未留到唔好升 9 等。</p>';
+    }
+    var uk = unlockKeepText(b.lvl);
+    if(uk) reserveTxt += '<p>'+uk+'</p>';
+    if(fodder.length && b.lvl <= 6){
+      reserveTxt += '<p>'+esc(names(fodder))+' 係湊數，唔留複製、唔俾裝，賣走保利息（除非差佢先開到 3 合作）。</p>';
+    }
+
+    var rows = row("棋盤 "+b.board.length+"隻", boardChips(b)+change) +
+      row("羈絆", traitTxt) +
+      row("留牌", (reserves.length ? reserveChips(reserves) : "")+reserveTxt) +
+      row("升等／抽", guideFor(b));
+
+    if(b.lvl === 8){
+      rows += row("A 標籤", smeechLabelHtml(data, roster));
+      var fiveLocked8 = five.filter(function(n){ return boardAvailLvl(n) > 8; });
+      rows += row("B 開5合作", '<div class="units">'+five.map(function(n){
+        return boardChip(n, false);
+      }).join("")+'</div><p>唔玩斯米奇就開 <b>5 合作（+22%）</b>，合作位上最強 5 隻：'+esc(names(five))+'，其餘 3 個人口上主坦同陣容核心'+
+        (dropFive.length ? '；<b>'+esc(names(dropFive))+'</b> 唔要，慳返個人口' : '')+'。</p>'+
+        (fiveLocked8.length ? '<p>⚠ 入面 <b>'+esc(names(fiveLocked8))+'</b> 8 等未必解到（'+esc(fiveLocked8.map(function(n){return UNLOCK_INFO[n].when;}).join("、"))+'），8 等先開 3 合作頂住，9 等解到先齊 5 合作。</p>' : ""));
+      if(hardUnlocks.indexOf("Vladimir")>=0){
+        rows += row("解鎖", '<p><b>弗拉迪米爾</b> 8 等先解：PvE 回合前 2 排只部署 1 位英雄（臨時收起其他前排），完成後下一間商店出現，買到 9 等先穩陣入場湊 5 合作。</p>');
+      }
+    }
+    if(b.lvl === 9){
+      var rec;
+      if(formula){
+        rec = '今場有目標卡（<b>'+esc(names(data.hitTargets))+'</b>）中咗 '+esc(formula.id)+' 公式，<b>推 A 解斯米奇</b>：' +
+          (isA ? '8 等棋盤已經夠 9 羈絆，升 9 等上最強第 9 隻即解，唔使補位，斯米奇仲會送徽章。'
+               : '8 等棋盤得 '+data.count.active.length+' 個羈絆，升 9 等補 <b>'+esc(zh(firstFiller.name))+'</b> 開'+esc(firstFiller.opened.join("＋"))+'先夠 9 個解鎖，斯米奇仲會送徽章。') +
+          '底座差太多、或者血量危險升唔到 9，先轉 B 開 5 合作保名次。';
+      }else if(mainCount>=4){
+        rec = '今場冇公式目標卡，但主力多（主C／主坦共 '+mainCount+' 隻：<b>'+esc(names(keepNames))+'</b>），<b>推 B 開 5 合作封頂</b>，+22% 俾晒主力最賺；上面 9 等棋盤係兜底解斯米奇嗰條路（8 等得 '+data.count.active.length+' 個羈絆，9 等補 <b>'+esc(zh(firstFiller.name))+'</b> 開'+esc(firstFiller.opened.join("＋"))+'先夠 9 個），底座自然齊先順手解，唔值得硬嚟。';
+      }else{
+        rec = '今場冇公式目標卡、主力唔多，<b>推 B 開 5 合作為主</b>保強度；上面 9 等棋盤係兜底解斯米奇嗰條路，只係底座（'+esc(names(base))+'）自然留齊、經濟容許升 9 先順手做，唔好為佢拆散成型陣。';
+      }
+      rows += row("B 開5合作", '<div class="units">'+five.map(function(n){
+        return boardChip(n, false);
+      }).join("")+'</div><p>唔解斯米奇就開 <b>5 合作（+22%）</b>：合作位上最強 5 隻 '+esc(names(five))+
+        (dropFive.length?'，<b>'+esc(names(dropFive))+'</b> 唔要':'')+
+        '，其餘 4 個人口上最強非合作核心同前排。主力目標：'+
+        (lateMains.length?'<b>'+esc(names(lateMains))+'</b> 兩星':'<b>'+esc(names(keepNames))+'</b> 升星')+
+        (reroll&&unitCost(reroll)<=3?'，'+esc(zh(reroll))+' 追三星':'')+'。兩條路都唔好為索娜硬衝 10 等，血量＋經濟領先先考慮。</p>') +
+        '<div class="lvlrec">判斷：'+rec+'</div>';
+    }
+
+    html += card(b.lvl, titleFor(b), rows, b.lvl === 9);
+  });
+
+  html += '</div>';
+  return html;
+}
+
+function analysisHtml(roster, title){
+  var sorted = roster.slice().sort(byCostThenOverlap);
+  var cheapest3 = sorted.slice(0,3);
+  var html = summaryBarHtml("已認組：<b>"+esc(title)+"</b> · 已揀 "+collabSel.length+" 隻（"+collabSel.map(function(n){ return esc(zh(n)); }).join("、")+"）", "collabPickStep");
+  html += '<div class="analysis"><h3>'+esc(title)+'</h3>';
+  html += '<div class="secttl">今場 Collab 名單（'+roster.length+' 隻，按費用排）</div><div class="units">' +
+    sorted.map(function(n){ return collabChip(n, collabSel.indexOf(n)>=0, false); }).join("") + '</div>';
+  html += unlockWarnHtml(roster);
+  var earlyPool = sorted.filter(function(n){ return availLvl(n) <= 5; });
+  var early3 = earlyPool.slice(0,3);
+  if(early3.length >= 3){
+    html += '<div class="secttl">前期最平開 3 合作（唔計未解鎖棋）</div><div class="units">' +
+      early3.map(function(n){ return collabChip(n,false,false); }).join("") + '</div>' +
+      '<p class="note">前期上呢 3 隻買得到嘅棋就開到 3 合作（+12% AD/AP，每 7 次靈感送免費複製）。同費嘅棋可以按你陣容需要互換，優先上本身係你核心嘅棋。' +
+      (cheapest3.join(",") !== early3.join(",")
+        ? '全組最平 3 隻係 '+esc(cheapest3.map(function(n){return zh(n);}).join("、"))+'，但入面有解鎖棋，要解到先上得，唔好前期預佢在場。'
+        : '') + '</p>';
+  }else{
+    var lockedCheap = sorted.filter(function(n){ return UNLOCK_INFO[n]; });
+    html += '<div class="secttl">前期開唔到 3 合作</div>' +
+      (early3.length ? '<div class="units">'+early3.map(function(n){ return collabChip(n,false,false); }).join("")+'</div>' : '') +
+      '<p class="note">前期買得到嘅合作棋得 '+early3.length+' 隻，開唔到 3 合作 — 先打最強棋盤留牌，唔好為湊數犧牲強度。' +
+      (lockedCheap.length
+        ? '解鎖棋 <b>'+esc(lockedCheap.map(function(n){return zh(n);}).join("、"))+'</b> 要跟上面條件解到先入場（'+esc(lockedCheap.map(function(n){return zh(n)+"："+UNLOCK_INFO[n].when;}).join("；"))+'），解到先一次過上夠 3 隻開 3 合作。'
+        : '等抽到第 3 隻合作棋先開 3 合作。') + '</p>';
+  }
+  if(roster.length >= 5){
+    var drop = null, five = sorted.slice();
+    if(roster.length === 6){
+      drop = roster.slice().sort(function(a,b){
+        return COLLAB_COST[b]-COLLAB_COST[a] || overlapCount(a)-overlapCount(b);
+      })[0];
+      five = sorted.filter(function(n){ return n !== drop; });
+    }
+    html += '<div class="secttl">湊 5 Collab 上呢 5 隻</div><div class="units">' +
+      five.map(function(n){ return collabChip(n,false,false); }).join("") + '</div>';
+    var fiveLocked = five.filter(function(n){ return UNLOCK_INFO[n]; });
+    var fiveLockNote = fiveLocked.length ?
+      '入面 <b>'+esc(fiveLocked.map(function(n){return zh(n);}).join("、"))+'</b> 係解鎖棋（'+esc(fiveLocked.map(function(n){return zh(n)+" "+UNLOCK_INFO[n].when;}).join("；"))+'），未解到之前開唔到 5 合作，先開 3 合作頂住。' : '';
+    if(drop){
+      html += '<p class="note">6 隻組唔使全上：<b>'+esc(zh(drop))+'（'+COLLAB_COST[drop]+'費）</b>可以唔要 — 最貴／最唔配合推薦陣容嗰隻，慳返個人口俾核心棋。5 合作佔 5 個人口，通常中後期或者同你陣容重疊多先值得硬湊。'+fiveLockNote+'</p>';
+    }else{
+      html += '<p class="note">5 隻組要全上先開到 5 合作，佔 5 個人口 — 中後期或者同你陣容重疊多先值得，唔好前期為湊 5 犧牲棋盤強度。'+fiveLockNote+'</p>';
+    }
+  }else{
+    html += '<p class="note">名單未齊（而家 '+roster.length+' 隻）：再撳多 '+(5-roster.length)+' 隻今場有 Collab 圖示嘅棋，先計到湊 5 點上。</p>';
+  }
+  /* overlap with 18 comps */
+  var overlaps = COMPS.map(function(c){
+    var hit = c.units.filter(function(u){ return roster.indexOf(u) >= 0; });
+    return {comp:c, hit:hit};
+  }).filter(function(o){ return o.hit.length > 0; })
+    .sort(function(a,b){ return b.hit.length-a.hit.length || a.comp.avg-b.comp.avg; })
+    .slice(0,5);
+  html += '<div class="secttl">同推薦陣容核心重疊</div>';
+  if(overlaps.length){
+    html += overlaps.map(function(o){
+      var tag = o.hit.length >= 3 ? "重疊 "+o.hit.length+" 隻 — 開 3 Collab 幾乎免費"
+        : o.hit.length === 2 ? "重疊 2 隻 — 差 1 隻湊數開 3"
+        : "重疊 1 隻";
+      return '<div class="overlaprow"><div class="cn">'+esc(zhText(o.comp.name))+
+        '<small>'+esc(o.comp.play)+' · '+tag+'</small></div><div class="units">' +
+        o.hit.map(function(n){ return collabChip(n,true,false); }).join("") + '</div></div>';
+    }).join("");
+    html += '<p class="note">重疊越多，Collab 免費複製越幫到核心棋升星；打嗰隊就順手開 3 Collab，唔使另外湊數。</p>';
+  }else{
+    html += '<p class="note">今場組同 18 隊推薦陣容核心冇重疊 — 開 3 Collab 純粹攞屬性同免費複製經濟，唔好為湊 5 改陣。</p>';
+  }
+  html += carriesHtml(roster);
+  html += levelPlanHtml(roster);
+  var sdata = smeechBoardData(roster);
+  html += '<div class="secttl">斯米奇標籤（按公式棋盤逐個數）</div>' + smeechLabelHtml(sdata, roster);
+  html += '<a class="smeechlink" href="#smeechStep">用今場組湊 9 羈絆解斯米奇 ↓</a>';
+  html += '</div>';
+  return html;
+}
+
+/* ---------- smeech planner (collab formulas) ---------- */
+var SMEECH_FORMULAS = [
+  {id:"F1", name:"F1 伊澤瑞爾／路西恩 組", targets:["Ezreal","Senna","Xayah","Miss Fortune"],
+   traits:["心鋼之聲（伊澤瑞爾單開）","R&B（梅爾單開）","要不要來首安可曲","金曲製造機","爵士樂","主唱","奧術大師"],
+   base:function(roster){
+     var hm = ["Senna","Xayah","Miss Fortune"].filter(function(n){ return roster.indexOf(n) >= 0; })[0] || "Senna";
+     return ["Ezreal","Lucian",hm,"Swain","Galio","Mel"];
+   },
+   baseNote:"金曲製造機位用 Senna／Xayah／Miss Fortune 任意一隻（邊隻係今場 Collab 成員就用邊隻，唔係嘅話 Senna 最平）。"},
+  {id:"F2", name:"F2 巴德／賈克斯 組", targets:["Bard","Galio","K'Sante","Mel","Vi"],
+   traits:["心鋼之聲（卡桑帝單開）","R&B（梅爾單開）","保鑣","迅捷先鋒","爵士樂","主唱","奧術大師"],
+   base:function(){ return ["Bard","Jax","K'Sante","Swain","Galio","Mel"]; },
+   baseNote:"底座棋本身強，順路留牌就砌到；今場組有 Vi 嘅話最易（見下面）。"},
+  {id:"F3", name:"F3 卡特蓮娜／賽特 組", targets:["Renata Glasc","Katarina","Sett"],
+   traits:["心鋼之聲（賽特單開）","R&B（梅爾單開）","古典樂","編舞者","殺戮者","奧術大師","主唱"],
+   base:function(){ return ["Renata Glasc","Katarina","Viego","Mel","Swain","Sett"]; },
+   baseNote:"底座平棋多，前期已經可以開始留。"}
+];
+var SMEECH_F4_TARGETS = ["Yone","Kayn","Lux"];
+
+function planChip(name, tag, tagCls, hit){
+  var cost = unitCost(name);
+  return '<span class="unit'+(hit?" hit":"")+'">'+champIcon(name)+esc(zh(name))+
+    (cost && cost < 9 ? '<span class="cost">'+cost+'費</span>' : '') +
+    (tag ? '<span class="tag'+(tagCls?" "+tagCls:"")+'">'+esc(tag)+'</span>' : '') +
+    unlockTagHtml(name) + '</span>';
+}
+function traitChips(list){
+  return '<div class="traitchips">'+list.map(function(t){
+    return '<span class="traitchip">'+esc(zhText(t))+'</span>';
+  }).join("")+'</div>';
+}
+function matchFormula(roster){
+  for(var i=0;i<SMEECH_FORMULAS.length;i++){
+    var f = SMEECH_FORMULAS[i];
+    var hit = f.targets.filter(function(n){ return roster.indexOf(n) >= 0; });
+    if(hit.length) return {formula:f, hitTargets:hit};
+  }
+  return null;
+}
+function formulaOverviewCard(f){
+  var base = f.base([]);
+  var baseCnt = countTraits(base, []);
+  return '<div class="formula"><h3>'+esc(zhText(f.name))+'</h3>' +
+    '<div class="secttl">目標卡（今場組有其中一隻就用呢套）</div><div class="units">' +
+      f.targets.map(function(n){ return planChip(n,null,null,false); }).join("") + '</div>' +
+    '<div class="secttl">底座 6 隻（逐個數有 '+baseCnt.active.length+' 個羈絆）</div><div class="units">' +
+      base.map(function(n){ return planChip(n, f.targets.indexOf(n)>=0 ? "目標卡" : null, null, f.targets.indexOf(n)>=0); }).join("") + '</div>' +
+    '<div class="secttl">底座羈絆（'+baseCnt.active.length+' 個）</div>' + traitChips(baseCnt.active) +
+    '<p class="note">'+esc(zhText(f.baseNote))+'8 等再上 2 隻今場合作棋，成個棋盤逐個數：夠 9 個就係 A 標籤（升 9 等隨便上邊隻都解），唔夠就係 B 標籤（升 9 等要補指定棋開第 9 個）。認咗今場組之後，呢度會俾確實標籤同補位棋名。底座入面加里歐／睿娜妲．格萊斯克可能唔使解鎖，以遊戲內為準。</p></div>';
+}
+function fallbackHtml(roster, title, reason){
+  var data = smeechBoardData(roster);
+  var base = data.base;
+  var baseCnt = countTraits(base, roster);
+  var html = '<div class="formula active"><h3>'+esc(title)+'</h3><p>'+reason+'</p>';
+  html += unlockWarnHtml(roster);
+  html += '<div class="secttl">兜底底座（F2 底座 6 隻，逐個數有 '+baseCnt.active.length+' 個羈絆，提早留牌）</div><div class="units">' +
+    base.map(function(n){ return planChip(n,null,null,roster.indexOf(n)>=0); }).join("") + '</div>';
+  html += '<div class="secttl">底座羈絆（'+baseCnt.active.length+' 個）</div>' + traitChips(baseCnt.active);
+  html += '<div class="secttl">掛件四選一（每組具體棋名：8 等上 2 隻、9 等補第 3 隻，逐組計數）</div><div class="addons">' +
+    data.addonPlans.map(function(pl){
+      var isBest = pl === data.bestAddon;
+      return '<div class="addon"><b>'+esc(pl.label)+(isBest?"（推呢組：同今場組重疊／最平）":"")+'：</b>' +
+        '8 等上 <b>'+esc(pl.two.map(function(n){return zh(n);}).join("＋"))+'</b>，棋盤得 <b>'+pl.count.active.length+' 個羈絆</b>（'+esc(pl.count.active.join("、"))+'）；' +
+        '<b>⚠ B 標籤：8 等未夠 9 個，升 9 等要補「'+esc(zh(pl.ninth))+'」（'+unitCost(pl.ninth)+'費）開'+esc(pl.opened.join("＋"))+'，先夠 9 個解鎖。</b>' +
+        (pl.trio.some(function(n){return DISPUTED_UNLOCK[n];}) ? '入面有棋可能唔使解鎖，以遊戲內為準。' : '') +
+        '</div>';
+    }).join("") + '</div>';
+  html += '<div class="secttl">推嗰組嘅 8 等棋盤同標籤</div><div class="units">' +
+    data.board8.map(function(n){ return planChip(n, roster.indexOf(n)>=0 ? "Collab" : null, null, roster.indexOf(n)>=0); }).join("") + '</div>';
+  html += smeechLabelHtml(data, roster);
+  html += '<p class="note">兜底唔使靠合作湊羈絆，合作當普通羈絆打就得，唔好為解斯米奇硬湊。留 7 金買斯米奇，解完換走掛件棋，留一隻爵士樂棋配佢開 2 爵士樂。</p></div>';
+  return html;
+}
+function planForRoster(roster, groupLabel, manual){
+  var m = matchFormula(roster);
+  if(!m){
+    var f4 = SMEECH_F4_TARGETS.filter(function(n){ return roster.indexOf(n) >= 0; });
+    if(f4.length){
+      return fallbackHtml(roster, groupLabel+" → 用兜底打法",
+        "今場組中咗影片 F4 組嘅目標卡（"+f4.map(function(n){return esc(zh(n));}).join("、")+"），但 F4 底座名單影片未交代、未核實，唔亂砌俾你 — 用下面兜底公式一樣解到，唔使靠合作。");
+    }
+    return fallbackHtml(roster, groupLabel+" → 冇目標卡，用兜底打法",
+      "今場組冇 F1–F3 任何目標卡，唔好硬湊合作解斯米奇 — 用下面兜底公式，唔使合作都湊到 9 個羈絆。" +
+      (manual ? "（手動名單未齊嘅話，目標卡可能未撳出嚟；補齊名單再睇一次。）" : ""));
+  }
+  var f = m.formula;
+  var data = smeechBoardData(roster);
+  var base = data.base, extra = data.extra, board8 = data.board8;
+  var inBase = base.filter(function(n){ return roster.indexOf(n) >= 0; });
+  var baseCnt = countTraits(base, roster);
+  var isA = data.count.active.length >= 9;
+  var firstFiller = data.fillers[0] || null;
+  var others = SMEECH_FORMULAS.filter(function(o){
+    return o.id !== f.id && o.targets.some(function(n){ return roster.indexOf(n) >= 0; });
+  });
+
+  var html = '<div class="formula active"><h3>'+esc(groupLabel)+' → 用 '+esc(zhText(f.name))+'</h3>' +
+    '<p>目標卡中咗 <b>'+m.hitTargets.map(function(n){return esc(zh(n));}).join("、")+'</b>，跟呢套砌就得。' +
+    (others.length ? '（'+others.map(function(o){return esc(o.id);}).join("、")+' 都中，但按順序用 '+esc(f.id)+' 先。）' : '') + '</p>';
+  html += unlockWarnHtml(roster);
+  html += '<div class="secttl">底座 6 隻（逐個數有 '+baseCnt.active.length+' 個羈絆，提早留牌）</div><div class="units">' +
+    base.map(function(n){
+      var isCollab = roster.indexOf(n) >= 0;
+      var tag = !isCollab ? null : (f.targets.indexOf(n) >= 0 ? "目標卡 · Collab" : "Collab 成員");
+      return planChip(n, tag, null, isCollab);
+    }).join("") + '</div>' +
+    '<p class="note">'+esc(zhText(f.baseNote))+(inBase.length?'底座入面 '+esc(inBase.map(function(n){return zh(n);}).join("、"))+' 本身係今場合作棋。':'底座冇一隻係今場合作棋。')+'</p>';
+  html += '<div class="secttl">底座羈絆（'+baseCnt.active.length+' 個）</div>' + traitChips(baseCnt.active);
+  html += '<div class="secttl">8 等再上呢 '+extra.length+' 隻今場合作棋（揀真係湊得齊 9 個嘅組合，唔係淨係最平）</div><div class="units">' +
+    extra.map(function(n){
+      return planChip(n, n==="Vi" ? "同賈克斯開電子舞曲" : "湊合作", "add", roster.indexOf(n)>=0);
+    }).join("") + '</div>' +
+    '<p class="note">最平嗰兩隻有時會令 9 等補乜都開唔到第 9 個羈絆（例如差嗰啲全部係要 3 隻先開嘅羈絆），所以呢度按實際計數揀組合；邊隻本身係你核心棋、又湊得齊羈絆，就優先上邊隻。</p>';
+  html += '<div class="secttl">8 等棋盤（8 隻）同 A／B 標籤</div><div class="units">' +
+    board8.map(function(n){ return planChip(n, roster.indexOf(n)>=0 ? "Collab" : null, null, roster.indexOf(n)>=0); }).join("") + '</div>';
+  html += smeechLabelHtml(data, roster);
+  html += '<div class="plansteps">' +
+    '<div class="planstep"><div class="big">8 等</div>' +
+      (isA ? '棋盤已夠 9 個羈絆（A 標籤），但 8 等本身解唔到，唔好等 — 砌好就升 9 等。'
+           : '棋盤得 '+data.count.active.length+' 個羈絆（B 標籤），未夠 9 個，唔好喺 8 等等解鎖 — 砌好就升 9 等補位。') + '</div>' +
+    '<div class="planstep"><div class="big">升 9 等</div>' +
+      (isA ? '隨便上邊隻都解，唔使補位，打一場即解。'
+           : '補 <b>'+esc(zh(firstFiller.name))+'</b> 開'+esc(firstFiller.opened.join("＋"))+'，夠 9 個羈絆打一場即解。補位選擇見上面標籤。') + '</div>' +
+    '<div class="planstep"><div class="big">買斯米奇</div>下一間商店最右格保證出現，留 7 金買；即刻換走補位棋，留爵士樂棋配佢。</div>' +
+    '</div>';
+  html += '</div>';
+  return html;
+}
+function renderSmeechPlan(){
+  var box = document.getElementById("smeechPlan");
+  if(!box) return;
+  var roster = null, groupLabel = "", manual = false;
+  if(collabChosen !== null){
+    var chosen = COLLAB_GROUPS.filter(function(g){ return g[0] === collabChosen; })[0];
+    if(chosen){ roster = chosen[1]; groupLabel = "今場第 "+chosen[0]+" 組"; }
+  }
+  if(!roster && collabSel.length){
+    var cands = COLLAB_GROUPS.filter(function(g){
+      return collabSel.every(function(n){ return g[1].indexOf(n) >= 0; });
+    });
+    if(cands.length === 1){ roster = cands[0][1]; groupLabel = "今場第 "+cands[0][0]+" 組"; }
+    else if(cands.length === 0 && collabSel.length >= 3){
+      roster = collabSel.slice(); groupLabel = "手動名單"; manual = true;
+    }else if(cands.length > 1){
+      var possible = {};
+      cands.forEach(function(g){
+        var m = matchFormula(g[1]);
+        possible[m ? m.formula.id : "兜底"] = true;
+      });
+      box.innerHTML = '<div class="warn">仲有 '+cands.length+' 組吻合，可能用嘅公式係 '+Object.keys(possible).map(esc).join("／")+' — 喺上面再撳多一隻 Collab 棋認實邊組，呢度即刻俾確實砌法。未認組之前，下面三套公式可以先對目標卡、提早留共用棋（梅爾、加里歐、斯溫）。</div>' +
+        SMEECH_FORMULAS.map(formulaOverviewCard).join("");
+      return;
+    }
+  }
+  if(roster){
+    box.innerHTML = planForRoster(roster, groupLabel, manual);
+    return;
+  }
+  box.innerHTML = '<div class="empty">未認今場組。<br>喺上面第 2 步撳返今場有 <b>Collab 圖示</b>嘅棋，呢度即刻按今場組俾你用邊套公式、底座留邊啲、再上邊幾隻。<br>未開局嘅話，下面三套公式先睇熟：開局對目標卡，邊套中先用邊套。</div>' +
+    SMEECH_FORMULAS.map(formulaOverviewCard).join("") +
+    '<div class="formula"><h3>冇目標卡／F4 組 → 兜底公式</h3><p>今場組冇 F1–F3 目標卡（已知第 2、4、6、12、28 組），或者中咗 F4 目標卡犽凝／慨影／拉克絲（F4 底座影片未交代、未核實）：唔使 Collab，用 F2 底座（巴德、賈克斯、卡桑帝、斯溫、加里歐、梅爾）加一組掛件：8 等上底座＋掛件 2 隻通常得 8 個羈絆（B 標籤），9 等補掛件第 3 隻開埋第 9 個先解 — 認咗組之後呢度會逐組俾具體棋名同計數。</p></div>';
+}
+
+function renderCollab(){
+  ebRender();
+  document.querySelectorAll("#collabPool button").forEach(function(b){
+    b.setAttribute("aria-pressed", collabSel.indexOf(b.dataset.name) >= 0 ? "true" : "false");
+  });
+  var slots = document.getElementById("collabSlots");
+  var sh = collabSel.map(function(n){
+    return '<span class="slot filled">'+esc(zh(n))+
+      '<button type="button" data-cremove="'+esc(n)+'" aria-label="取消'+esc(zh(n))+'">✕</button></span>';
+  }).join("");
+  if(collabSel.length < 6){
+    sh += '<span class="slot">'+(collabSel.length===0 ? "撳下面有 Collab 圖示嘅棋" : "可再揀 "+(6-collabSel.length)+" 隻")+'</span>';
+  }
+  slots.innerHTML = sh;
+  slots.querySelectorAll("[data-cremove]").forEach(function(b){
+    b.addEventListener("click", function(){ toggleCollab(b.dataset.cremove); });
+  });
+  document.getElementById("collabCount").textContent = "已揀 " + collabSel.length + "/6";
+  document.getElementById("collabClear").disabled = collabSel.length === 0;
+  renderSmeechPlan();
+
+  var box = document.getElementById("collabResult");
+  if(collabSel.length === 0){
+    box.innerHTML = '<div class="empty">未揀棋。<br>開局睇下商店同棋盤邊啲棋有 <b>Collab 圖示</b>，喺上面撳返出嚟，<br>呢度即刻認組同話你知點湊。</div>' +
+      '<div class="empty" style="margin-top:10px"><b>逐級棋盤（3–9 等）</b><br>先喺上面認咗今場係邊組，呢度即刻按今場組逐級列明成副棋盤：3 等用邊 3 隻、4 等用邊 4 隻，一路到 9 等 9 隻，新加／換走邊隻、開到幾多合作同羈絆、留邊啲牌，全部寫明。</div>';
+    return;
+  }
+  var cands = COLLAB_GROUPS.filter(function(g){
+    return collabSel.every(function(n){ return g[1].indexOf(n) >= 0; });
+  });
+  if(collabChosen !== null){
+    var chosen = COLLAB_GROUPS.filter(function(g){ return g[0] === collabChosen; })[0];
+    if(chosen){ box.innerHTML = analysisHtml(chosen[1], "今場係第 "+chosen[0]+" 組"); return; }
+  }
+  if(cands.length === 1){
+    box.innerHTML = analysisHtml(cands[0][1], "認到啦 — 今場係第 "+cands[0][0]+" 組");
+    return;
+  }
+  if(cands.length > 1){
+    var html = summaryBarHtml("已揀 <b>"+collabSel.length+" 隻</b>（"+collabSel.map(function(n){ return esc(zh(n)); }).join("、")+"），仲有 "+cands.length+" 組吻合", "collabPickStep");
+    html += '<div class="warn">仲有 '+cands.length+' 組吻合你揀嘅棋 — 再撳多一隻你見到有 Collab 圖示嘅棋就可以收窄；或者直接撳下面「就係呢組」。認實邊組之後，逐級棋盤（3–9 等）即刻出。</div>';
+    html += cands.map(function(g){
+      var roster = g[1].slice().sort(byCostThenOverlap);
+      return '<div class="cand"><h3>第 '+g[0]+' 組（'+g[1].length+' 隻）</h3><div class="units">' +
+        roster.map(function(n){ return collabChip(n, collabSel.indexOf(n)>=0, collabSel.indexOf(n)<0); }).join("") +
+        '</div><button type="button" class="pickbtn" data-group="'+g[0]+'">就係呢組，睇點湊</button></div>';
+    }).join("");
+    box.innerHTML = html;
+    box.querySelectorAll("[data-group]").forEach(function(b){
+      b.addEventListener("click", function(){
+        collabChosen = parseInt(b.dataset.group, 10);
+        renderCollab();
+        document.getElementById("collabResult").scrollIntoView({block:"start"});
+      });
+    });
+    return;
+  }
+  /* no match: unrecorded group, manual roster */
+  var mhtml = '<div class="warn">冇任何已收錄組合完全吻合 — 可能係未收錄嘅第 11／37／38 組。請手動補齊：繼續撳齊今場全部有 Collab 圖示嘅棋（5–6 隻），下面照樣幫你分析。</div>';
+  if(collabSel.length >= 3){
+    mhtml += analysisHtml(collabSel.slice(), "手動名單（未收錄組合）");
+  }else{
+    mhtml = summaryBarHtml("已揀 <b>"+collabSel.length+" 隻</b>（"+collabSel.map(function(n){ return esc(zh(n)); }).join("、")+"）", "collabPickStep") + mhtml;
+    mhtml += '<div class="empty">再撳多 '+(3-collabSel.length)+' 隻就開始分析最平開 3 點湊，連逐級棋盤（3–9 等）一齊出。</div>';
+  }
+  box.innerHTML = mhtml;
+}
+</script>
+<script src="share.js"></script>
+<p style="text-align:center;font-size:.8rem;padding:1rem;color:#aaa">非 Riot Games 官方或認可工具。棋子及裝備圖：<a href="https://developer.riotgames.com/docs/tft" target="_blank" rel="noopener">Riot Data Dragon</a>。Riot Games 及相關標誌屬其各自權利人所有。</p>
+</body>
+</html>

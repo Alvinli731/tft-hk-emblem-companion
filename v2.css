@@ -1,0 +1,21 @@
+.v2-plan{margin:.85rem 0 1rem;border:1px solid color-mix(in srgb,currentColor 19%,transparent);border-radius:14px;padding:.8rem;background:color-mix(in srgb,currentColor 4%,transparent);overflow-wrap:anywhere}
+.v2-plan strong,.v2-plan b{font-weight:800}
+.v2-plan p{margin:.45rem 0;line-height:1.55;font-size:.9rem}
+.v2-plan .v2-top{display:flex;flex-wrap:wrap;gap:.4rem}
+.v2-pill{font-size:.9rem;font-weight:750;border:1px solid color-mix(in srgb,currentColor 23%,transparent);border-radius:999px;padding:.28rem .62rem}
+.v2-pill.main{background:#cfebff;color:#1d3654;border-color:transparent}
+.v2-pill.tank{background:#e4e2ff;color:#312756;border-color:transparent}
+.v2-pill.roll{background:#ffe1a1;color:#4c3210;border-color:transparent}
+.v2-plan details{margin-top:.7rem;padding-top:.65rem;border-top:1px solid color-mix(in srgb,currentColor 16%,transparent)}
+.v2-plan summary{cursor:pointer;font-size:1rem;font-weight:800;min-height:2.5rem;padding:.28rem 0}
+.v2-plan summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.v2-plan .v2-note{color:var(--muted);font-size:.83rem}
+.v2-track{display:grid;gap:.55rem}
+.v2-row{padding:.66rem .7rem;border:1px solid color-mix(in srgb,currentColor 17%,transparent);border-radius:10px}
+.v2-row.key{border-color:#ac7e27}
+.v2-row h4{margin:0;font-size:.95rem}
+.v2-row .units{margin:.35rem 0}
+.v2-row .units> *{flex-shrink:0}
+.v2-row .v2-line{display:block;margin-top:.25rem;font-size:.875rem;line-height:1.5}
+.v2-row .v2-transition{color:var(--muted)}
+.v2-row .v2-warn{font-weight:650}

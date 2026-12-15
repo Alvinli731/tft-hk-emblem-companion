@@ -1,0 +1,9 @@
+.eb-box{margin:12px 0 18px;padding:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:13px;overflow-wrap:anywhere}
+.eb-box h3{font-size:19px;margin:0 0 5px}.eb-box p{margin:6px 0 10px}.eb-box .pickbtn{margin:4px 0;max-width:100%}
+.eb-check,.eb-sort{display:block;margin:8px 0;font-size:14px}.eb-check input{margin:0 6px 0 0;accent-color:var(--accent)}
+.eb-sort select{display:block;margin-top:5px;min-height:40px;max-width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px;font:inherit}
+.eb-steps{display:grid;gap:8px;margin:8px 0}.eb-row{padding:10px 11px;border:1px solid var(--line);border-radius:9px}.eb-row h4{margin:0 0 9px;font-size:16px}
+.eb-units,.eb-traits{display:flex;flex-wrap:wrap;gap:7px}.eb-unit{display:inline-flex;align-items:center;gap:5px;font-size:13px;border:1px solid var(--line);border-radius:7px;padding:4px}.eb-unit img{width:26px;height:26px;object-fit:cover;border-radius:5px}.eb-unit small{font-size:11px}.eb-traits{margin-top:8px}
+.eb-trait{font-size:13px;border-radius:10px;padding:2px 8px;border:1px solid var(--line)}.eb-source{font-size:13px;line-height:1.5;margin:8px 0}.eb-source a{color:inherit;text-decoration:underline}.eb-ladder{margin:8px 0}.eb-ladder summary{cursor:pointer;font-weight:700;padding:5px 0}
+.share-line{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.6rem 0;font-size:14px}
+.share-line input{flex-basis:100%;min-width:0;padding:.5rem;font:inherit}
