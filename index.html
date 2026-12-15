@@ -542,6 +542,7 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 #compareMore[hidden] {display:none}
 </style>
 <style>.collab-keep-list{display:grid;gap:8px}.collab-keep-row{padding:8px 0;border-bottom:1px solid var(--line);min-width:0}.collab-keep-row:last-child{border-bottom:0}.collab-keep-row p{margin:4px 0 0}.collab-keep-row .units{display:flex;flex-wrap:wrap;align-items:center;gap:5px}</style>
+<style>.collab-main-guide select{display:block;width:100%;min-height:48px;margin:5px 0;max-width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--card);font:inherit}.collab-main-guide .v2-top{margin:8px 0}.collab-main-guide .v2-row p{margin:4px 0 0}</style>
 </head>
 <body>
 <div class="wrap">
@@ -2056,6 +2057,76 @@ function smeechKeepList(roster,d){
     (planned.has(u)?'<span class="use useful">解鎖留一張</span>':'')+
     '</div><p class="note">'+esc(why)+'</p></div>').join("")+'</div></div>';
 }
+
+var collabMainChoice="";
+function collabGuideCompList(roster){
+  const rosterSet=new Set(roster);
+  const pool=COMPS.filter(c=>GEAR[c.name]?.rows.some(r=>r[1]==="主C")&&GEAR[c.name]?.rows.some(r=>r[1]==="主坦")&&/\d/.test(c.play));
+  function overlap(c) {
+    const g=GEAR[c.name], early=EARLY_UNITS[c.name]||[];
+    return c.units.filter(n=>rosterSet.has(n)).length*2+
+      g.rows.reduce((sum,r)=>sum+(rosterSet.has(r[0])?4:0),0)+
+      early.filter(n=>rosterSet.has(n)).length;
+  }
+  return pool.sort((a,b)=>overlap(b)-overlap(a)||a.avg-b.avg);
+}
+function collabSafeFlex(board,roster,lvl,core){
+  const group=new Set(roster);
+  const n=board.filter(u=>group.has(u)).length;
+  if(n>=3)return {present:n};
+  if(n!==2||lvl>7||board.length!==lvl)return null;
+  const trait=countTraits(board,roster).active.filter(t=>t!=="合作");
+  const front=u=>EB.units[u]?.[3]<=2;
+  const inCore=new Set([core.main,core.tank,...core.g.rows.map(r=>r[0])]);
+  const allowed=roster.filter(u=>!board.includes(u)&&!HARD_UNLOCK_ALL[u]&&!UNLOCK_INFO[u]&&
+    V2_COST[u]&&V2_COST[u]<=(lvl<=4?2:lvl<=6?3:4))
+    .sort((a,b)=>strengthOf(b)-strengthOf(a)||V2_COST[a]-V2_COST[b]);
+  for(const u of allowed){
+    for(const out of board.filter(x=>!group.has(x)&&!inCore.has(x))){
+      if(front(out)&&!front(u))continue;
+      const trial=board.map(x=>x===out?u:x);
+      const t=countTraits(trial,roster).active;
+      if(trait.every(x=>t.includes(x)))return {u,out};
+    }
+  }
+  return null;
+}
+function collabGuideBody(c,roster){
+  const {k,state}=v2Plan({comp:c,matched:[]});
+  const names=a=>a.map(n=>esc(zh(n))).join("、");
+  const stage=state.map((b,i)=>{
+    const next=state[i+1];
+    const keep=[...new Set([...(next?next.add:[]),k.main,k.tank])].filter(n=>!b.board.includes(n)).slice(0,3);
+    const cap=b.lvl-b.board.length;
+    const flex=collabSafeFlex(b.board,roster,b.lvl,k);
+    const unitHtml=b.board.map(n=>planChip(n,
+      n===k.main?"主 C":n===k.tank?"主坦":roster.includes(n)?"合作":null,null,roster.includes(n))).join("");
+    const hand=i===0?"照手上兩星棋過渡。":(b.add.length?'上 '+names(b.add):"暫留現有棋盤")+(b.remove.length?'；換走 '+names(b.remove):'')+'。';
+    const flexHtml=flex?.u?'<p class="note"><b>可用合作過渡：</b>如果 '+names([flex.u])+' 已升星、前排仍然夠硬，可以暫換 '+names([flex.out])+' 開 3 合作；未升星唔使硬換。</p>'
+      :flex?.present?'<p class="note">呢副已順手開到合作，唔使額外加人。</p>':"";
+    return '<article class="v2-row'+(b.lvl===k.roll?' key':'')+'"><h4>'+b.lvl+' 等｜'+(b.lvl===k.roll?'主抽':'參考棋盤')+'</h4>'+
+      '<div class="units">'+unitHtml+'</div><p>'+hand+(cap?'未有指定棋就用已升星棋頂 '+cap+' 格。':'')+'</p>'+
+      (keep.length?'<p><b>見到先留：</b> '+names(keep)+'。</p>':'')+flexHtml+'</article>';
+  }).join("");
+  let gear=gearHtml(c);
+  const tempo=EARLY[c.name]||{};
+  const intro=tempo.s2?'<p><b>前期打法：</b>'+esc(zhText(tempo.s2))+'</p>':'';
+  const wrap='<p><b>'+k.roll+' 等主抽：</b>'+esc(k.stop)+'</p>'+
+    (tempo.warn?'<p class="note">'+esc(zhText(tempo.warn))+'</p>':'')+
+    '<p class="note">按 19.1c 原有攻略推算，唔係每場指定答案。未解鎖棋先用已升星棋頂；臨時解斯米奇用返上面嗰副，唔使提早拆主陣。</p>';
+  return '<div class="v2-top"><span class="v2-pill main">主 C '+esc(zh(k.main))+'</span><span class="v2-pill tank">主坦 '+esc(zh(k.tank))+'</span><span class="v2-pill roll">主抽 '+k.roll+' 等</span></div>'+
+    collabFold("逐級上牌 · 3–9 等",wrap+'<div class="v2-track">'+stage+'</div>')+
+    collabFold("裝備推薦 · 主 C、主坦同副 C",intro+gear+'<p class="note">主 C 未到，可以先俾已升星、食同類裝嘅打工棋；前排企唔住，就先合到手嘅防裝。唔好將主力套裝鎖喺一張只用嚟解鎖嘅合作棋。裝備參考 <a href="https://tftacademy.com/tierlist/comps" target="_blank" rel="noopener">TFT Academy</a> 19.1b 快照；推斷款有另標。</p>');
+}
+function collabMainGuide(roster){
+  const list=collabGuideCompList(roster);
+  if(!list.length)return "";
+  const chosen=list.find(c=>c.name===collabMainChoice)||list[0];
+  return '<section class="formula collab-main-guide" aria-labelledby="collabMainTitle"><h4 id="collabMainTitle">跟返你副主陣</h4>'+
+    '<label for="collabMainSelect">揀主陣</label><select id="collabMainSelect">'+list.map(c=>
+      '<option value="'+COMPS.indexOf(c)+'"'+(c===chosen?' selected':'')+'>'+esc(zhText(c.name))+'</option>').join("")+'</select>'+
+    '<p class="note">未揀時先示範一套同今場合作棋有重疊嘅陣；唔代表你一定要玩呢隊。</p><div id="collabMainDetails">'+collabGuideBody(chosen,roster)+'</div></section>';
+}
 function analysisHtml(roster,title){
   var d=threeCollabSmeech(roster);
   var html='<div class="analysis"><h3>'+esc(title)+'</h3><p class="note">合作只用嚟湊第 9 個羈絆，唔係你嘅主陣。照打原本副陣，啱位先留呢條後備路。</p>';
@@ -2074,6 +2145,7 @@ function analysisHtml(roster,title){
   }
   html+=smeechTempoHtml(roster,d);
   html+=smeechKeepList(roster,d);
+  html+=collabMainGuide(roster);
   html+='<p class="note"><a href="https://op.gg/tft/meta-trends/champion/DA_Smeech19" target="_blank" rel="noopener">核對斯米奇解鎖條件</a></p></div>';
   return html;
 }
@@ -2201,6 +2273,13 @@ function planForRoster(roster, groupLabel, manual){
 document.getElementById("collabFormulaLibrary").innerHTML =
   SMEECH_FORMULAS.map(formulaOverviewCard).join("") +
   '<div class="formula"><h3>F4／冇目標卡：用兜底</h3><p>影片冇交代 F4 底座。未中 F1–F3 可以用 F2 底座加掛件，唔使靠合作；揀好今場名單之後，喺上面睇今場實際有冇核實到 3 合作路線。</p></div>';
+document.getElementById("collabResult").addEventListener("change",function(e){
+  if(e.target.id!=="collabMainSelect")return;
+  var comp=COMPS[Number(e.target.value)], roster=ebGroups();
+  if(!comp||!roster.length)return;
+  collabMainChoice=comp.name;
+  document.getElementById("collabMainDetails").innerHTML=collabGuideBody(comp,roster);
+});
 document.getElementById("collabResult").addEventListener("click",function(e){
   if(e.target.closest("[data-collab-unlock]")) document.getElementById("collabUnlockPlan").open=true;
 });
