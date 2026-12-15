@@ -606,6 +606,25 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 .begin-step > p{margin:5px 0}.begin-step .begin-variant{padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin:6px 0;background:var(--card)}
 .begin-step .begin-variant h5{margin:0 0 4px;font-size:13px}
 </style>
+<style id="lineups-style">
+.lineup-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.45fr);gap:7px 10px;margin-bottom:8px}
+.lineup-toolbar label,.lineup-select label{font-weight:750;font-size:13px}
+.lineup-toolbar input,.lineup-toolbar select,.lineup-select select{width:100%;min-height:44px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px;font:inherit}
+.lineup-select{margin-bottom:10px}.lineup-list{display:flex;overflow-x:auto;gap:7px;padding:3px 0 9px;scrollbar-width:thin}
+.lineup-list button,.lineup-levels button,.hex-control,.check-units button{min-height:44px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit}
+.lineup-list button,.lineup-levels button{white-space:nowrap}.lineup-list button[aria-pressed=true],.lineup-levels button[aria-pressed=true],.check-units button[aria-pressed=true]{background:var(--ink);color:var(--card);font-weight:750}
+.lineup-launch{background:var(--card2);border-radius:10px;padding:8px 10px;margin:8px 0}.lineup-launch p{margin:5px 0}
+.lineup-levels{display:flex;gap:5px;overflow-x:auto;margin-top:8px;padding-bottom:4px}
+.lineup-hex{display:grid;row-gap:4px;margin:7px auto 10px;max-width:430px;counter-reset:hexrow}
+.hex-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding-right:6%}.hex-row:nth-child(even){padding-left:6%;padding-right:0}
+.hex{min-width:0;aspect-ratio:1.07;display:grid;place-items:center;position:relative;background:var(--card2);clip-path:polygon(24% 3%,76% 3%,100% 50%,76% 97%,24% 97%,0 50%)}
+.hex.occupied{background:var(--line)}.hex.carry{background:#b88340}.hex.tank{background:#548b69}
+.hex img,.hex .champ-fallback{width:82%;height:82%;object-fit:cover;clip-path:polygon(24% 3%,76% 3%,100% 50%,76% 97%,24% 97%,0 50%)}
+.hex-control{font-size:13px}.lineup-now{font-size:13px;margin:6px 0;color:var(--muted)}
+.check-units{display:flex;gap:5px;flex-wrap:wrap}.check-units button{display:flex;align-items:center;gap:4px;font-size:12px}
+.check-units button img{width:24px;height:24px;border-radius:4px}
+@media(max-width:440px){.lineup-toolbar{grid-template-columns:minmax(0,1fr) minmax(100px,.55fr);gap:6px}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -621,6 +640,7 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
   <nav class="tabs" role="tablist" aria-label="工具分頁">
     <button type="button" role="tab" id="tabBtnEmblem" aria-selected="true" aria-controls="tab-emblem">徽章配搭</button>
     <button type="button" role="tab" id="tabBtnCollab" aria-selected="false" aria-controls="tab-collab">合作 Collab</button>
+    <button type="button" role="tab" id="tabBtnLineups" aria-selected="false" aria-controls="tab-lineups">陣容總覽</button>
   </nav>
 
   <section id="tab-emblem" role="tabpanel" aria-labelledby="tabBtnEmblem">
@@ -707,6 +727,16 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
       </div>
     </details>
   </section>
+
+<section id="tab-lineups" role="tabpanel" aria-labelledby="tabBtnLineups" hidden>
+<div class="step"><span class="no">1</span><h2>陣容總覽</h2><p>冇徽章都可以用。直接揀你想練嘅陣，睇幾時可以開玩、點樣升等。</p></div>
+<div class="lineup-toolbar">
+<label>搜尋陣容／主力<input type="search" id="lineupSearch" placeholder="例如：賈克斯、速 8" autocomplete="off"></label>
+<label>玩法<select id="lineupFilter"><option value="all">全部</option><option value="reroll">重抽</option><option value="fast">升等</option></select></label>
+</div>
+<p class="note" id="lineupCount" role="status"></p><div class="lineup-list" id="lineupList" aria-label="揀陣容"></div>
+<div id="lineupDetail"></div>
+</section>
 
   <footer><details class="section-fold"><summary class="guide-label">數據來源同計法</summary><div class="fold-body">
     <ul>
@@ -1324,27 +1354,27 @@ if("IntersectionObserver" in window){
 /* ---------- tabs ---------- */
 var tabBtnEmblem = document.getElementById("tabBtnEmblem");
 var tabBtnCollab = document.getElementById("tabBtnCollab");
+var tabBtnLineups = document.getElementById("tabBtnLineups");
+const modeTabs=[["emblem",tabBtnEmblem],["collab",tabBtnCollab],["lineups",tabBtnLineups]];
 function showTab(which){
-  var emblem = which === "emblem";
-  document.getElementById("tab-emblem").hidden = !emblem;
-  document.getElementById("tab-collab").hidden = emblem;
-  tabBtnEmblem.setAttribute("aria-selected", emblem ? "true" : "false");
-  tabBtnCollab.setAttribute("aria-selected", emblem ? "false" : "true");
-  tabBtnEmblem.tabIndex = emblem ? 0 : -1;
-  tabBtnCollab.tabIndex = emblem ? -1 : 0;
-  jumpBtn.style.display = emblem ? "" : "none";
+  for(const [key,tab] of modeTabs){
+    const on=key===which;
+    document.getElementById("tab-"+key).hidden=!on;
+    tab.setAttribute("aria-selected",String(on));tab.tabIndex=on?0:-1;
+  }
+  jumpBtn.style.display=which==="emblem"?"":"none";
+  document.getElementById("shareSetup").hidden=which==="lineups";
   window.scrollTo({top:0});
-  ebRender();
+  if(which==="lineups")lineupRender();
+  else ebRender();
 }
-tabBtnEmblem.addEventListener("click", function(){ showTab("emblem"); });
-tabBtnCollab.addEventListener("click", function(){ showTab("collab"); });
-document.querySelector(".tabs").addEventListener("keydown", function(e){
-  if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
-  if(e.target!==tabBtnEmblem && e.target!==tabBtnCollab) return;
+modeTabs.forEach(([key,tab])=>tab.addEventListener("click",()=>showTab(key)));
+document.querySelector(".tabs").addEventListener("keydown",function(e){
+  const keys=["ArrowLeft","ArrowRight","Home","End"], i=modeTabs.findIndex(([,x])=>x===e.target);
+  if(i<0||!keys.includes(e.key))return;
   e.preventDefault();
-  const next=e.key==="Home"?tabBtnEmblem:e.key==="End"?tabBtnCollab:e.target===tabBtnEmblem?tabBtnCollab:tabBtnEmblem;
-  next.click();
-  next.focus({preventScroll:true});
+  const next=e.key==="Home"?0:e.key==="End"?modeTabs.length-1:(i+(e.key==="ArrowLeft"?-1:1)+modeTabs.length)%modeTabs.length;
+  modeTabs[next][1].click();modeTabs[next][1].focus({preventScroll:true});
 });
 
 /* ---------- collab ---------- */
@@ -2570,6 +2600,48 @@ function beginnerGuideHtml(d,roster){
  return intro+'<section class="formula begin-lesson" data-lesson><h4>跟住等級玩</h4><div class="begin-nav" aria-label="揀目前等級">'+nav+'</div>'+stages+at9+'</section>';
 }
 
+
+function ownedCandidateBoards(d,roster,film,alt){
+ const boardCandidates=new Map();
+ function include(e){
+  if(!e||e.locked)return;
+  const last=e.ninth?[e.ninth,...(e.ninths||[]).map(f=>f.name)]:[null];
+  for(const n of new Set(last)){
+   const board=n?e.board.concat(n):e.board.slice();
+   const y=countTraits(board,roster);
+   if(y.active.length<9||y.counts["合作"]!==3||board.length>9||new Set(board).size!==board.length)continue;
+   const sig=board.slice().sort().join("|");
+   if(!boardCandidates.has(sig))boardCandidates.set(sig,{board,n, title:e.profile?.[0]||"本站試算", k:y.active.length});
+  }
+ }
+ include(d);
+ for(const e of film){include(e);if(boardCandidates.size>=26)break;}
+ include(alt);
+ return [...boardCandidates.values()].slice(0,30);
+}
+function ownedRoutesResult(routes, owned){
+ if(!owned.length)return '<p class="note">先㩒你已買到、想留嘅棋。以下只比較已核對嘅路線，唔係全棋池求解。</p>';
+ const picked=new Set(owned);
+ const o=routes.map((a,i)=>({...a,i,missing:a.board.filter(u=>!picked.has(u)),used:owned.filter(u=>a.board.includes(u)),outside:owned.filter(u=>!a.board.includes(u))}));
+ o.sort((a,b)=>b.used.length-a.used.length||a.missing.length-b.missing.length||a.i-b.i);
+ const top=o[0];
+ const next=o.find(x=>x.i!==top.i&&x.missing.join("|")!==top.missing.join("|"));
+ const ns=xs=>xs.map(u=>esc(zh(u))).join("、");
+ return [top,next].filter(Boolean).map((a,i)=>'<div class="swap-row"><h5>'+(i===0?'最貼手上牌':'另一條路')+'：'+esc(a.title)+'</h5>'+
+   '<p><b>可保留：</b>'+(a.used.length?ns(a.used):'暫未有相同棋')+'</p>'+
+   '<p><b>仲差 '+a.missing.length+' 隻：</b>'+(a.missing.length?ns(a.missing):'已買齊；升 9 上場核對羈絆')+'。</p>'+
+   (a.outside.length?'<p class="note">呢條路線唔用 '+ns(a.outside)+'，唔代表要即刻賣。</p>':'')+
+   '<p class="note">9 等同時開 '+a.k+' 個羈絆'+(a.n?'；最後補 '+ns([a.n])+'。':'；第九格冇指定。')+'</p></div>').join("");
+}
+function ownedPanel(d,roster,film,alt){
+ const routes=ownedCandidateBoards(d,roster,film,alt);
+ if(!routes.length)return "";
+ const units=[...new Set(routes.flatMap(x=>x.board))].sort((a,b)=>Number(roster.includes(b))-Number(roster.includes(a))||unitCost(a)-unitCost(b));
+ const btn=units.map(u=>'<button type="button" data-owned-unit="'+esc(u)+'" aria-pressed="false">'+champIcon(u)+esc(zh(u))+'</button>').join("");
+ const data=encodeURIComponent(JSON.stringify(routes));
+ return collabFold("已買咗幾隻？睇仲差邊隻",'<div data-owned-routes="'+data+'"><p class="note">撳已買到嘅牌，可再撳取消。試算只比較呢組已驗證嘅 '+routes.length+' 條候選，未計徽章或星等；唔會自動改動上面嘅新手路線。</p><div class="check-units">'+btn+'</div><div data-owned-result aria-live="polite">'+ownedRoutesResult(routes,[])+'</div></div>');
+}
+
 function analysisHtml(roster,title){
   var film=filmOptions(roster), direct=film.find(x=>!x.locked), d=direct||threeCollabSmeech(roster);
   var html='<div class="analysis"><h3>'+esc(title)+'</h3><p class="note">用 3 合作做其中 1 個羈絆，保住你嘅輸出同前排。8 等唔使硬湊九羈絆；升 9 同時開齊九個先解鎖斯米奇。</p>';
@@ -2590,6 +2662,7 @@ function analysisHtml(roster,title){
   }
   if(d)html+=swapPanel(d,roster)+collabFold("完整裝備、六人底座同逐級總表",filmGuideHtml(d,roster)+routeLineupHtml(d,roster));
   var old=direct&&d.traits.length<9?threeCollabSmeech(roster):null;
+  if(d)html+=ownedPanel(d,roster,film,old);
   if(old&&old.traits.length>=9)html+=filmAlternative({...old,roster},"備選：手上棋啱先行 8 等九羈絆");
   const locked=film.find(x=>x.locked);
   if(locked)html+=filmAlternative({...locked,roster},"備選：古典／編舞，已買到弗拉迪米爾先用");
@@ -2728,6 +2801,14 @@ document.getElementById("collabResult").addEventListener("change",function(e){
   wrap.querySelector("[data-swap-result]").innerHTML=swapResultHtml(p.board,p.roster,p.core,e.target.value,p.known);
 });
 document.getElementById("collabResult").addEventListener("click",function(e){
+  const opt=e.target.closest("[data-owned-unit]");
+  if(opt){
+    const wrap=opt.closest("[data-owned-routes]");
+    opt.setAttribute("aria-pressed",String(opt.getAttribute("aria-pressed")!=="true"));
+    const owned=[...wrap.querySelectorAll('[data-owned-unit][aria-pressed="true"]')].map(b=>b.dataset.ownedUnit);
+    const routes=JSON.parse(decodeURIComponent(wrap.dataset.ownedRoutes));
+    wrap.querySelector("[data-owned-result]").innerHTML=ownedRoutesResult(routes,owned);
+  }
   const b=e.target.closest("[data-lesson-level]");
   if(b){
     const wrap=b.closest("[data-lesson]"), value=b.dataset.lessonLevel;
@@ -2804,6 +2885,87 @@ function renderCollab(){
   }
   box.innerHTML = mhtml;
 }
+
+let lineupChoice=-1,lineupLevel=4,lineupMirror=false;
+function lineupHex(board,core,mirror=false){
+ const front=board.filter(u=>u===core.tank||routeFront(u)&&u!==core.main);
+ const others=board.filter(u=>!front.includes(u));
+ const isMelee=u=>["Jax","Viego","Qiyana","Kayn","Yone","Sett","Yasuo","Graves","Dr. Mundo","Smeech","Briar","Ambessa","Warwick"].includes(u)||EB.units[u]?.[3]===1;
+ const wing=others.filter(isMelee), rear=others.filter(u=>!isMelee(u));
+ const slots=new Array(28).fill(null);
+ function put(row,arr,order){arr.forEach((u,i)=>{
+  const col=order[i]; slots[row*7+(mirror?6-col:col)]=u;
+ });}
+ const focused=front.includes(core.tank)?[core.tank,...front.filter(u=>u!==core.tank)]:front;
+ put(0,focused.slice(0,7),[3,2,4,1,5,0,6]);
+ const frontExtra=focused.slice(7).concat(wing);
+ put(1,frontExtra.slice(0,7),[2,4,3,1,5,0,6]);
+ const back=rear.includes(core.main)?[core.main,...rear.filter(u=>u!==core.main)]:rear;
+ put(3,back.slice(0,4),[6,4,2,5]);
+ put(2,frontExtra.slice(7).concat(back.slice(4)),[3,4,2,5,1,6,0]);
+ return slots;
+}
+function lineupBoardHtml(board,core,mirror){
+ const hex=lineupHex(board,core,mirror);
+ const slot=(u,i)=>'<div class="hex'+(u?' occupied':'')+(u===core.main?' carry':u===core.tank?' tank':'')+'"'+(u?' role="img" aria-label="'+esc(zh(u))+'，第 '+(Math.floor(i/7)+1)+' 排第 '+((i%7)+1)+' 格" title="'+esc(zh(u))+'"':' aria-hidden="true"')+'>'+(u?champIcon(u):'')+'</div>';
+ return '<div class="lineup-hex" role="group" aria-label="四排七格站位示例">'+[0,1,2,3].map((r)=>'<div class="hex-row">'+hex.slice(r*7,r*7+7).map((u,i)=>slot(u,r*7+i)).join("")+'</div>').join("")+'</div>';
+}
+function lineupGuide(c){
+ const {k,state}=v2Plan({comp:c,matched:[]}), at=state.find(x=>x.lvl===lineupLevel)||state[1];
+ const e=EARLY[c.name]||{}, next=state.find(x=>x.lvl===at.lvl+1);
+ const roles={main:at.board.includes(k.main)?k.main:null,tank:at.board.includes(k.tank)?k.tank:at.board.find(routeFront)};
+ const shown=at.board, unlocked=shown.filter(u=>UNLOCK_INFO[u]||HARD_UNLOCK_ALL[u]);
+ const names=a=>a.map(u=>esc(zh(u))).join("、"), starInfo=k.reroll?"等主力同前排至少兩星穩到血，再按上面追星建議決定繼唔繼續抽。":"先抽到主力同前排兩星再升人口；唔好一到等級就當成型。";
+ const timings=["s2","s3","s4"].map((x,i)=>e[x]?'<p><b>第 '+(i+2)+' 階段：</b>'+esc(zhText(e[x]))+'。</p>':"").join("");
+ const buttons=state.map(q=>'<button type="button" data-lineup-level="'+q.lvl+'" aria-pressed="'+(q.lvl===at.lvl)+'">'+q.lvl+' 等</button>').join("");
+ const roll=k.reroll?"等主抽（慢抽）":"等主抽（升等後找主力）";
+ return '<article class="card"><h3>'+esc(zhText(c.name))+'</h3><p class="lineup-now"><b>主 C：</b>'+names([k.main])+'　<b>主坦：</b>'+names([k.tank])+'　<b>'+k.roll+' '+roll+'</b></p>'+
+   ebStats(c)+'<section class="lineup-launch"><h4>幾時開始玩？</h4>'+(e.warn?'<p><b>先留意：</b>'+esc(zhText(e.warn))+'</p>':'')+
+   (e.infer?'<p class="note">部分營運係本站推演，唔係樣本觀察。</p>':'')+timings+'<p><b>抽到點停：</b>'+esc(k.stop)+' '+starInfo+'</p></section>'+
+   '<section><h4>逐級棋盤</h4><div class="lineup-levels" aria-label="揀人口等級">'+buttons+'</div>'+
+   '<p class="lineup-now"><b>'+at.lvl+' 等：</b>'+names(shown)+'。'+(shown.length<at.lvl?'其餘格用已升星棋頂位。':'')+'</p>'+
+   (at.remove.length?'<p class="lineup-now"><b>由上級換走：</b>'+names(at.remove)+'。</p>':'')+
+   ((next?.add||[]).length?'<p class="lineup-now"><b>見到可以留：</b>'+names(next.add)+'。</p>':'')+
+   (unlocked.length?'<p class="note"><b>留意解鎖：</b>'+names(unlocked)+'未買到前，先沿用同角色過渡棋。</p>':'')+
+   '<button type="button" class="hex-control" data-lineup-mirror aria-pressed="'+lineupMirror+'">左右反轉站位</button>'+
+   lineupBoardHtml(shown,roles,lineupMirror)+
+   '<p class="note">褐邊：主 C；綠邊：主坦。係站位示例，唔係實測最佳格；怕對位切後排就換邊，近戰輸出唔好單獨頂第一排。</p>'+
+   '<div class="usage">'+at.active.map(t=>'<span class="use sub">'+esc(t)+' '+at.counts[t]+'</span>').join("")+'</div></section>'+
+   collabFold("完整配裝同追星",gearHtml(c)+starsHtml(c))+
+   '<p class="note">參考 <a href="https://tftacademy.com/tierlist/comps" target="_blank" rel="noopener">TFT Academy</a> 營運攻略同本站盤面推演；<a href="https://maomitft.com/" target="_blank" rel="noopener">MaomiTFT</a> 用作頁面結構參考，冇將佢嘅統計混入本頁。</p></article>';
+}
+function lineupRender(refocus=false){
+ const input=document.getElementById("lineupSearch"), filter=document.getElementById("lineupFilter");
+ const list=document.getElementById("lineupList"), detail=document.getElementById("lineupDetail");
+ const q=input.value.toLowerCase().normalize("NFKC").replace(/\s+/g,"");
+ const all=COMPS.map((c,i)=>[c,i]).filter(([c])=>{
+  const k=v2Core(c);
+  return (filter.value==="all"||(filter.value==="reroll")===k.reroll)&&[c.name,zhText(c.name),c.play,k.main,zh(k.main),k.tank,zh(k.tank),...c.units.map(zh)].join(" ").toLowerCase().normalize("NFKC").replace(/\s+/g,"").includes(q);
+ });
+ if(!all.some(x=>x[1]===lineupChoice)){lineupChoice=all[0]?.[1]??-1;lineupLevel=4;lineupMirror=false;}
+ document.getElementById("lineupCount").textContent=all.length+"／"+COMPS.length+" 套逐級攻略 · 19.1c 參考";
+ list.innerHTML=all.map(([c,i])=>'<button type="button" data-lineup-choice="'+i+'" aria-pressed="'+(i===lineupChoice)+'">'+esc(zhText(c.name))+'</button>').join("");
+ detail.innerHTML=lineupChoice>=0?lineupGuide(COMPS[lineupChoice]):'<p class="empty">搵唔到。可以試主力名或清除篩選。</p>';
+ if(refocus)list.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+}
+function lineupRefreshDetail(focus){
+ const p=document.getElementById("lineupDetail");
+ if(lineupChoice<0)return;
+ p.innerHTML=lineupGuide(COMPS[lineupChoice]);
+ p.querySelector(focus)?.focus({preventScroll:true});
+}
+document.getElementById("lineupSearch").addEventListener("input",()=>lineupRender());
+document.getElementById("lineupFilter").addEventListener("change",()=>lineupRender());
+document.getElementById("lineupList").addEventListener("click",e=>{
+ const b=e.target.closest("[data-lineup-choice]");if(!b)return;
+ lineupChoice=Number(b.dataset.lineupChoice);lineupLevel=4;lineupMirror=false;lineupRender(true);
+});
+document.getElementById("lineupDetail").addEventListener("click",e=>{
+ const b=e.target.closest("[data-lineup-level]");
+ if(b){lineupLevel=Number(b.dataset.lineupLevel);lineupRefreshDetail('[data-lineup-level="'+lineupLevel+'"]');}
+ else if(e.target.closest("[data-lineup-mirror]")){lineupMirror=!lineupMirror;lineupRefreshDetail("[data-lineup-mirror]");}
+});
+
 </script>
 <script src="share.js"></script>
 <script>
@@ -2934,6 +3096,7 @@ function compareSync(){
 quickSources=[...compareGroup.entries()];
 compareSync();
 if(selected.length)renderResults();
+if(location.hash==="#lineups")showTab("lineups");
 </script>
 </body>
 </html>
