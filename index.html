@@ -649,7 +649,7 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 .ov-targets{padding-top:10px}.ov-targets h4{margin:0 0 7px}.ov-target-row{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:8px;min-height:34px}.ov-targets p{margin:3px 0 9px}.lineup-quick-gear .gear .gitem img{height:34px;width:34px;object-fit:cover;display:block;margin-inline:auto}.lineup-quick-gear .gitem .ie{display:none}
 </style><style>
 .ov-rounds{list-style:none;padding:0;display:grid;gap:6px;margin:8px 0}.ov-rounds li{display:grid;grid-template-columns:minmax(61px,105px) minmax(0,1fr) auto;align-items:start;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0}.ov-rounds li> b{font-variant-numeric:tabular-nums}.ov-rounds li p{margin:3px 0 0}.ov-rounds button{min-width:44px;min-height:42px;margin:0}.ov-round-tag{background:#e4f1eb;color:#17533f;border-radius:5px;padding:2px 5px;font-size:.75rem;white-space:nowrap}.ov-rounds li small{font-size:.78rem;color:#135941;font-weight:650}@media(max-width:520px){.ov-rounds li{grid-template-columns:minmax(0,1fr) auto;gap:5px 8px}.ov-rounds li> b{grid-column:1;grid-row:1}.ov-rounds li>div{grid-column:1/-1;grid-row:2}.ov-rounds li>button{grid-column:2;grid-row:1}}
-</style></head>
+</style><style>.ov-flex{margin:8px 0 12px;padding:7px 10px;border:1px solid var(--line);border-radius:8px}.ov-flex h4{margin:4px 0}.ov-flex p{margin:5px 0}.ov-flex-note{padding:7px;background:#e7f2ed;color:#173b30;border-radius:7px}.ov-flex .ov-switch button{font-size:.83rem}</style></head>
 <body>
 <div class="wrap">
   <header class="hero-board">
@@ -2993,25 +2993,84 @@ function lineupRoundPlan(c){
 }
 
 let lineupPanel="overview",lineupGear="";
+
+const OV_FLEX_POOLS={
+ ad:["Gnar","Ezreal","Yunara","Varus","Draven","Senna","Miss Fortune","Twisted Fate","Lucian","Xayah","Jhin"],
+ ap:["Zoe","Lux","Karthus","Renata Glasc","Ziggs","Aurora","Malzahar","Mel","Ahri","Yuumi","Alune"],
+ melee:["Sett","Kayn","Camille","Katarina","Elise","Briar","Qiyana","Viego","Graves","Yasuo","Yone","Mordekaiser","Jax"],
+ tank:["Taric","Illaoi","Renekton","Nasus","Gragas","Kennen","Lillia","Ekko","Braum","K'Sante","Leona","Garen","Yorick","Alistar","Olaf","Swain","Thresh","Zac","Amumu","Annie","Shyvana"]
+};
+const OV_FLEX_TYPES=new Map(Object.entries(OV_FLEX_POOLS).flatMap(([type,list])=>list.map(u=>[u,type])));
+let lineupFlexKey="";
+function ovLineupFlex(c,k,at){
+ const road=at.board, lvl=at.lvl, early=EARLY_UNITS[c.name]||[];
+ const known=OV_FLEX_TYPES.get(k.main)||"ap";
+ const interim=road.find(u=>OV_FLEX_TYPES.get(u)===known)||road.find(u=>!routeFront(u));
+ const main=road.includes(k.main)?k.main:interim;
+ const tank=road.includes(k.tank)?k.tank:road.find(u=>u!==main&&OV_FLEX_TYPES.get(u)==="tank")||road.find(u=>u!==main&&routeFront(u));
+ const add=road.length<lvl;
+ const pool=[...new Set([...early,...c.units,...Object.keys(UNIT_TRAITS)])].filter(u=>!road.includes(u)&&routeAt(u,lvl)&&!DISPUTED_UNLOCK[u]);
+ const counts=(board)=>v2Counts(board,{});
+ const active=(c)=>Object.keys(c).filter(t=>t!=="合作"&&c[t]>=traitMin(t));
+ const base=counts(road), before=active(base);
+ const gear=GEAR[c.name]?.rows.find(r=>r[0]===k.main)?.[2]||[];
+ function options(out,type,kind){
+  if(!out&&(!add||kind!=="fill"))return [];
+  return pool.filter(u=>kind==="fill"||kind==="trait"?(v2Traits(u).some(t=>v2Traits(out||"").includes(t))||kind==="fill"):(OV_FLEX_TYPES.get(u)===type))
+   .filter(u=>kind==="fill"||(kind==="trait"?OV_FLEX_TYPES.get(out)!=="tank"||OV_FLEX_TYPES.get(u)==="tank":V2_COST[u]<=(V2_COST[out]||5)))
+   .map(u=>{
+    const board=out?road.map(v=>v===out?u:v):road.concat(u);
+    const ct=counts(board), ac=active(ct);
+    const lost=before.filter(t=>!ac.includes(t)), gained=ac.filter(t=>!before.includes(t));
+    const down=before.filter(t=>ac.includes(t)&&ct[t]<base[t]), up=ac.filter(t=>before.includes(t)&&ct[t]>base[t]);
+    const overlap=(routeGearRow(u,"主C")||routeGearRow(u,"副C")||[])[2]?.filter(x=>gear.includes(x)).length||0;
+    const pts=-lost.length*12-down.length*2+gained.length*5+up.length+(early.includes(u)?5:0)+(c.units.includes(u)?3:0)+(kind==="carry"?4*overlap:0)-V2_COST[u];
+    return {key:kind+"|"+out+"|"+u,kind,out,u,board,lost,gained,down,up,pts};
+   }).sort((a,b)=>b.pts-a.pts||a.u.localeCompare(b.u)).slice(0,2);
+ }
+ const flex=[...options(main,known,"carry"),...options(tank,"tank","tank")];
+ if(add)flex.push(...options(null,null,"fill"));
+ else{
+  const filler=road.filter(u=>u!==main&&u!==tank&&V2_COST[u]).sort((a,b)=>Number(c.units.includes(a))-Number(c.units.includes(b))||V2_COST[a]-V2_COST[b]||road.indexOf(a)-road.indexOf(b)).find(u=>options(u,null,"trait").length);
+  if(filler)flex.push(...options(filler,null,"trait"));
+ }
+ return {flex,main,tank};
+}
+function ovFlexMarkup(at,flex,selected){
+ const labels={carry:"缺輸出／打工",tank:"缺主坦／頂前排",trait:"缺過渡棋／補羈絆",fill:"有空格／先上場"};
+ const list=x=>x.map(esc).join("、");
+ function note(row){
+  if(row.lost.length||row.gained.length||row.down.length||row.up.length)
+   return [row.lost.length?"少 "+list(row.lost):"",row.gained.length?"開 "+list(row.gained):"",row.down.length?"減棋 "+list(row.down):"",row.up.length?"加棋 "+list(row.up):""].filter(Boolean).join(" · ");
+  return "可見非獨特羈絆數量不變";
+ }
+ return '<section class="ov-flex"><h4>'+at.lvl+' 等缺牌變體</h4><p class="note">以下係單次換一隻嘅過渡推演；揀手上已升星嗰隻，唔好照表硬抽。羈絆按 1 星、冇徽章計，唔係勝率。</p>'+
+ (flex.length?'<div class="ov-switch" role="group" aria-label="依缺牌切換棋盤"><button type="button" data-ov-flex="" aria-pressed="'+(!selected)+'">原本棋盤</button>'+flex.map((r,i)=>'<button type="button" data-ov-flex="'+i+'" aria-pressed="'+(selected===r)+'">'+(r.out?esc(zh(r.out))+' 換 ':'補 ')+champIcon(r.u)+esc(zh(r.u))+'</button>').join("")+'</div>':'<p>暫未有可核對嘅替代；先用你已有嘅升星棋保血。</p>')+
+ (selected?'<p class="ov-flex-note"><b>'+labels[selected.kind]+'：</b>'+(selected.out?'未有 '+esc(zh(selected.out))+'，先上 ':'先補 ')+esc(zh(selected.u))+'（'+V2_COST[selected.u]+' 費）。<br>'+note(selected)+'。'+(selected.kind==="carry"?"裝優先俾相近輸出類型；先確認可轉交裝備。":"")+'</p>':'')+'</section>';
+}
+
 function lineupGuide(c){
  const {k,state}=v2Plan({comp:c,matched:[]}), at=state.find(x=>x.lvl===lineupLevel)||state[1];
  const e=EARLY[c.name]||{}, next=state.find(x=>x.lvl===at.lvl+1);
- const roles={main:at.board.includes(k.main)?k.main:null,tank:at.board.includes(k.tank)?k.tank:at.board.find(routeFront)};
- const shown=at.board, unlocked=shown.filter(u=>UNLOCK_INFO[u]||HARD_UNLOCK_ALL[u]);
+ const {flex,main,tank}=ovLineupFlex(c,k,at), swap=flex.find(x=>x.key===lineupFlexKey);
+ const shown=swap?.board||at.board, activeCounts=v2Counts(shown,{}), unlocked=shown.filter(u=>UNLOCK_INFO[u]||HARD_UNLOCK_ALL[u]);
+ const active=Object.keys(activeCounts).filter(t=>t!=="合作"&&activeCounts[t]>=traitMin(t));
+ const roles={main:swap&&swap.out===main?swap.u:main,tank:swap&&swap.out===tank?swap.u:tank};
  const names=a=>a.map(u=>esc(zh(u))).join("、"), starInfo=k.reroll?"等主力同前排至少兩星穩到血，再按上面追星建議決定繼唔繼續抽。":"先抽到主力同前排兩星再升人口；唔好一到等級就當成型。";
  const timings=["s2","s3","s4"].map((x,i)=>e[x]?'<p><b>第 '+(i+2)+' 階段：</b>'+esc(zhText(e[x]))+'。</p>':"").join("");
  const buttons=state.map(q=>'<button type="button" data-lineup-level="'+q.lvl+'" aria-pressed="'+(q.lvl===at.lvl)+'">'+q.lvl+' 等</button>').join("");
  const roll=k.reroll?"等主抽（慢抽）":"等主抽（升等後找主力）";
 
  const position='<section><h4>站位同逐級棋盤</h4><div class="lineup-levels" aria-label="揀人口等級">'+buttons+'</div>'+
-   '<p class="lineup-now"><b>'+at.lvl+' 等：</b>'+names(shown)+'。'+(shown.length<at.lvl?'其餘格用已升星棋頂位。':'')+'</p>'+
-   (at.remove.length?'<p class="lineup-now"><b>由上級換走：</b>'+names(at.remove)+'。</p>':'')+
-   ((next?.add||[]).length?'<p class="lineup-now"><b>見到可以留：</b>'+names(next.add)+'。</p>':'')+
+   ovFlexMarkup(at,flex,swap)+
+   '<p class="lineup-now"><b>'+at.lvl+' 等'+(swap?' · 變體':'')+'：</b>'+names(shown)+'。'+(shown.length<at.lvl?'其餘格用已升星棋頂位。':'')+'</p>'+
+   (!swap&&at.remove.length?'<p class="lineup-now"><b>由上級換走：</b>'+names(at.remove)+'。</p>':'')+
+   (!swap&&(next?.add||[]).length?'<p class="lineup-now"><b>見到可以留：</b>'+names(next.add)+'。</p>':'')+
    (unlocked.length?'<p class="note"><b>留意解鎖：</b>'+names(unlocked)+'未買到前，先沿用同角色過渡棋。</p>':'')+
    '<button type="button" class="hex-control" data-lineup-mirror aria-pressed="'+lineupMirror+'">左右反轉站位</button>'+
    lineupBoardHtml(shown,roles,lineupMirror)+
    '<p class="note">褐邊：主 C；綠邊：主坦。係站位示例，唔係實測最佳格；怕對位切後排就換邊，近戰輸出唔好單獨頂第一排。</p>'+
-   '<div class="usage">'+at.active.map(t=>'<span class="use sub">'+esc(t)+' '+at.counts[t]+'</span>').join("")+'</div></section>';
+   '<div class="usage">'+active.map(t=>'<span class="use sub">'+esc(t)+' '+activeCounts[t]+'</span>').join("")+'</div></section>';
  const tempo='<section class="lineup-launch"><h4>幾時開始玩？</h4>'+(e.warn?'<p><b>先留意：</b>'+esc(zhText(e.warn))+'</p>':'')+
    (e.infer?'<p class="note">部分營運係本站推演，唔係樣本觀察。</p>':'')+timings+'<p><b>抽到點停：</b>'+esc(k.stop)+' '+starInfo+'</p></section>';
  const people=[...new Set((GEAR[c.name]?.rows||[]).map(r=>r[0]))];
@@ -3051,7 +3110,7 @@ document.getElementById("lineupList").addEventListener("click",e=>{
 });
 document.getElementById("lineupDetail").addEventListener("click",e=>{
  const b=e.target.closest("[data-lineup-level]");
- if(b){lineupLevel=Number(b.dataset.lineupLevel);lineupRefreshDetail('[data-lineup-level="'+lineupLevel+'"]');}
+ if(b){lineupFlexKey="";lineupLevel=Number(b.dataset.lineupLevel);lineupRefreshDetail('[data-lineup-level="'+lineupLevel+'"]');}
  else if(e.target.closest("[data-lineup-mirror]")){lineupMirror=!lineupMirror;lineupRefreshDetail("[data-lineup-mirror]");}
 });
 
@@ -3364,7 +3423,7 @@ function ovSetPane(which){
  }).join(""):'<p>暫未有可比棋盤。可展開下面嘅來源連結睇原站攻略。</p>')+'</section>';
 }
 function ovChooseGuide(i){
- lineupChoice=i;lineupLevel=v2Core(COMPS[i]).roll||8;lineupMirror=false;lineupGear="";
+ lineupChoice=i;lineupLevel=v2Core(COMPS[i]).roll||8;lineupMirror=false;lineupGear="";lineupFlexKey="";
  ovLevelRows(i);
  ovSetPane(lineupPanel);
  ovIds("ovGuidePick").querySelectorAll("[data-ov-guide]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.ovGuide===i)));
@@ -3393,10 +3452,17 @@ ovTrack.addEventListener("click",e=>{
  ovShow(i,false);
 });
 function ovSyncLevels(){ovIds("ovLevels").querySelectorAll("[data-ov-level]").forEach(x=>x.setAttribute("aria-pressed",String(+x.dataset.ovLevel===lineupLevel)));}
-ovIds("ovLevels").addEventListener("click",e=>{const b=e.target.closest("[data-ov-level]");if(!b)return;lineupLevel=+b.dataset.ovLevel;ovSetPane("position");ovIds("lineupDetail").querySelector("[data-lineup-level=\""+lineupLevel+"\"]")?.focus({preventScroll:true});});
+ovIds("ovLevels").addEventListener("click",e=>{const b=e.target.closest("[data-ov-level]");if(!b)return;lineupFlexKey="";lineupLevel=+b.dataset.ovLevel;ovSetPane("position");ovIds("lineupDetail").querySelector("[data-lineup-level=\""+lineupLevel+"\"]")?.focus({preventScroll:true});});
 
 ovIds("lineupDetail").addEventListener("click",e=>{
- const round=e.target.closest("[data-round-board]");if(round){lineupLevel=+round.dataset.roundBoard;ovSetPane("position");ovIds("lineupDetail").querySelector("[data-lineup-level=\""+lineupLevel+"\"]")?.focus({preventScroll:true});return;}
+ const round=e.target.closest("[data-round-board]");if(round){lineupFlexKey="";lineupLevel=+round.dataset.roundBoard;ovSetPane("position");ovIds("lineupDetail").querySelector("[data-lineup-level=\""+lineupLevel+"\"]")?.focus({preventScroll:true});return;}
+ const f=e.target.closest("[data-ov-flex]");if(f){
+  const raw=f.dataset.ovFlex;
+  const c=COMPS[lineupChoice],{k,state}=v2Plan({comp:c,matched:[]});
+  const at=state.find(x=>x.lvl===lineupLevel)||state[1];
+  lineupFlexKey=raw===""?"":ovLineupFlex(c,k,at).flex[+raw]?.key||"";
+  lineupRefreshDetail('[data-ov-flex="'+raw+'"]');return;
+ }
  const b=e.target.closest("[data-ov-gear]");if(!b){ovSyncLevels();return;}
  lineupGear=b.dataset.ovGear;ovSetPane("gear");
  [...ovIds("lineupDetail").querySelectorAll("[data-ov-gear]")].find(x=>x.dataset.ovGear===lineupGear)?.focus({preventScroll:true});
