@@ -644,6 +644,9 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 .ov-titleline{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}.ov-grades{display:inline-flex;gap:4px;flex-wrap:wrap;align-items:baseline}.ov-grade{display:inline-block;border-radius:5px;padding:2px 5px;color:#14463b;background:#e7f2ea;font-size:.71rem;white-space:nowrap;line-height:1.35}.ov-grade[data-tier="S"]{background:#eee5ff;color:#4d2683}.ov-grade[data-tier="A"]{background:#fbebc8;color:#694307}.ov-grade small{font-size:.68rem;color:inherit}.ov-row{grid-template-columns:minmax(183px,1.35fr) minmax(0,2.8fr) minmax(167px,1.3fr) 44px}@media(max-width:780px){.ov-row{grid-template-columns:minmax(0,1fr) 44px}}
 </style><style>
 .ov-switch{display:flex;gap:5px;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain;padding:5px 2px 6px;scrollbar-width:thin}.ov-switch button{display:inline-flex;align-items:center;gap:6px;min-height:44px;white-space:nowrap;flex:0 0 auto;padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.9rem;font-weight:650;cursor:pointer}.ov-switch button[aria-pressed=true]{background:#145a47;border-color:#145a47;color:#fff}.ov-switch button img,.ov-switch .champ-fallback{width:22px;height:22px;border-radius:5px}.ov-variant-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,2fr);gap:7px;margin:5px 0;padding:7px;border:1px solid var(--line);border-radius:8px}.ov-variant-row p{overflow-wrap:anywhere;margin:3px 0}.ov-expand [hidden]{display:none!important}@media(max-width:640px){.ov-variant-row{grid-template-columns:minmax(0,1fr)}}
+</style><style>
+.ov-star-tag{display:inline-flex;align-items:center;width:max-content;max-width:100%;border-radius:5px;padding:2px 6px;background:#e9eee9;color:#355649;font-size:.76rem;line-height:1.4;font-weight:750;overflow-wrap:anywhere}.ov-star-tag[data-star-type=three]{color:#62410a;background:#fbe7b6}.ov-star-tag[data-star-type=two]{color:#0d5947;background:#d6f0e4}
+.ov-targets{padding-top:10px}.ov-targets h4{margin:0 0 7px}.ov-target-row{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:8px;min-height:34px}.ov-targets p{margin:3px 0 9px}.lineup-quick-gear .gear .gitem img{height:34px;width:34px;object-fit:cover;display:block;margin-inline:auto}.lineup-quick-gear .gitem .ie{display:none}
 </style></head>
 <body>
 <div class="wrap">
@@ -1097,7 +1100,7 @@ function unitChip(name, star, dim){
   var badge = star ? '<span class="star">★'+star+'</span>' : "";
   return '<span class="'+cls+'">'+champIcon(name)+esc(zh(name))+badge+'</span>';
 }
-function gearHtml(c,onlyUnit){
+function gearHtml(c,onlyUnit,showStars=false){
   var g = GEAR[c.name];
   if(!g) return "";
   var roleCls = {"主C":"carry","主坦":"tank","副C":"sub"};
@@ -1109,7 +1112,7 @@ function gearHtml(c,onlyUnit){
     }).join("");
     var nCls = r[2].length===2 ? " two" : r[2].length===1 ? " one" : "";
     return '<div class="gear-row"><div class="gear-holder">'+champIcon(r[0])+
-      '<div class="hn">'+esc(zh(r[0]))+'</div><span class="role '+roleCls[r[1]]+'">'+r[1]+'</span></div>'+
+      '<div class="hn">'+esc(zh(r[0]))+'</div><span class="role '+roleCls[r[1]]+'">'+r[1]+'</span>'+(showStars?lineupStarTag(c,r[0]):"")+'</div>'+
       '<div class="gear-items'+nCls+'">'+items+'</div></div>';
   }).join("");
   return '<div class="secttl">推薦裝備</div>' +
@@ -2936,6 +2939,36 @@ function lineupBoardHtml(board,core,mirror){
  const slot=(u,i)=>'<div class="hex'+(u?' occupied':'')+(u===core.main?' carry':u===core.tank?' tank':'')+'"'+(u?' role="img" aria-label="'+esc(zh(u))+'，第 '+(Math.floor(i/7)+1)+' 排第 '+((i%7)+1)+' 格" title="'+esc(zh(u))+'"':' aria-hidden="true"')+'>'+(u?champIcon(u):'')+'</div>';
  return '<div class="lineup-hex" role="group" aria-label="四排七格站位示例">'+[0,1,2,3].map((r)=>'<div class="hex-row">'+hex.slice(r*7,r*7+7).map((u,i)=>slot(u,r*7+i)).join("")+'</div>').join("")+'</div>';
 }
+
+function lineupStarSpec(c,u){
+ const g=GEAR[c.name];if(!g)return null;
+ if(g.s3.includes(u))return ["追三星","three"];
+ if(g.s2.includes(u))return ["兩星夠","two"];
+ const situational={
+  "保鑣 Jax":{"Seraphine":"兩星先用；三星隨緣","Kennen":"凱能／莉莉亞擇一追三","Lillia":"凱能／莉莉亞擇一追三"},
+  "叛徒 Qiyana":{"Gragas":"三星隨緣","Evelynn":"三星隨緣","Kennen":"三星隨緣"}
+ };
+ if(situational[c.name]?.[u])return [situational[c.name][u],"flex"];
+ if(g.s0.includes(u))return ["唔使特登追","flex"];
+ return null;
+}
+function lineupStarTag(c,u){
+ const spec=lineupStarSpec(c,u);
+ return spec?'<span class="ov-star-tag" data-star-type="'+spec[1]+'">'+esc(spec[0])+'</span>':"";
+}
+function lineupStarNote(c,u){
+ const spec=lineupStarSpec(c,u);
+ return '<p class="note">'+(spec?esc(zh(u)+"："+spec[0])+'。':'呢隻未有獨立追星目標，按嚟牌同經濟決定。')+'</p>';
+}
+function lineupStarTargets(c){
+ const g=GEAR[c.name];if(!g)return "";
+ return '<section class="ov-targets" aria-label="全隊升星目標"><h4>升星目標</h4><div class="ov-target-row"><span class="ov-star-tag" data-star-type="three">追三星</span>'+
+ (g.s3.length?ovRoster(g.s3,[],null,"建議追三星棋子"):'<span>唔使特登追三星</span>')+'</div>'+
+ (g.s3note?'<p class="note">'+esc(zhText(g.s3note))+'</p>':'')+
+ '<div class="ov-target-row"><span class="ov-star-tag" data-star-type="two">兩星夠</span>'+ovRoster(g.s2,[],null,"兩星棋子")+'</div>'+
+ (g.s2note?'<p class="note">'+esc(zhText(g.s2note))+'</p>':'')+
+ (g.s0.length?'<p class="note">唔使特登追：'+g.s0.map(u=>esc(zh(u))).join("、")+'。</p>':'')+'</section>';
+}
 let lineupPanel="overview",lineupGear="";
 function lineupGuide(c){
  const {k,state}=v2Plan({comp:c,matched:[]}), at=state.find(x=>x.lvl===lineupLevel)||state[1];
@@ -2960,9 +2993,9 @@ function lineupGuide(c){
    (e.infer?'<p class="note">部分營運係本站推演，唔係樣本觀察。</p>':'')+timings+'<p><b>抽到點停：</b>'+esc(k.stop)+' '+starInfo+'</p></section>';
  const people=[...new Set((GEAR[c.name]?.rows||[]).map(r=>r[0]))];
  const gearNav='<div class="ov-switch" role="group" aria-label="配裝英雄"><button type="button" data-ov-gear="" aria-pressed="'+(!lineupGear)+'">全部</button>'+people.map(u=>'<button type="button" data-ov-gear="'+esc(u)+'" aria-pressed="'+(lineupGear===u)+'">'+champIcon(u)+esc(zh(u))+'</button>').join("")+'</div>';
- const gear='<section class="lineup-launch"><h4>裝備推薦同追星</h4>'+gearNav+gearHtml(c,lineupGear)+(!lineupGear?starsHtml(c):"")+'</section>';
- const quick=(GEAR[c.name]?.rows||[]).filter(r=>r[0]===k.main||r[0]===k.tank).map(r=>'<p><b>'+esc(zh(r[0]))+'：</b>'+r[2].map(u=>esc(ITEMS[u]?.[0]||u)).join("、")+'</p>').join("");
- const intro='<section class="lineup-launch"><h4>核心配裝</h4>'+quick+'<p class="note">完整裝備圖片同副 C 配裝喺「裝備」。</p></section>';
+
+ const gear='<section class="lineup-launch"><h4>邊隻用咩裝？</h4>'+gearNav+gearHtml(c,lineupGear,true)+(!lineupGear?lineupStarTargets(c):lineupStarNote(c,lineupGear))+'</section>';
+ const intro=gearHtml(c,null,true)?'<section class="lineup-launch lineup-quick-gear">'+gearHtml(c,null,true)+lineupStarTargets(c)+'</section>':"";
  const content=lineupPanel==="position"?position:lineupPanel==="gear"?gear:lineupPanel==="tempo"?tempo:intro+position;
  return '<article class="card"><h3>'+esc(zhText(c.name))+'</h3><p class="lineup-now"><b>主 C：</b>'+names([k.main])+'　<b>主坦：</b>'+names([k.tank])+'　<b>'+k.roll+' '+roll+'</b></p>'+content+
  '<p class="note">本站 19.1c 攻略；19.2 數字另列喺最底，唔混用。</p></article>';
