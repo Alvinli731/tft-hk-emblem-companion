@@ -584,6 +584,15 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
  .reco-card{flex:0 0 100%;scroll-snap-align:start;box-sizing:border-box}
 }
 </style>
+<style id="collab-swap-style">
+.swap-control label{display:block;font-weight:750;margin-top:8px}
+.swap-control select{display:block;width:100%;max-width:440px;min-height:44px;margin:5px 0 9px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:inherit}
+.swap-grid{display:grid;gap:8px;margin-top:8px}.swap-row{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--card);min-width:0}
+.swap-row h5{font-size:14px;margin:0 0 4px}.swap-row p{margin:3px 0}.swap-row b.swap-status{color:var(--ink)}
+.swap-gear{border-bottom:1px solid var(--line);padding:7px 0}.swap-gear:last-of-type{border-bottom:0}
+.swap-gear h5{display:flex;align-items:center;gap:7px;margin:2px 0;font-size:15px}.swap-gear h5 img{border-radius:6px;width:30px;height:30px;object-fit:cover}
+.swap-itemlist{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.swap-item{display:inline-flex;align-items:center;gap:6px;padding:3px 6px;border-radius:7px;background:var(--card2);border:1px solid var(--line);font-size:12px}.swap-item img{height:30px;width:30px;border-radius:4px;object-fit:cover}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -2247,7 +2256,87 @@ function filmAlternative(d,heading){
  return collabFold(heading,filmGuideHtml(d,d.roster)+
  '<div class="units">'+d.board.map(u=>planChip(u,d.roster.includes(u)?"合作":null,null,d.roster.includes(u))).join("")+'</div>'+
  '<p>8 等棋盤 '+d.traits.length+' 羈絆。'+(d.ninth?'升 9 上 '+name(d.ninth)+' 開 '+esc(d.newTraits.join("＋"))+'。':'升 9 保住原羈絆，第九格唔使再上合作。')+'</p>'+
- routeLineupHtml(d,d.roster));
+ swapPanel(d,d.roster)+routeLineupHtml(d,d.roster));
+}
+
+
+function swapNinth(board,roster,need=true){
+ const base=countTraits(board,roster);
+ const rows=Object.keys(UNIT_TRAITS).filter(u=>routeAt(u,9)&&!roster.includes(u)&&!board.includes(u)).map(u=>{
+   const after=countTraits(board.concat(u),roster);
+   return {u,n:after.active.length,add:after.active.filter(t=>!base.active.includes(t)),front:routeFront(u),cost:unitCost(u)};
+ }).filter(r=>!need||r.n>=9);
+ rows.sort((a,b)=>(need?a.cost-b.cost:b.add.length-a.add.length)||Number(b.front)-Number(a.front)||
+   b.add.length-a.add.length||a.cost-b.cost);
+ const chosen=[];
+ for(const r of rows){if(chosen.length===3)break;if(!chosen.some(x=>x.add.join("|")===r.add.join("|")))chosen.push(r);}
+ for(const r of rows){if(chosen.length===3)break;if(!chosen.includes(r))chosen.push(r);}
+ return chosen;
+}
+function swapTry(board,roster,incoming,protectedUnits=[]){
+ if(!roster.includes(incoming)||board.includes(incoming)||!UNIT_TRAITS[incoming]||board.length!==8)return [];
+ const old=countTraits(board,roster);
+ const baseFront=board.filter(routeFront).length;
+ return board.filter(u=>roster.includes(u)).map(out=>{
+   const next=board.map(u=>u===out?incoming:u);
+   const after=countTraits(next,roster);
+   const n=after.active.length;
+   const broken=old.active.filter(t=>!after.active.includes(t)), added=after.active.filter(t=>!old.active.includes(t));
+   const fillings=swapNinth(next,roster,n<9);
+   const risk=protectedUnits.includes(out)?"會換走原定主力／主坦":next.filter(routeFront).length<baseFront?"前排少一隻":"保留原定主力同前排數";
+   return {out,next,n,broken,added,fillings,risk,safe:n>=9||fillings.length>0};
+ }).sort((a,b)=>Number(b.safe)-Number(a.safe)||
+  Number(protectedUnits.includes(a.out))-Number(protectedUnits.includes(b.out))||
+  Number(a.next.filter(routeFront).length<baseFront)-Number(b.next.filter(routeFront).length<baseFront)||
+  b.n-a.n||a.broken.length-b.broken.length);
+}
+function swap9Text(board,roster,knownNinth){
+ const n=countTraits(board,roster).active.length;
+ const x=swapNinth(board,roster,n<9);
+ if(n<9&&knownNinth&&!board.includes(knownNinth)&&!roster.includes(knownNinth)&&routeAt(knownNinth,9)){
+   const base=countTraits(board,roster), after=countTraits(board.concat(knownNinth),roster);
+   if(after.active.length>=9&&!x.some(row=>row.u===knownNinth))x.unshift({u:knownNinth,n:after.active.length,add:after.active.filter(t=>!base.active.includes(t))});
+ }
+ const choices=(knownNinth?[...x.filter(y=>y.u===knownNinth),...x.filter(y=>y.u!==knownNinth)]:x).slice(0,3)
+   .map(a=>esc(zh(a.u))+(a.add.length?'（開 '+esc(a.add.join('＋'))+'，共 '+a.n+'）':'')).join('、');
+ return n>=9?
+   '<b>9 等：</b>保留原八隻就夠數，第九格冇指定。'+(choices?' 想補戰力可考慮 '+choices+'。':' 補一隻非合作前排或輸出就得。'):
+   x.length?'<b>9 等要補：</b> '+choices+'，揀一隻。':'<b>9 等：單補一隻未夠。</b> 唔好為解鎖硬換，先用原陣或另行重砌。';
+}
+function swapResultHtml(board,roster,core,incoming,knownNinth){
+ if(!incoming)return '<p><b>原陣 8 等：</b> '+countTraits(board,roster).active.length+' 個非獨特羈絆。</p><p>'+swap9Text(board,roster,knownNinth)+'</p>';
+ const plans=swapTry(board,roster,incoming,core);
+ if(!plans.length)return '<p>呢隻唔適用於今場試算。</p>';
+ return '<div class="swap-grid">'+plans.map((p,i)=>{
+   const names=xs=>xs.length?esc(xs.join('、')):'無';
+   return '<article class="swap-row"><h5>'+esc(zh(incoming))+' 換 '+esc(zh(p.out))+(i===0&&p.safe?'｜優先比較':'')+'</h5>'+
+   '<p><b class="swap-status">換完 '+p.n+' 個羈絆</b> · '+p.risk+'</p>'+
+   '<p class="note">斷：'+names(p.broken)+'　新開：'+names(p.added)+'</p>'+
+   '<p>'+swap9Text(p.next,roster)+'</p></article>';
+ }).join("")+'</div>';
+}
+function swapPanel(d,roster){
+ const core=filmRoles(d.board,roster,d.profile), p=[core.carry,core.tank].filter(Boolean);
+ const spare=roster.filter(u=>!d.board.includes(u)&&UNIT_TRAITS[u]&&u!=="Sona"&&u!=="Smeech")
+    .sort((a,b)=>unitCost(b)-unitCost(a));
+ const selected=spare.map(u=>'<option value="'+esc(u)+'">'+esc(zh(u))+' · '+unitCost(u)+' 費'+(!routeAt(u,8)?'（已買到先試）':'')+'</option>').join("");
+ const data=esc(JSON.stringify({board:d.board,roster,core:p,known:d.ninth||null}));
+ return '<div class="formula swap-control" data-swap="'+data+'"><h4>後期抽到另一隻合作？</h4>'+
+   '<p class="note">高費唔一定要換。先揀你已買到嗰隻，逐一試換走邊個。一直只用 3 合作；呢度以呢副 8 等參考棋盤計，按一星、未計徽章；唔代你判斷實戰裝備同棋力。</p>'+
+   (selected?'<label>試算新合作棋<select data-swap-select><option value="">原陣，唔換棋</option>'+selected+'</select></label>':'<p class="note">目前已揀嘅名單冇其他合作棋可試。</p>')+
+   '<div data-swap-result aria-live="polite">'+swapResultHtml(d.board,roster,p,"",d.ninth)+'</div></div>';
+}
+const SWAP_EXTRA_GEAR={
+ "Hextech Gunblade":["海克斯科技槍刃","DA_HextechGunblade.png"],
+ "Adaptive Helm":["適性神盔","DA_AdaptiveHelm.png"],
+ "Giant Slayer":["巨人殺手","DA_GiantSlayer.png"]
+};
+const SWAP_ICON_EXTRA={"DA_GiantSlayer.png":"data:image/webp;base64,UklGRr4EAABXRUJQVlA4ILIEAABwFgCdASowADAAPk0ei0QioaEY7mUAKATEtgBOmUI5o9H8wSrf1HYOCIwlvu38wDzQPcr+u/qA/V31ePRx/nPUA/wHUGegB5bvsafuB+4Hs6///BBGmOeX5LgSRFOy/BXwB2qf8Zkw30r/WWyyZt45fov2A/1o633o3DbohaIIq/WEdt/LkCYR+7wh1WvsoNrc0fGfZApdbR7Kr6Jg3dcB+CQLjN4bvXfqhiJB/63HiJ7fV7L0eHmH/vySAAD+/ncqUhu157vc1gb2VSDa0eF4PLTpoN7kNjbLkKal4nzSxucoUJd52WoRoWaYLZcE57SR2voJe1Hf1ZtN7XGd8CipnLKvSX9naCwq/zod9SE4Qct+ZATzK4srJ/4X6YqvzvdjEvFDdblbbi/7EKWn+JAOBdNbnYJS17Ct/rKRn911hmTJTx+0yvidERsaKsszjN4Mc66gzqM6yrocG1QXPE+LSNufu2mSZ4rqcCiHtlshy5v3L0dvnYXM+zQYKCuHVwHQW0bBjRpt2W4H0/KZcHZ5nlov0GEgp8AoLe97SgGZehVk7o+tFNw5ZjQKGsm3sv/HDQT9IvNDQNADoUkcctrx9BLKmPqSfaLuseBDmqT134J1ajRmNv/Lda3kYWIPIRZAijXYz5VBm4lgf0OJnTfE39aKXCsp+6wveTMMDBYbqu7cWt5++dLEvorcsnurHuIpRCuPr1okVBZ9Je+8NK/EGEtqmBRew8t7pFrumPHl0o/Udn80xI2hU1KG0IJfX/or7EV/bD06+37uSUmx4OA/ovLy8h56FdTt9/ZfCqD+VbffNbOvWZj4xEYJpqF51fRh0BrYXfdzjz/34uJ/O/6d467oML6f5Bj+ef8NfiHteTeWTLXc7L9J0MjWkPpwriMZ3mTwXitxDGirW3SBbIE3GzDl/8LTaHYo8whpk6lGNtbYSNISVIG2OQQ4Xe5izOmUva7QA8RbINtMOCE8wm5emhdMvUoUyvPf52eSgYEGFXW/Ry5+59gYh1qhdDVqcbTWwyhZUG7YTmXcLsTX5h8gz/G6D4VlH8nvtULK53GUES13mL6nfYXQOqJdI+r+oyBFP7obpfyW794rqs8DZY2KXmHJFDRe0Z+jjG8dvzuY2iGsfmWd8SNwhDs5G3j4nTaA1c8Aza6qCZZ8ZuZfVI0JXbzqczg9Nal56l06thxnLDt19v33BtByWmMlWzFsPH522DaHtl+NLvQn0VrdQUkpfmiD31Z0HPc0PNvIJD737Xbb/+gF4FzEkvo0uqfBdHHf/yZI9hTDenR/vtZwK2yMuxwa6c7paKnNhDWo5xkcRccOw/u69XC+ueifdTobXj0u2UMUlll3pmph/WIqcHvix+FHWEfJAoy1m+n81el1zkeQ/gch7YqB+pQZEyzTc2WKzT6Pw14EA6Wx9TqmugMep/79GFk3ikgN9cPYShr9oNdnwZlAktWAgh2PeD/P3GRrS6Im3n/f+fe8+8+HM0TH55R3gR1iWzqc67XDvnjOm8YInqpeLeAf4hUC2b/xxQbt+pA/hVaeS/tashwr68YPi1mMQFcJ9m+h7NHSbpUNqP/yAlFW2tp1ue9s/whn2gAAAA==","DA_AdaptiveHelm.png":"data:image/webp;base64,UklGRpIEAABXRUJQVlA4IIYEAAAQFgCdASowADAAPk0ai0QioaEY7mUAKATEtgBOnKCo3vc+ifkZ+M3yCVH+ibDiUfsrx7+oD8q9AB6sfMd+1Xrmegr0AP7z1C3Pr+xX+4/7b+0R1+ek+7ieyXzP8CHrWNvcH9M48fjXxZ5DX9I/3PGvpGpnfj9+mPYK/W9Yb/H8lXyN6RXq/V3epkgb+OjfkCaERyZ4UY6UbRa1Z7Dd8fSrE/4vSl8XIQxD90fl24rK/Zq7Gy3NWaznmAD+//5O3UEFCah5Fa5sSFIxQe7YdTcLL631/tp1zUkXCgw9qvbR7iJSews+J80wu+52y2PN6J30mLOawl9EwyxjNL7nfSSOCkLc/8s7CTxW9jpUOvS48+3k09szTUFnr1Lw1cSLGHZUOQucEmECikVGfWBCJv6y4chKzJJvSAUruY0OPhxtBTy7nxSUQQ3M8WOCp3cd9RwogKyo1/fybe3CVRmP8LYoZwFs6JJs+Qz9pTj3M2pB+qwKPUBjurq+5dXSkg43AqswKR7u0GJwv+8aPUhSibOestQvQIV0a7+tduzsGwEIz5CwQVkHTMAiA15s1qQBqfV8JtNSwTT5MYHATUMo8yfDgFQ/8RykV6RBa7N7ge/qZdHdI+vehIZ+HNbdRWPrjOz+OkaNWkJ4EElIRmyVDno99qPiT8hnjBxsmfmOV46AunBkLQpJlj1WIqzhZT3mSpF2Yt6/ZGaJWsJMO8pyTnW25A0BfKRjrzuJZPvjBCoSMSfIaarQiQ/w4R1R5LHAmDsqYrB5GaNZ0MbJUGvLcgvoJJwKFgqv+tlddtVjSFJlz2dlA44q0wXNmH9ggBG7avJyHFGOr+YGr4Yb3sROfpU8doZQvpkmpff+UyF3wsX80BjvE5JlmsEljPVbdsKTkcb0Yrontpa6MNm6J1IvDRxZnb1O3njNvFhqUV7CUq9mml4+22Lj5DGniOAs88cVQITywLJPEA2fQTGK9ot74fwLPEG3UvON+OvClhnLAy20VAYYQxubzhH8/pLcAIn2fD8nnLaPoQLlPMGBKhYDTKKgpQUC8exLtvbi3zYhGfZ7UqkYyhVAwLcbp/Erya674CZqAjLKAodYG3wLcU2Ekz5pbdIM3Za7VebX9jbqSlGEt3MSqh3xpNvrUXxv+vDZsHDtlZ/SlwvQLBpdVkrc1B2mU9BLEdGJsq7a3UPWrJDj/I/z+f9yW/ZEc7lfA4HXd8wDKraVCgNTEz2z6b78wt7gYcujOax8k9rPTwlEJa6s78IszLLu6xsy1q09l3Y1RhG3QUzJaxPX2NWbFGI4R5FFRjN48J/cfbj9fz1m7COJn9JW6TdCW39QtXG8hNpMjqxT3MxyC7sFqqmL1xpePdiEjpznAyJRJo/l1Jr/jLpEiZvG+KfglRSJaYwhQ4PsscjpaeIbqa+IgzCfYXFDjLsrGAHRXbSryD+fpnmSQNtJQQOwQ/WMd9s10dh2MqQ2mhER04WrgqSuZ4SHpLL6tBKViNucBIuOrKoNIiZO8Ic7xEjyBmsGyTqf35YXWH8sNLGqu5UAAAA=","DA_HextechGunblade.png":"data:image/webp;base64,UklGRlAFAABXRUJQVlA4IEQFAABwGgCdASowADAAPkUYikQioaEcbbQAKAREtgBOmUJBZ9u8yKrv2H7ybu0T7r1nT+KZ6APRn5iP2W9Xj0Pf6r1DP206xj0APLW9jj+4f8P9oPacwATaP9V8B+/35G9nuIJEC+IfXr8D+W/JTtWf138o+IZzD/h/y54aPlM8nE9V9fHOp+af37/wf4X4BP5V/Uv9n9qXgM9ET9o21hbU9lXrkFQc/gcJOS0Ox+4tsAiDzlr1mW3L/mJA9rzHZ5266UG781YXxlRU/ZTeBXCO1hF0VuC5z1RSotTeUJwAAP7+0Rcw43+f4Vn+O4v/AO+Mzxecyp3K80fSgF81u/reZhBplOmfBpJpclujJt3XcsPhlbj0w97xm8Ur5UINeQLF//7uIDn/e/v7/825LZW+it4uIbZla5TZPalwLUaMe7c1UAMR1qF2JrdXUeyAJxIoZg6KZ/cG6WkcgJXMNB+kSmyL+Qq/LkZ81i6EVlsganEqAU3p2IA9++XgKL+Nnr/sv/fECJbAN2EQ0yuAS0313Yj/jrye6ZACyxxAuqGe+eJDPcKvja7NYs5HFdRsLm/8cM/QzznJhMqF6yEMm58A8oqghx+3/eng3ZTi//8imSyV2E6zfkwO54fTseGMr36bN6J/oZ/FVe6XNqr7kvthb6iEOMO04GEKcvZ/AV4s/I8S2TP7z08JdTqwnt1/BldE7X/qUNtdceZ+K20hh/hm7MouZULDDXf0UtJvxxOuApUnKaPsEchPT+iKqPED2Bn4fdVmi/cZxhfqJIbujcj8kihQwPy9ZF3NXmUbSvPiOH0bTyYw576uMnr4bHuv4AK15WVli+zF/yciBjaR0Td2Gq3vWNpopE/z1Y6c/kv/1dctanOtVgMo/Z04HnbjaK6EihxZfDA+WtY40YPsk66TcYATVUC0F9fnRUjjhPRsAMEca6zChN46WIpNXTiRfq36dmhHcl+LEnpAXwkTqJvR1l+zDObtVP2v0K0bYyWub/q//OgSNbRPK3yXnxMoKWNE8XeSW6PDi6/Wml5Rai7RN/n1i982OWJwjZXVmYFXjDyh4QxcNR8f/xhwk7e1CkKt5NAg6/+e+GY3eAlRx3n+WiKiusaTmjRfJns+2r7w6VDUTUCZ+lpxNREak+Md0kKCJUTRXAiXFUcT1CwGUKfI5J8qLMxSB8XWQbuZ+F7+wlzsGgmYe6zNQ3z33+SyXMjzkuMrADCFdxBI/WBC0emOv49jYYLbCvjlkwNQTcKFAUcZYhepVM/8bZs3jdLXNOwuDF1P5UuLKK2l5aT7JYvx5InmrglavQ8QpWnIQKWUOGYT/MuRZZ7Ayq1jbUuhw+Lj/fI1LelOi37RWqVpswpugj13j/z+T9FTWqcy1OH5ien8uojXn2wbNewNAigM70WzReIT+3hFK/x3luvxBF8jcxvqR8iN2Su6Lkp6nuLNQeS1nYGppKA6my6MPuaPxMc/fNB694H/ZtjXy93WXcHOcP+jOQJxA8WNf83UTzylaOFUdVIqad+0c8AKcx4FTjayIsmwJn0kY18AtteJXr3OyrCJTpk1BCAU0nhirXizM+dfrhPctB3gLeYZWROvFSzeT/+pLOzYTZEuafrZD0JcK5rdxWnfHawPqHf2JW0iS1iuShwz1IziW53bPKso/0EsbNQfqVwvE8EcKYboQ3g3A5aZhJ311ozMpuw2OpLwNre9surNMNRlbkdYRMsDqa33/emVLgFttHUZJTvomHyQR3+zc9jw+8EjEXVTDkKc92SEgPcQeCweYPfknaEO1ix/Cz94AAAA"};
+function swapGearChip(en){
+ const base=ITEMS[en]||(en==="Hand Of Justice"?ITEMS["Hand of Justice"]:null), extra=SWAP_EXTRA_GEAR[en];
+ const name=extra?.[0]||base?.[0]||en;
+ const icon=(base?.[1]&&TFT_ICONS[base[1]])||(extra?SWAP_ICON_EXTRA[extra[1]]:null);
+ return '<span class="swap-item">'+(icon?'<img src="'+icon+'" alt="" loading="lazy" width="30" height="30">':'')+'<span>'+esc(name)+'</span></span>';
 }
 
 function routeLineupHtml(d,roster){
@@ -2269,7 +2358,6 @@ function routeLineupHtml(d,roster){
       '<p class="note">'+esc(tags.join('、'))+'</p></article>';
   }).join("");
   const fallTank=["Warmog's Armor","Gargoyle Stoneplate","Spirit Visage"];
-  const gearNames=en=>esc(ITEMS[en]?.[0]||({"Sterak's Gage":"史特拉克手套","Hand Of Justice":"正義手套","Edge of Night":"夜色緣界","Hextech Gunblade":"海克斯科技槍刃"})[en]||en);
   const dps=roles.carry?[roles.carry,...roles.backups.slice(0,2)]:[];
   const picks=dps.map((u,i)=>[u,i===0?"主輸出":"備選輸出"]).concat(roles.tank?[[roles.tank,"主坦"]]:[],[["Smeech","解鎖後"]]);
   const boxes=picks.map(([u,role])=>{
@@ -2279,8 +2367,10 @@ function routeLineupHtml(d,roster){
       ladder.slice(0,4).flatMap(x=>x.board).find(v=>v!==u&&family&&filmFamily(v)===family);
     const extra=u==="Smeech"?"想轉斯米奇做輸出，留近戰物攻裝；唔好將梅爾／巴德法裝硬轉俾佢。":
       temp?"早嚟兩星可以先俾 "+esc(zh(temp))+" 拎同類裝。接班棋升到星先轉；仲要留打工棋就先用卸裝器，或者有後備先轉。":"未齊先用已兩星棋打工，唔需要為只湊羈絆嘅棋做裝。";
-    return '<p><b>'+esc(zh(u))+'｜'+role+'：</b>'+(a?a.map(gearNames).join('、'):'按技能配同類輸出裝，暫無核對過嘅三件套。')+
-      (profile?.[1]?' <a href="https://op.gg/tft/meta-trends/champion/DA_'+profile[1]+'19" target="_blank" rel="noopener">裝備來源</a>':'')+'<br><span class="note">'+extra+'</span></p>';
+    return '<section class="swap-gear"><h5>'+champIcon(u)+esc(zh(u))+'｜'+role+'</h5>'+
+      (a?'<div class="swap-itemlist">'+a.map(swapGearChip).join('')+'</div>':'<p>按技能配同類輸出裝，暫無核對過嘅三件套。</p>')+
+      '<p class="note">'+extra+
+      (profile?.[1]?' <a href="https://op.gg/tft/meta-trends/champion/DA_'+profile[1]+'19" target="_blank" rel="noopener">裝備來源</a>':'')+'</p></section>';
   }).join("");
   return '<div class="formula"><h4>同一條過渡路線</h4><p class="note">盡量留返通往 8 等嘅牌；未齊先用手上兩星棋頂。3 合作開到先用送牌幫升星。見到核心先留，主輸出同主坦以兩星穩血為先；其他棋開到羈絆，一星都可以先用。血量穩就儲錢上 9，8 等未穩先小抽補輸出同前排，唔為合作追三星。</p>'+
     collabFold("逐級上牌 · 3–8 等",'<div class="v2-track">'+rows+'</div>')+
@@ -2296,7 +2386,7 @@ function analysisHtml(roster,title){
     var trio=d.board.filter(u=>roster.includes(u));
     var fill=d.ninth;
     html+=filmGuideHtml(d,roster);
-    html+='<div class="collab-route"><p><b>先留呢 3 隻合作棋：</b> '+trio.map(u=>esc(zh(u))).join("、")+'。只用呢三隻，唔額外上第 4 或第 5 隻。</p>'+
+    html+='<div class="collab-route"><p><b>先留呢 3 隻合作棋：</b> '+trio.map(u=>esc(zh(u))).join("、")+'。呢三隻係原定過渡，唔係鎖死；高費合作可以一換一，唔使上到 4 或 5。</p>'+
       '<p><b>8 等準備：</b> 呢副棋盤開 '+n+' 個非獨特羈絆（3 合作只計 1 個）。'+(n>=9?'已砌齊條件，但 8 等未解鎖。':'呢條路線 8 等先穩住，預留補位；9 等再開第九個。')+'</p>'+
       '<p><b>9 等解鎖：</b> '+(fill?'上 '+esc(zh(fill))+'，開 '+esc(d.newTraits.join("＋"))+'，達到 '+(n+d.newTraits.length)+' 個羈絆。':'保住嗰 9 個羈絆，第 9 格先放非合作棋補前排或輸出。')+' 達標後睇遊戲內解鎖提示，留 7 金買斯米奇。</p></div>'+
       (d.ninths?.length>1?'<p><b>冇呢張：</b> '+d.ninths.slice(1).map(x=>esc(zh(x.name))+'（'+esc(x.opened.join('＋'))+'）').join('、')+'。</p>':'')+
@@ -2304,7 +2394,7 @@ function analysisHtml(roster,title){
       '<p class="note">已開羈絆：'+esc(d.traits.join("、"))+'。按 1 星估算，未計你手上徽章；實際以上場棋盤顯示為準。</p>'+
       '<p><b>幾時唔跟：</b> 仲差幾隻、冇錢升 9，或者要拆已升星主力先轉到，就唔好硬追。解完再按實際星級同裝備決定點上斯米奇。</p>';
   }
-  if(d)html+=routeLineupHtml(d,roster);
+  if(d)html+=swapPanel(d,roster)+routeLineupHtml(d,roster);
   var old=direct&&d.traits.length<9?threeCollabSmeech(roster):null;
   if(old&&old.traits.length>=9)html+=filmAlternative({...old,roster},"備選：手上棋啱先行 8 等九羈絆");
   const locked=film.find(x=>x.locked);
@@ -2437,6 +2527,12 @@ function planForRoster(roster, groupLabel, manual){
 document.getElementById("collabFormulaLibrary").innerHTML =
   SMEECH_FORMULAS.map(formulaOverviewCard).join("") +
   '<div class="formula"><h3>F4／冇目標卡：用兜底</h3><p>影片冇交代 F4 底座。未中 F1–F3 可以用 F2 底座加掛件，唔使靠合作；揀好今場名單之後，喺上面睇今場實際有冇核實到 3 合作路線。</p></div>';
+document.getElementById("collabResult").addEventListener("change",function(e){
+  if(!e.target.matches("[data-swap-select]"))return;
+  const wrap=e.target.closest("[data-swap]");
+  const p=JSON.parse(wrap.dataset.swap);
+  wrap.querySelector("[data-swap-result]").innerHTML=swapResultHtml(p.board,p.roster,p.core,e.target.value,p.known);
+});
 document.getElementById("collabResult").addEventListener("click",function(e){
   if(e.target.closest("[data-collab-unlock]")) document.getElementById("collabUnlockPlan").open=true;
 });
