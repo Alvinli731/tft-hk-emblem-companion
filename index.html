@@ -2327,7 +2327,7 @@ function swapPanel(d,roster){
  const spare=roster.filter(u=>!d.board.includes(u)&&UNIT_TRAITS[u]&&u!=="Sona"&&u!=="Smeech")
     .sort((a,b)=>unitCost(b)-unitCost(a));
  const selected=spare.map(u=>'<option value="'+esc(u)+'">'+esc(zh(u))+' · '+unitCost(u)+' 費'+(!routeAt(u,8)?'（已買到先試）':'')+'</option>').join("");
- const data=esc(JSON.stringify({board:d.board,roster,core:p,known:d.ninth||null}));
+ const data=encodeURIComponent(JSON.stringify({board:d.board,roster,core:p,known:d.ninth||null}));
  return '<div class="formula swap-control" data-swap="'+data+'"><h4>後期抽到另一隻合作？</h4>'+
    '<p class="note">高費唔一定要換。先揀你已買到嗰隻，逐一試換走邊個。一直只用 3 合作；呢度以呢副 8 等參考棋盤計，按一星、未計徽章；唔代你判斷實戰裝備同棋力。</p>'+
    (selected?'<label>試算新合作棋<select data-swap-select><option value="">原陣，唔換棋</option>'+selected+'</select></label>':'<p class="note">目前已揀嘅名單冇其他合作棋可試。</p>')+
@@ -2614,7 +2614,7 @@ document.getElementById("collabFormulaLibrary").innerHTML =
 document.getElementById("collabResult").addEventListener("change",function(e){
   if(!e.target.matches("[data-swap-select]"))return;
   const wrap=e.target.closest("[data-swap]");
-  const p=JSON.parse(wrap.dataset.swap);
+  const p=JSON.parse(decodeURIComponent(wrap.dataset.swap));
   wrap.querySelector("[data-swap-result]").innerHTML=swapResultHtml(p.board,p.roster,p.core,e.target.value,p.known);
 });
 document.getElementById("collabResult").addEventListener("click",function(e){
