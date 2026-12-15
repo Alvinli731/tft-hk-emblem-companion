@@ -2515,9 +2515,10 @@ function beginnerVariants(board,roster,lvl,roles,d,sample){
    if(v)variants.push({...v,name});
  };
  pick("見到呢張，可以先用兩星版本",x=>x.on===Math.min(3,start.counts["合作"])&&x.lost.length===0);
- pick("前排太薄，先補坦",x=>x.front>beforeFront||routeFront(x.u)&&routeFront(x.out)&&x.lost.length===0);
+ const tank=u=>!!routeGearRow(u,"主坦")||["Taric","Elise","Annie","Gragas","Lillia","Kennen","Olaf","Illaoi","Leona","Shyvana","Ekko","Braum","Galio","Swain","Amumu","Sett","K'Sante","Nasus","Renekton","Yorick"].includes(u);
+ pick("前排太薄，先補坦",x=>tank(x.u)&&(x.front>beforeFront||tank(x.out)&&x.lost.length===0));
  if(start.counts["合作"]===3)pick("未齊第三張合作，先穩血",x=>x.on===2&&x.lost.every(t=>t==="合作"));
- if(!variants.length)pick("冇原定棋時嘅備選",x=>x.lost.length<=1);
+ if(variants.length<2)pick("冇原定棋時嘅備選",x=>x.lost.length<=1);
  if(!variants.length&&lvl===5){
    // A missing carry can be bridged by a different two-star chip, without claiming equal strength.
    const set=board.filter(x=>x!==roles.tank).flatMap(out=>pickPool.filter(u=>routeFront(u)===routeFront(out)).map(u=>{
