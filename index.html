@@ -408,17 +408,122 @@
   .checklist li::before{content:"□";position:absolute;left:2px;font-weight:900;color:var(--accent)}
   .checklist .stop{color:var(--bad);font-weight:900}
 </style>
+<style id="boardbook-layout">
+/* Boardbook: one reading order and interaction model at every width. */
+:root{
+  --bg:#f5f6f1;--bg2:#f5f6f1;--card:#fff;--card2:#f1f5ef;
+  --ink:#172b29;--muted:#4d625c;--line:#cedbd1;--accent:#125d4c;--accent-ink:#fff;
+  --sel-bg:#e1f1e7;--sel-line:#258167;--gold:#845012;--shadow:none;--radius:12px;
+  --plate:#172f2c;--plate-ink:#f2f7ed;--plate-muted:#b8d3c3;--pop:#d5f49c;--pop-ink:#1e3a29;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#121e1d;--bg2:#121e1d;--card:#1c2c2a;--card2:#243935;
+  --ink:#f2f6ee;--muted:#b7ccc1;--line:#425c51;--accent:#b9e5a1;--accent-ink:#1e3a29;
+  --sel-bg:#254138;--sel-line:#83bb8b;--gold:#f2cc83;--warn-ink:#fde68a;
+}}
+body{background:var(--bg);line-height:1.6;scroll-padding-bottom:82px}
+html{scroll-padding-bottom:82px}
+.wrap{max-width:1060px;padding:clamp(12px,3vw,30px) clamp(12px,3vw,28px)}
+[hidden]{display:none!important}
+button,summary,select{touch-action:manipulation}
+:where(button,summary,a,input,select):focus-visible{outline:3px solid var(--sel-line);outline-offset:3px}
+:where(h1,h2,h3,h4){text-wrap:balance}
+.hero-board{padding:clamp(19px,5vw,38px);border-radius:16px;background:var(--plate);color:var(--plate-ink);position:relative;overflow:hidden}
+.hero-board::after{position:absolute;content:"";pointer-events:none;inset:0 0 0 61%;opacity:.22;background:repeating-linear-gradient(122deg,transparent 0 24px,#b1e8bc 25px 26px,transparent 27px 49px);mask-image:linear-gradient(90deg,transparent,#000)}
+.hero-board>*{position:relative;z-index:1}
+.hero-kicker{font-size:12px;font-weight:800;letter-spacing:.11em;color:var(--pop);margin:0 0 8px}
+.hero-board h1{margin:0;font-size:clamp(28px,7vw,48px);font-weight:900;line-height:1.18}
+.hero-board .sub{color:var(--plate-muted);margin:10px 0 0}
+.hero-board .share-line{margin:15px 0 0}
+.hero-board .share-line button{background:transparent;color:var(--plate-ink);border:1px solid #729086;min-height:44px}
+.hero-board .share-line span{color:var(--plate-muted)}
+.hero-board a,.hero-board .eb-source{color:var(--plate-muted)}
+.hero-board .eb-source{margin:10px 0 0}
+.tabs{margin-top:14px;padding:4px;gap:4px;border-radius:11px;box-shadow:none}
+.tabs button{border-radius:7px;min-height:47px;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--plate);color:var(--pop)}
+.step{margin:24px 0 11px;display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:10px;row-gap:1px;align-items:center}
+.step h2{font-size:clamp(19px,4.7vw,24px);line-height:1.32}
+.step p{grid-column:2;font-size:14px;line-height:1.55}
+.step .no{border-radius:7px;background:var(--sel-bg);color:var(--accent);font-size:14px}
+.selbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 12px;border-color:var(--line)}
+.slots{grid-column:1/-1;gap:5px}.slots:empty{display:none}
+.slot:not(.filled){display:none}
+.slot.filled{min-height:44px;padding:0 1px 0 9px;font-size:13px;border-radius:7px}
+.slot button{min-height:44px;min-width:44px}
+.count{font-size:15px}
+.clearbtn{background:none;border-radius:7px;padding-inline:13px}
+.picker-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:8px 0 12px}
+.badge-search{width:100%;min-width:0;min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:8px 12px;font:inherit;font-size:16px}
+.badge-search::placeholder{color:var(--muted)}
+.picker-demo{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--card);color:var(--accent);font:inherit;font-size:13px;font-weight:800;min-height:46px}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%, 145px),1fr));gap:7px}
+.emblem{min-height:66px;border-width:1px;border-radius:9px;padding:9px 8px 8px 10px}
+.emblem .zh{font-size:16px;padding-right:29px;font-weight:800;line-height:1.35}
+.emblem .en{font-size:11px;line-height:1.3;overflow-wrap:anywhere;padding-right:4px}
+.emblem .meta{margin-top:4px;gap:4px}
+.emblem .avg{font-size:11px}
+.emblem .tier{top:8px;right:7px;min-width:0;font-size:11px;padding:1px 5px;border-radius:4px}
+.emblem[aria-pressed=true]{border-color:var(--sel-line);box-shadow:inset 0 0 0 1px var(--sel-line)}
+.emblem[aria-pressed=true]::after{content:"✓";right:6px;bottom:6px;font-size:11px;padding:1px 5px;border-radius:4px}
+.t-sp{background:#775320}
+.verdict{background:var(--sel-bg);color:var(--ink);border-left:4px solid var(--sel-line);padding:15px 17px;font-size:15px}
+.verdict b{font-size:inherit}
+.verdict .vlabel{font-size:12px;color:var(--accent)}
+.cards{grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:880px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.card{padding:clamp(13px,2vw,22px);min-width:0}
+.card.top{border-width:1px;border-top:4px solid var(--sel-line)}
+.card-head{align-items:flex-start;gap:10px}
+.card-head>div:nth-child(2){flex:1;min-width:0}
+.card h3{font-size:clamp(18px,4.4vw,23px);font-weight:850;line-height:1.32;overflow-wrap:anywhere}
+.rank,.card.top .rank{height:34px;width:32px;border-radius:6px;font-size:15px;background:var(--plate);color:var(--pop);border:0;font-variant-numeric:tabular-nums}
+.besttag{background:var(--sel-bg);color:var(--accent);border-radius:4px;padding:1px 5px;font-size:11px;vertical-align:middle;white-space:nowrap}
+.score .num{font-size:23px}
+.v2-plan{line-height:1.65}
+.v2-top{gap:6px!important}
+.v2-pill{border-radius:6px!important}
+.card .secttl{font-size:13px;letter-spacing:0}
+.board-peek{margin:14px 0;padding:10px 0;border-block:1px solid var(--line)}
+.board-peek .secttl{margin:0 0 8px}
+.unit{border-radius:8px;padding:4px 8px 4px 4px;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere;max-width:100%}
+.unit img,.unit .champ-fallback{border-radius:5px}
+.card .usage .use{border-radius:6px;font-size:13px;padding:5px 9px;line-height:1.5}
+.card .usage .use.main{background:var(--plate);border-color:var(--plate);color:var(--pop)}
+.card .legend{margin:7px 0 0}
+details:is(.guide-fold,.section-fold),.eb-ladder{margin:12px 0;border:1px solid var(--line);border-radius:9px;background:var(--card2)}
+details:is(.guide-fold,.section-fold)>summary,.eb-ladder>summary,.v2-plan>details>summary,.early>summary,#tierDetails>summary{
+  min-height:48px;display:flex;align-items:center;gap:10px;justify-content:space-between;list-style:none;cursor:pointer;padding:10px 13px;line-height:1.4
+}
+details>summary::-webkit-details-marker{display:none}
+details:is(.guide-fold,.section-fold,.eb-ladder)>summary::after,.v2-plan>details>summary::after{
+  content:"+";font-size:20px;line-height:1;color:var(--accent);flex:none
+}
+details:is(.guide-fold,.section-fold,.eb-ladder)[open]>summary::after,.v2-plan>details[open]>summary::after{content:"−"}
+details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(--line)}
+.guide-body,.fold-body{padding:2px 12px 12px;min-width:0;overflow-wrap:anywhere}
+.guide-label{font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.stat{min-width:0;border-radius:7px;padding:7px 2px}
+.stat .v{font-size:clamp(14px,3.8vw,18px)}
+.eb-box,.eb-row,.mech,.summarybar,.selbar{border-radius:9px}
+.eb-box,.mech{box-shadow:none}
+.eb-check{min-height:44px;align-items:center}
+.eb-sort select{min-height:44px;max-width:100%;font-size:16px}
+.jumpbtn{white-space:nowrap;max-width:calc(100vw - 24px);width:max-content;border-radius:9px;background:var(--plate);color:var(--pop);border:1px solid #729086;box-shadow:0 5px 16px #0003;bottom:calc(env(safe-area-inset-bottom,0px) + 9px)}
+.summarybar button{min-height:44px}
+@media(max-width:359px){.card-head{gap:7px}.score .num{font-size:19px}.picker-tools{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>TFT <span class="prism">徽章局</span>助手</h1>
+  <header class="hero-board">
+    <p class="hero-kicker">聯盟戰棋 ／ 對局手冊</p>
+    <h1>TFT 徽章局助手</h1>
     <p class="sub">Set 19 Prismatic Tour · 19.1c 資料快照（2026-12-13）</p>
     <p class="eb-source">以下係指定版本嘅參考，唔係即時勝率。更新遊戲後請先對照 <a href="https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/" target="_blank" rel="noopener noreferrer">Riot 版本公告</a>。</p>
     <div class="share-line"><button type="button" class="pickbtn" id="shareSetup">複製今場配搭連結</button><span id="shareStatus" role="status"></span><input id="shareFallback" aria-label="今場配搭連結" readonly hidden></div>
-    <div class="principle">
-      <span>揀你實際有嘅徽章（最多 6 個）。部份開局有三徽章；普通對局未必有。記住：<b>唔使全部用晒 — 一個做主、一個做副、其他有用就用、唔啱嗰個就放棄</b>，打一套完整強陣好過幾邊唔到岸。</span>
-    </div>
+
   </header>
 
   <nav class="tabs" role="tablist" aria-label="工具分頁">
@@ -436,7 +541,12 @@
     <div class="limitmsg" id="limitMsg">已經揀滿 6 個 — 先取消一個，先可以再揀。</div>
   </div>
 
+  <div class="picker-tools">
+    <input type="search" class="badge-search" id="badgeSearch" aria-label="搜尋徽章名（中文或英文）" placeholder="搜尋徽章名" autocomplete="off">
+    <button class="picker-demo" id="tryReplay" type="button">試四等六羈絆</button>
+  </div>
   <div class="grid" id="emblemGrid"></div>
+  <p class="empty" id="badgeEmpty" role="status" hidden>搵唔到呢個徽章。試下其他中英文名稱。</p>
   <div id="earlyBoard"></div>
 
   <div class="step" id="resultStep"><span class="no">2</span><h2>實戰成型陣</h2><p>揀咗徽章即刻計，唔使㩒確認</p></div>
@@ -450,7 +560,7 @@
   </section>
 
   <section id="tab-collab" role="tabpanel" aria-labelledby="tabBtnCollab" hidden>
-    <div class="step"><span class="no">1</span><h2>合作 Collab 係點玩</h2><p>Collab 冇 8 級；開到 3 Collab 計一個羈絆，係湊 9 羈絆解 斯米奇 嘅關鍵一環</p></div>
+    <details class="section-fold"><summary class="guide-label">合作 Collab 玩法同解鎖條件</summary><div class="fold-body">
     <div class="mech">
       <p>每場隨機抽 <b>40 組預設組合</b>其中一組（每組 5–6 隻棋），全場 8 個玩家同一組，嗰啲棋會多咗「合作 Collab」羈絆，原本羈絆保留。索娜係唯一永久 Collab 成員，要解鎖先有。<b>冇 Collab 徽章</b>，唔使諗用徽章湊。</p>
       <div class="tiers3">
@@ -465,7 +575,8 @@
       <p><b>留意：有啲合作棋本身係解鎖棋</b>，開局商店買唔到，要做完條件先出現，低等嗰陣唔好預佢哋在場湊 3 合作：<b>泰貝爾</b>要留安妮追 2 星＋俾 1 件裝先解到（未解到用安妮頂保鑣位）；<b>伊芙琳</b>要 3 名不同 K/DA 或叛徒英雄上場；<b>吉茵珂絲／汎</b>要 7 等先開始計條件，最快 7–8 等入場；<b>弗拉迪米爾</b>要 8 等先解。認咗今場組之後，工具會逐隻提醒你要留邊啲牌、邊隻幾時先入到場。納瑟斯／睿娜妲．格萊斯克／加里歐／星朵拉來源分歧，可能已唔使解鎖，以遊戲內為準。</p>
     </div>
 
-    <div class="step" id="collabPickStep"><span class="no">2</span><h2>認今場係邊組</h2><p>撳你見到有 Collab 圖示嘅棋（1–6 隻），通常撳 2–3 隻就認到</p></div>
+    </div></details>
+    <div class="step" id="collabPickStep"><span class="no">1</span><h2>認今場係邊組</h2><p>撳你見到有 Collab 圖示嘅棋（1–6 隻），通常撳 2–3 隻就認到</p></div>
     <div class="selbar" aria-live="polite">
       <div class="slots" id="collabSlots"></div>
       <span class="count" id="collabCount">已揀 0/6</span>
@@ -516,8 +627,7 @@
     </div>
   </section>
 
-  <footer>
-    <h2>數據來源同說明</h2>
+  <footer><details class="section-fold"><summary class="guide-label">數據來源同計法</summary><div class="fold-body">
     <ul>
       <li>第一率、前四率、平均名次：只引用 <a href="https://op.gg/tft/meta-trends/comps" target="_blank" rel="noopener">OP.GG 19.1c 一般排位成型陣</a>同名陣容家族（全球白金以上、最近 72 小時、12/13 擷取；全站樣本唔等於個別陣容樣本）。<a href="https://www.metatft.com/comps" target="_blank" rel="noopener">MetaTFT</a> 用嚟對照一般 Meta；<a href="https://tftacademy.com/tierlist/comps" target="_blank" rel="noopener">TFT Academy</a> 用嚟睇打法。三站唔混算；冇三徽章開局或逐級棋盤專屬勝率。</li>
       <li>配搭分 = 陣容強度（平均名次越低越高分）+ 徽章配合（你嘅徽章係該隊第 1 想要加最多分，其次遞減）+ 主徽章強度加成。每張卡有分項數字，唔係黑箱。</li>
@@ -534,7 +644,7 @@
       <li>斯米奇羈絆計數：只計已啟動嘅非 Unique 羈絆，心鋼之聲／R&amp;B 1 隻即啟動，合作／海灘流行樂／Ionic Spark／殺五社／搖滾樂／True Damage 要 3 隻，K/DA 計星等總和要 3（規劃按湊數棋 1 星計），其餘 2 隻啟動；棋子羈絆表嚟自遊戲檔案（tft.ninja Patch 19.1）同 OP.GG 繁中版交叉核對。A／B 標籤係按「底座 6 隻＋2 隻今場合作棋」公式棋盤計，你實際棋盤唔同，羈絆數會唔同，要按同一方法自己數一次。</li>
       <li>3–4 等「開局最多羈絆」搜尋 1–2 費棋；5–9 等係由前一級延伸嘅過渡建議。棋費、解鎖與羈絆門檻對照 <a href="https://op.gg/tft/set/19" target="_blank" rel="noopener">OP.GG Set 19</a>，片中四等陣容另有原片連結。數據為 19.1c、2026-12-13 快照，唔係實戰模擬或即時數據。</li>
     </ul>
-  </footer>
+  </div></details></footer>
 </div>
 
 <button class="jumpbtn" id="jumpBtn" type="button">睇推薦陣容 ↓</button>
@@ -939,14 +1049,16 @@ function cardHtml(scored, rankLabel, isTop, external){
       '<div class="score"><div class="num">'+Math.round(scored.total)+'</div><div class="lbl">配搭分</div></div>' +
     '</div>' +
     v2Render(scored) +
+    '<div class="board-peek"><div class="secttl">徽章用法</div><div class="usage">'+usageHtml(scored, external)+'</div>' +
+    '<div class="secttl" style="margin-top:12px">核心棋子</div><div class="units">'+units+'</div>' +
+    '<p class="legend"><span class="g3">★3</span> 要追三星 · <b>★2</b> 兩星就夠</p></div>' +
+    '<details class="guide-fold"><summary><span class="guide-label">睇裝備、追星同前期打法</span></summary><div class="guide-body">' +
+    starsHtml(c) + gearHtml(c) + '<p class="tip">'+esc(zhText(c.tip))+'</p>' + earlyHtml(c) +
+    '</div></details>' +
+    '<details class="guide-fold"><summary><span class="guide-label">睇排位統計同配搭分</span></summary><div class="guide-body">' +
     ebStats(c) +
     '<p class="breakdown">配搭分 = 陣容強度 '+Math.round(scored.base)+' + 徽章配合 '+scored.fit+' + 主徽章強度 '+(scored.mainBonus>=0?"+":"")+scored.mainBonus+'</p>' +
-    '<div class="secttl">徽章用法</div><div class="usage">'+usageHtml(scored, external)+'</div>' +
-    '<div class="secttl">核心棋子</div><div class="units">'+units+'</div>' +
-    '<p class="legend"><span class="g3">金框 ★3</span> = 要追三星 · <b>★2</b> = 兩星就夠 · 冇標 = 唔使追</p>' +
-    starsHtml(c) + gearHtml(c) +
-    '<p class="tip">'+esc(zhText(c.tip))+'</p>' + earlyHtml(c) +
-  '</article>';
+    '</div></details></article>';
 }
 
 function verdictHtml(text){
@@ -1126,16 +1238,17 @@ function render(){
 
 /* ---------- jump button ---------- */
 var jumpBtn = document.getElementById("jumpBtn");
-var resultsVisible = false;
 function updateJump(){
-  jumpBtn.classList.toggle("show", selected.length > 0 && !resultsVisible);
+  const step=document.getElementById("resultStep");
+  jumpBtn.classList.toggle("show", selected.length > 0 && step.getBoundingClientRect().top >= window.innerHeight - 32);
 }
+window.addEventListener("scroll", updateJump, {passive:true});
+window.addEventListener("resize", updateJump, {passive:true});
 jumpBtn.addEventListener("click", function(){
   document.getElementById("resultStep").scrollIntoView({behavior:"smooth", block:"start"});
 });
 if("IntersectionObserver" in window){
   new IntersectionObserver(function(entries){
-    resultsVisible = entries[0].isIntersecting;
     updateJump();
   }, {threshold:0.5}).observe(document.getElementById("resultStep"));
 }
@@ -1149,12 +1262,22 @@ function showTab(which){
   document.getElementById("tab-collab").hidden = emblem;
   tabBtnEmblem.setAttribute("aria-selected", emblem ? "true" : "false");
   tabBtnCollab.setAttribute("aria-selected", emblem ? "false" : "true");
+  tabBtnEmblem.tabIndex = emblem ? 0 : -1;
+  tabBtnCollab.tabIndex = emblem ? -1 : 0;
   jumpBtn.style.display = emblem ? "" : "none";
   window.scrollTo({top:0});
   ebRender();
 }
 tabBtnEmblem.addEventListener("click", function(){ showTab("emblem"); });
 tabBtnCollab.addEventListener("click", function(){ showTab("collab"); });
+document.querySelector(".tabs").addEventListener("keydown", function(e){
+  if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
+  if(e.target!==tabBtnEmblem && e.target!==tabBtnCollab) return;
+  e.preventDefault();
+  const next=e.key==="Home"?tabBtnEmblem:e.key==="End"?tabBtnCollab:e.target===tabBtnEmblem?tabBtnCollab:tabBtnEmblem;
+  next.click();
+  next.focus({preventScroll:true});
+});
 
 /* ---------- collab ---------- */
 var COLLAB_COST = {};
@@ -2358,6 +2481,35 @@ function renderCollab(){
 }
 </script>
 <script src="share.js"></script>
+<script>
+(function(){
+  const query=document.getElementById("badgeSearch"), grid=document.getElementById("emblemGrid");
+  const normalize=s=>s.normalize("NFKC").toLowerCase().replace(/\s+/g,"");
+  function filter(){
+    const q=normalize(query.value);
+    let matches=0;
+    for(const button of grid.querySelectorAll("button.emblem")){
+      const match=normalize(button.textContent).includes(q)||normalize(button.dataset.en).includes(q);
+      button.hidden=!match;
+      if(match)matches++;
+    }
+    document.getElementById("badgeEmpty").hidden=matches>0;
+  }
+  query.addEventListener("input",filter);
+  document.getElementById("tryReplay").addEventListener("click",()=>{
+    query.value="";filter();
+    const replay=document.getElementById("ebReplay");
+    if(!replay)return;
+    replay.click();
+    const result=document.querySelector("#earlyBoard .eb-row h4");
+    if(!result)return;
+    result.setAttribute("tabindex","-1");
+    result.focus({preventScroll:true});
+    result.scrollIntoView({block:"center"});
+  });
+  filter();
+})();
+</script>
 <p style="text-align:center;font-size:.8rem;padding:1rem;color:#aaa">非 Riot Games 官方或認可工具。棋子及裝備圖：<a href="https://developer.riotgames.com/docs/tft" target="_blank" rel="noopener">Riot Data Dragon</a>。Riot Games 及相關標誌屬其各自權利人所有。</p>
 </body>
 </html>
