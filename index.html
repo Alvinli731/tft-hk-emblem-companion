@@ -2118,7 +2118,7 @@ function routeChoose(xs,n,fn,cur=[],i=0){
 }
 function routeStages(d,roster){
   const group=new Set(roster), trio=new Set(d.board.filter(u=>group.has(u)));
-  const r=routeRoles(d.board,roster);
+  const r=filmRoles(d.board,roster,d.profile);
   const early=["Garen","Yorick","Annie","Neeko","Ziggs","Viego","Ekko","Lulu","Braum","Olaf","Jhin","Ashe","Gnar","Ezreal","Taric","Camille","Syndra","Samira","Vladimir","Graves","Swain","Bard","Vi","Amumu"];
   const full=[...new Set(d.board.concat(early,Object.keys(UNIT_TRAITS)))].filter(u=>!group.has(u)||trio.has(u));
   const stages=[{lvl:8,board:d.board.slice()}];
@@ -2134,7 +2134,7 @@ function routeStages(d,roster){
       const n=board.filter(u=>trio.has(u)).length;
       const carry=board.some(u=>!routeFront(u)||routeGearRow(u,"主C"));
       const value=Math.min(front,lvl>=5?2:1)*15+(carry?12:-22)+active.length*7+(n===3?7:n*2)+
-        board.reduce((sum,u)=>sum+(d.board.includes(u)?8:0)+(u===r.carry||u===r.tank?3:0)-unitCost(u)*(lvl<=4?2:1),0);
+        board.reduce((sum,u)=>sum+(d.board.includes(u)?8:0)+(u===r.carry||u===r.tank?14:0)-unitCost(u)*(lvl<=4?2:1),0);
       if(value>top){winner=board;top=value;}
     };
     const retain=Math.min(lvl,available.length);
@@ -2145,10 +2145,88 @@ function routeStages(d,roster){
   }
   return stages;
 }
+const FILM_BASES=[
+ ["伊澤瑞爾／路西恩","https://youtu.be/fZVZ4PMbbGU?t=22",["Senna","Xayah","Miss Fortune"].map(u=>["Ezreal","Lucian",u,"Swain","Galio","Mel"]),["Lucian","Ezreal","Senna","Mel"],["Galio","Swain"]],
+ ["巴德／賈克斯","https://youtu.be/jBTsGkbz2JI?t=95",[["Bard","Jax","K'Sante","Swain","Galio","Mel"]],["Bard","Jax","Mel"],["K'Sante","Galio","Swain"]],
+ ["卡特蓮娜／賽特","https://youtu.be/jBTsGkbz2JI?t=287",[["Renata Glasc","Katarina","Viego","Mel","Swain","Sett"]],["Renata Glasc","Viego","Mel"],["Swain","Sett"]],
+ ["離子／不世之才（本站重算）","https://youtu.be/fZVZ4PMbbGU?t=97",["Kayn","Yone"].map(u=>[u,"Lux","Annie","Mel","Ekko","Briar"]),["Lux","Mel"],["Ekko","Annie"]],
+ ["古典／編舞（要先解鎖）","https://youtu.be/jBTsGkbz2JI?t=247",[["Renata Glasc","Vladimir","Mel","K'Sante","Leona","Ahri"]],["Ahri","Renata Glasc","Vladimir","Mel"],["Leona","K'Sante"]]
+];
+const FILM_GEAR={
+ "Ezreal":["ad","Ezreal","Spear of Shojin","Infinity Edge","Last Whisper"],
+ "Lucian":["ad","Lucian","Spear of Shojin","Infinity Edge","Last Whisper"],
+ "Senna":["ad","Senna","Spear of Shojin","Infinity Edge","Last Whisper"],
+ "Bard":["ap","Bard","Spear of Shojin","Jeweled Gauntlet","Guinsoo's Rageblade"],
+ "Mel":["ap","Mel","Spear of Shojin","Jeweled Gauntlet","Void Staff"],
+ "Lux":["ap","Lux","Blue Buff","Jeweled Gauntlet","Void Staff"],
+ "Renata Glasc":["ap","RenataGlasc","Archangel's Staff","Hextech Gunblade","Jeweled Gauntlet"],
+ "Vladimir":["ap","Vladimir","Blue Buff","Morellonomicon","Adaptive Helm"],
+ "Viego":["fighter","Viego","Hand Of Justice","Infinity Edge","Edge of Night"],
+ "Jax":["jax","Jax","Titan's Resolve","Bloodthirster","Spear of Shojin"],
+ "Smeech":["fighter","Smeech","Bloodthirster","Edge of Night","Sterak's Gage"],
+ "Galio":["tank","Galio","Gargoyle Stoneplate","Warmog's Armor","Spirit Visage"],
+ "K'Sante":["tank","KSante","Gargoyle Stoneplate","Warmog's Armor","Spirit Visage"],
+ "Swain":["tank","Swain","Gargoyle Stoneplate","Warmog's Armor","Spirit Visage"],
+ "Elise":["tank","Elise","Gargoyle Stoneplate","Spirit Visage","Warmog's Armor"]
+};
+function filmFamily(u){return FILM_GEAR[u]?.[0]||({Ziggs:"ap",Zoe:"ap",Karthus:"ap",Neeko:"ap",Varus:"ap",Gnar:"ad",Draven:"ad",Jhin:"ad",Camille:"fighter",Kayn:"fighter",Briar:"fighter"})[u];}
+function filmRoles(board,roster,p){
+  const soft=routeRoles(board,roster);
+  const carry=p?.[3].find(u=>board.includes(u))||soft.carry;
+  const tank=p?.[4].find(u=>board.includes(u)&&u!==carry)||board.find(u=>routeFront(u)&&u!==carry)||soft.tank;
+  return {carry,tank,backups:(p?.[3]||[]).filter(u=>u!==carry&&board.includes(u))};
+}
+function filmOptions(roster){
+ const group=new Set(roster), options=[], all=Object.keys(UNIT_TRAITS).filter(u=>routeAt(u,8));
+ for(const p of FILM_BASES)for(const b of p[2]){
+   const locked=b.includes("Vladimir");
+   if(!b.filter(u=>u!=="Vladimir").every(u=>routeAt(u,8))||countTraits(b,[]).active.length<7)continue;
+   const overlap=b.filter(u=>group.has(u)).length;
+   if(!overlap||overlap>3)continue;
+   const eligible=roster.filter(u=>!b.includes(u)&&routeAt(u,8));
+   routeChoose(eligible,3-overlap,trio=>{
+     const v=b.concat(trio);
+     routeChoose(all.filter(u=>!v.includes(u)&&!group.has(u)),8-v.length,extra=>{
+       const board=v.concat(extra);
+       const c=countTraits(board,roster);
+       if(c.counts["合作"]!==3||c.active.length<7||board.filter(routeFront).length<2)return;
+       const ninths=c.active.length>=9?[]:all.filter(u=>!group.has(u)&&!board.includes(u)).map(name=>{
+         const opened=countTraits(board.concat(name),roster).active.filter(t=>!c.active.includes(t));
+         return {name,opened,cost:unitCost(name)};
+       }).filter(x=>c.active.length+x.opened.length>=9);
+       if(c.active.length<9&&!ninths.length)return;
+       const rankFiller=x=>x.cost*4-(routeFront(x.name)?2:0);
+       ninths.sort((a,b)=>rankFiller(a)-rankFiller(b));
+       const unlock=ninths[0];
+       const value=(locked?0:80)+(c.active.length>=9?30:0)+(p===FILM_BASES[3]?0:18)+
+         Math.min(3,board.filter(routeFront).length)*8+board.filter(u=>routeAt(u,6)).length*3-
+         2*board.filter(u=>unitCost(u)>3).length;
+       options.push({board,traits:c.active,profile:p,ninth:unlock?.name,newTraits:unlock?.opened||[],ninths:ninths.slice(0,3),value,base:b,locked});
+     });
+   });
+ }
+ return options.sort((a,b)=>b.value-a.value);
+}
+function filmGuideHtml(d,roster){
+ const r=filmRoles(d.board,roster,d.profile), group=new Set(roster);
+ const label=d.profile?'<b>'+esc(d.profile[0])+'</b> · <a href="'+d.profile[1]+'" target="_blank" rel="noopener">影片段落</a>':'<b>本站計算路線</b> · 今場未配到可直接用嘅影片底座';
+ const base=d.base?'<p><b>六人底座：</b>'+d.base.map(u=>esc(zh(u))).join("、")+'。<br><b>底座入面已係合作：</b>'+d.base.filter(u=>group.has(u)).map(u=>esc(zh(u))).join("、")+'。</p>':'';
+ return '<div class="formula"><h4>今場路線</h4><p>'+label+'</p>'+base+
+ '<p><b>輸出：</b>'+esc(r.carry?zh(r.carry):'先用已升星輸出')+'　<b>主坦：</b>'+esc(r.tank?zh(r.tank):'先用已升星前排')+'。'+(r.backups.length?'先升到兩星可以頂輸出：'+r.backups.map(u=>esc(zh(u))).join('、')+'。':'')+'</p>'+
+ (d.locked?'<p class="note">弗拉迪米爾唔係普通過渡牌：8 等先完成前兩排只放 1 隻嘅解鎖，再喺商店買到佢；未買到唔當呢副已齊。</p>':'')+'</div>';
+}
+function filmAlternative(d,heading){
+ const name=u=>esc(zh(u));
+ return collabFold(heading,filmGuideHtml(d,d.roster)+
+ '<div class="units">'+d.board.map(u=>planChip(u,d.roster.includes(u)?"合作":null,null,d.roster.includes(u))).join("")+'</div>'+
+ '<p>8 等棋盤 '+d.traits.length+' 羈絆。'+(d.ninth?'升 9 上 '+name(d.ninth)+' 開 '+esc(d.newTraits.join("＋"))+'。':'升 9 保住原羈絆，第九格唔使再上合作。')+'</p>'+
+ routeLineupHtml(d,d.roster));
+}
+
 function routeLineupHtml(d,roster){
   const ladder=routeStages(d,roster);
   if(!ladder)return "";
-  const roles=routeRoles(d.board,roster);
+  const roles=filmRoles(d.board,roster,d.profile);
   const names=xs=>xs.map(u=>esc(zh(u))).join("、");
   const chips=(b,r)=>b.map(u=>planChip(u,u===r.carry?"主力輸出":u===r.tank?"主坦":roster.includes(u)?"合作":null,null,roster.includes(u))).join("");
   const rows=ladder.map(({lvl,board},i)=>{
@@ -2156,41 +2234,54 @@ function routeLineupHtml(d,roster){
     const on=board.filter(u=>!prev.includes(u)),off=prev.filter(u=>!board.includes(u));
     const retain=next.filter(u=>!board.includes(u));
     const tags=countTraits(board,roster).active;
-    return '<article class="v2-row'+(lvl===8?' key':'')+'"><h4>'+lvl+' 等｜'+tags.length+' 羈絆</h4><div class="units">'+chips(board,routeRoles(board,roster))+
+    const stageRole=filmRoles(board,roster,d.profile);
+    return '<article class="v2-row'+(lvl===8?' key':'')+'"><h4>'+lvl+' 等｜'+tags.length+' 羈絆</h4><div class="units">'+chips(board,filmRoles(board,roster,d.profile))+
       '</div><p><b>上：</b>'+names(on)+(off.length?'；<b>換走：</b>'+names(off):'')+'。</p>'+
       (retain.length?'<p><b>見到先留：</b>'+names(retain)+'。</p>':'')+
+      '<p><b>呢級帶裝：</b> '+esc(stageRole.carry?zh(stageRole.carry)+'（輸出）':'用已兩星嘅輸出棋')+'；'+esc(stageRole.tank?zh(stageRole.tank)+'（坦裝）':'用已兩星嘅前排')+'。</p>'+
       '<p class="note">'+esc(tags.join('、'))+'</p></article>';
   }).join("");
-  const items=(u,role)=>routeGearRow(u,role)?.[2]||(role==="主坦"?["Warmog's Armor","Gargoyle Stoneplate","Spirit Visage"]:null);
-  const boxes=[[roles.carry,"主C"],[roles.tank,"主坦"]].filter(([u])=>u).map(([u,role])=>{
-    const a=items(u,role);
-    const first=ladder.find(x=>x.board.includes(u));
-    const stand=first&&ladder.find(x=>x.lvl===first.lvl-1);
-    const temp=stand&&routeRoles(stand.board,roster)[role==="主C"?"carry":"tank"];
-    const hand=temp&&temp!==u?(role==="主C"?'屬性相符先俾已兩星嘅 '+esc(zh(temp))+' 打工，唔同類就唔好硬塞。':'前期可先俾已兩星嘅 '+esc(zh(temp))+' 頂住。'):'';
-    return '<p><b>'+esc(zh(u))+'｜'+role+'：</b>'+(a?a.map(en=>esc(ITEMS[en]?.[0]||en)).join('、'):'先用手上跟技能相符嘅輸出裝；未有可靠固定三件套。')+' '+hand+'</p>';
+  const fallTank=["Warmog's Armor","Gargoyle Stoneplate","Spirit Visage"];
+  const gearNames=en=>esc(ITEMS[en]?.[0]||({"Sterak's Gage":"史特拉克手套","Hand Of Justice":"正義手套","Edge of Night":"夜色緣界","Hextech Gunblade":"海克斯科技槍刃"})[en]||en);
+  const dps=roles.carry?[roles.carry,...roles.backups.slice(0,2)]:[];
+  const picks=dps.map((u,i)=>[u,i===0?"主輸出":"備選輸出"]).concat(roles.tank?[[roles.tank,"主坦"]]:[],[["Smeech","解鎖後"]]);
+  const boxes=picks.map(([u,role])=>{
+    const profile=FILM_GEAR[u], family=filmFamily(u);
+    const a=profile?.slice(2)||routeGearRow(u,role==="主坦"?"主坦":"主C")?.[2]||(role==="主坦"?fallTank:null);
+    const temp=role==="主坦"?ladder[1].board.find(v=>routeFront(v)&&v!==u):
+      ladder.slice(0,4).flatMap(x=>x.board).find(v=>v!==u&&family&&filmFamily(v)===family);
+    const extra=u==="Smeech"?"想轉斯米奇做輸出，留近戰物攻裝；唔好將梅爾／巴德法裝硬轉俾佢。":
+      temp?"早嚟兩星可以先俾 "+esc(zh(temp))+" 拎同類裝。接班棋升到星先轉；仲要留打工棋就先用卸裝器，或者有後備先轉。":"未齊先用已兩星棋打工，唔需要為只湊羈絆嘅棋做裝。";
+    return '<p><b>'+esc(zh(u))+'｜'+role+'：</b>'+(a?a.map(gearNames).join('、'):'按技能配同類輸出裝，暫無核對過嘅三件套。')+
+      (profile?.[1]?' <a href="https://op.gg/tft/meta-trends/champion/DA_'+profile[1]+'19" target="_blank" rel="noopener">裝備來源</a>':'')+'<br><span class="note">'+extra+'</span></p>';
   }).join("");
-  return '<div class="formula"><h4>同一條過渡路線</h4><p class="note">盡量留返通往 8 等嘅牌；未齊先用手上兩星棋頂。3 合作開到先用送牌幫升星，唔好大抽硬開。血量穩就儲錢，8 等未穩先小抽補輸出同前排，唔使為合作追三星。</p>'+
+  return '<div class="formula"><h4>同一條過渡路線</h4><p class="note">盡量留返通往 8 等嘅牌；未齊先用手上兩星棋頂。3 合作開到先用送牌幫升星。見到核心先留，主輸出同主坦以兩星穩血為先；其他棋開到羈絆，一星都可以先用。血量穩就儲錢上 9，8 等未穩先小抽補輸出同前排，唔為合作追三星。</p>'+
     collabFold("逐級上牌 · 3–8 等",'<div class="v2-track">'+rows+'</div>')+
-    collabFold("裝備推薦 · 呢副棋盤",boxes+'<p class="note">按呢副棋盤嘅角色配裝，參考原有攻略或通用坦裝；唔係今個版本嘅勝率排名。斯米奇未到唔使留全套裝等佢。</p>')+'</div>';
+    collabFold("裝備推薦 · 呢副棋盤",boxes+'<p class="note">裝備係 19.1c 常用出裝同原有攻略嘅參考，唔係影片原文，亦唔係呢副解鎖棋盤嘅勝率。</p>')+'</div>';
 }
 function analysisHtml(roster,title){
-  var d=threeCollabSmeech(roster);
-  var html='<div class="analysis"><h3>'+esc(title)+'</h3><p class="note">由前期一路過渡到 8 等，目標係場上同時開 9 個非獨特羈絆。合作只上 3 隻，計其中 1 個；到 9 等先解鎖斯米奇。</p>';
+  var film=filmOptions(roster), direct=film.find(x=>!x.locked), d=direct||threeCollabSmeech(roster);
+  var html='<div class="analysis"><h3>'+esc(title)+'</h3><p class="note">用 3 合作做其中 1 個羈絆，保住你嘅輸出同前排。8 等唔使硬湊九羈絆；升 9 同時開齊九個先解鎖斯米奇。</p>';
   if(!d){
     html+='<p class="collab-route"><b>暫時冇核實到一條安全嘅 3 合作捷徑。</b> 留返原陣，唔好為解鎖硬升。若今場組員未揀齊，可以補埋。</p>';
   }else{
     var n=d.traits.length;
     var trio=d.board.filter(u=>roster.includes(u));
     var fill=d.ninth;
+    html+=filmGuideHtml(d,roster);
     html+='<div class="collab-route"><p><b>先留呢 3 隻合作棋：</b> '+trio.map(u=>esc(zh(u))).join("、")+'。只用呢三隻，唔額外上第 4 或第 5 隻。</p>'+
-      '<p><b>8 等準備：</b> 呢副棋盤開 '+n+' 個非獨特羈絆（3 合作只計 1 個）。'+(n>=9?'已砌齊條件，但 8 等未解鎖。':'呢組暫未搵到 8 等開足九羈絆嘅路線；先留定下面嗰隻，9 等補齊。')+'</p>'+
+      '<p><b>8 等準備：</b> 呢副棋盤開 '+n+' 個非獨特羈絆（3 合作只計 1 個）。'+(n>=9?'已砌齊條件，但 8 等未解鎖。':'呢條路線 8 等先穩住，預留補位；9 等再開第九個。')+'</p>'+
       '<p><b>9 等解鎖：</b> '+(fill?'上 '+esc(zh(fill))+'，開 '+esc(d.newTraits.join("＋"))+'，達到 '+(n+d.newTraits.length)+' 個羈絆。':'保住嗰 9 個羈絆，第 9 格先放非合作棋補前排或輸出。')+' 達標後睇遊戲內解鎖提示，留 7 金買斯米奇。</p></div>'+
+      (d.ninths?.length>1?'<p><b>冇呢張：</b> '+d.ninths.slice(1).map(x=>esc(zh(x.name))+'（'+esc(x.opened.join('＋'))+'）').join('、')+'。</p>':'')+
       '<h4>8 等參考棋盤</h4><div class="units">'+d.board.map(u=>planChip(u,roster.includes(u)?"合作":null,null,roster.includes(u))).join("")+'</div>'+
       '<p class="note">已開羈絆：'+esc(d.traits.join("、"))+'。按 1 星估算，未計你手上徽章；實際以上場棋盤顯示為準。</p>'+
       '<p><b>幾時唔跟：</b> 仲差幾隻、冇錢升 9，或者要拆已升星主力先轉到，就唔好硬追。解完再按實際星級同裝備決定點上斯米奇。</p>';
   }
   if(d)html+=routeLineupHtml(d,roster);
+  var old=direct&&d.traits.length<9?threeCollabSmeech(roster):null;
+  if(old&&old.traits.length>=9)html+=filmAlternative({...old,roster},"備選：手上棋啱先行 8 等九羈絆");
+  const locked=film.find(x=>x.locked);
+  if(locked)html+=filmAlternative({...locked,roster},"備選：古典／編舞，已買到弗拉迪米爾先用");
   html+=smeechKeepList(roster,d);
   html+='<p class="note"><a href="https://op.gg/tft/meta-trends/champion/DA_Smeech19" target="_blank" rel="noopener">核對斯米奇解鎖條件</a></p></div>';
   return html;
