@@ -633,6 +633,13 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 .ov-card[aria-current=true]{outline:2px solid #20755e;outline-offset:-2px}.ov-card h3{margin:0;font-size:1.05rem;line-height:1.3;overflow-wrap:anywhere}.ov-card p{margin:0}.ov-champ{display:flex;align-items:center;gap:8px;min-width:0;font-weight:700}.ov-champ img,.ov-champ .champ-fallback{width:37px;height:37px;object-fit:cover;border-radius:8px;flex:none}.ov-champ .champ-fallback{display:grid;place-items:center;background:#e0eee7}.ov-champs{display:flex;flex-wrap:wrap;gap:8px 12px}.ov-open{min-height:44px;text-align:center;width:100%;margin-top:1px}.ov-card small{font-size:.85rem;line-height:1.45}.ov-rule{margin:6px 0 13px}.ov-compare{margin-top:14px;scroll-margin-top:12px}.ov-compare h3{margin:0 0 6px}.ov-deckdiff{background:#e9f3ed;color:#143e33;padding:9px;border-radius:8px;margin-top:9px}.ov-compare .compare-versions{align-items:start}.ov-compare a{overflow-wrap:anywhere}
 @media(max-width:760px){.ov-track{grid-auto-columns:calc((100% - 10px) / 2)}}@media(max-width:520px){.ov-track{grid-auto-columns:100%}}
 </style>
+<style>
+.ov-catalog{min-width:0;display:grid;gap:8px}.ov-layout{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}.ov-row{min-width:0;display:grid;grid-template-columns:minmax(125px,1fr) minmax(0,3fr) minmax(185px,1.45fr) 44px;align-items:center;gap:10px;padding:10px 12px}.ov-row-title{min-width:0}.ov-row-title h3{font-size:1rem;margin:0;line-height:1.35;overflow-wrap:anywhere}.ov-row-title small,.ov-mini{color:var(--muted);font-size:.79rem;line-height:1.4}.ov-row-title p{margin:3px 0 0}.ov-row .ov-open{min-width:44px;margin:0;padding:0;justify-self:end;font-size:1.2rem}.ov-row .ov-open[aria-expanded=true]>span{display:inline-block;transform:rotate(180deg)}
+.ov-rel{margin:.35rem 0 0;font-size:.83rem}.ov-stats{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center;font-variant-numeric:tabular-nums}.ov-stat{display:grid;gap:2px;font-size:.82rem}.ov-stat small{line-height:1.05;font-size:.73rem;color:var(--muted)}.ov-stat b{white-space:nowrap;font-size:.93rem;font-variant-numeric:tabular-nums}
+.ov-roster{display:flex;gap:4px;overflow-x:auto;min-width:0;scrollbar-width:thin;align-items:flex-start;padding:2px 0 4px}.ov-unit{width:43px;flex:0 0 43px;display:grid;justify-items:center;gap:2px;font-size:.68rem;line-height:1.15;text-align:center;overflow-wrap:anywhere}.ov-unit img,.ov-unit .champ-fallback{width:35px;height:35px;object-fit:cover;border-radius:6px;display:grid;place-items:center;background:#dbe9e0;box-sizing:border-box}.ov-unit[data-role="carry"] img,.ov-unit[data-role="carry"] .champ-fallback{border:2px solid #bc782a}.ov-unit[data-role="tank"] img,.ov-unit[data-role="tank"] .champ-fallback{border:2px solid #338268}
+.ov-expand{padding:0 12px 12px;min-width:0;border-top:1px solid var(--line)}.ov-expand[hidden]{display:none}.ov-expand #legacyLineup:not([hidden]){display:flex;flex-direction:column;gap:8px}.ov-expand .ov-compare{margin-top:10px}.ov-compare .units{flex-wrap:wrap}.ov-level-stack{display:grid;gap:5px;margin:6px 0 9px}.ov-level-row{min-width:0;display:grid;grid-template-columns:47px minmax(0,1fr);align-items:center;gap:5px;padding:6px;border:1px solid var(--line);border-radius:8px}.ov-level-row .hex-control{padding:0;min-width:44px;min-height:44px;margin:0}.ov-level-row .ov-roster{padding:0}.ov-level-preview h4{margin-bottom:4px}.ov-level-preview .note{margin:0}.ov-level-row .hex-control[aria-pressed=true]{outline:2px solid #338268}
+@media(max-width:780px){.ov-row{grid-template-columns:minmax(0,1fr) 44px;gap:6px;padding:8px 9px}.ov-row-title{grid-column:1;grid-row:1}.ov-row .ov-open{grid-column:2;grid-row:1}.ov-row>.ov-roster{grid-row:2;grid-column:1/-1;gap:3px}.ov-row>.ov-stats{grid-row:3;grid-column:1/-1}.ov-row>.ov-roster .ov-unit{width:calc((100% - 24px)/9);flex-basis:calc((100% - 24px)/9);min-width:32px}.ov-row>.ov-roster .ov-unit img,.ov-row>.ov-roster .ov-unit .champ-fallback{width:31px;height:31px}.ov-expand{padding-inline:8px}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -737,7 +744,7 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
   </section>
 
 <section id="tab-lineups" role="tabpanel" aria-labelledby="tabBtnLineups">
-<div class="step"><h2>陣容總覽</h2><p>先睇主力同數據，左右滑揀陣。撳入去可以對照棋盤、搵裝備同睇點樣過渡。</p></div>
+<div class="step"><h2>陣容總覽</h2><p>每行一隊，睇齊成型棋子同排位數字。展開就睇到逐級上牌、裝備同來源變體。</p></div>
 <p class="ov-source"><a href="https://op.gg/zh-tw/tft/meta-trends/comps" target="_blank" rel="noopener">OP.GG</a> · <a href="https://www.metatft.com/comps" target="_blank" rel="noopener">MetaTFT</a> · <a href="https://tftacademy.com/tierlist/comps" target="_blank" rel="noopener">TFT Academy</a>（19.1c） · <a href="https://maomitft.com/index.html#comps" target="_blank" rel="noopener">MaomiTFT</a>（19.2）</p>
 <div class="lineup-toolbar">
 <label>搜尋陣容／主力<input type="search" id="lineupSearch" placeholder="例如：賈克斯、速 8" autocomplete="off"></label>
@@ -748,11 +755,9 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 <label>排序<select id="ovSort"><option value="cover">最多來源提到</option><option value="avg">OP.GG 平均名次</option><option value="top">OP.GG 前四率</option><option value="win">OP.GG 第一率</option></select></label>
 </div>
 <p class="note" id="overviewCount" role="status"></p>
-<div class="ov-controls" id="ovControls"><button type="button" class="hex-control" id="ovPrev" aria-label="上一組陣容">上一組</button><span id="ovProgress" aria-live="polite"></span><button type="button" class="hex-control" id="ovNext" aria-label="下一組陣容">下一組</button></div>
-<div class="ov-track" id="overviewCards" aria-label="陣容卡，左右滑動睇更多" tabindex="0"></div>
+<div class="ov-catalog" id="overviewCards" aria-label="陣容列表"></div>
 <p class="note ov-rule">「幾站有列」唔等於幾站投票；陣容按主力／核心羈絆歸類，同家族可以有唔同棋盤。數字按來源同版本分開，唔合併勝率。Academy 係編輯分級。</p>
-<div id="ovComparison"></div>
-<div id="legacyLineup" hidden><p id="lineupCount"></p><div id="lineupList"></div><div id="lineupDetail"></div></div>
+<div id="ovDock" hidden><div id="ovLevels" hidden></div><div id="ovComparison"></div><div id="legacyLineup" hidden><p id="lineupCount"></p><div id="lineupList"></div><div id="lineupDetail"></div></div></div>
 </section>
 
   <footer><details class="section-fold"><summary class="guide-label">數據來源同計法</summary><div class="fold-body">
@@ -3155,7 +3160,7 @@ function ovDiff(a,b){
  const x=new Set(a.units),y=new Set(b.units),same=[...y].filter(u=>x.has(u)),out=[...x].filter(u=>!y.has(u)),ins=[...y].filter(u=>!x.has(u));
  return {same,out,ins,total:new Set([...x,...y]).size};
 }
-let ovShown=[],ovFocus="",ovFrame=0;
+let ovShown=[],ovFocus="";
 function ovRender(reset=true){
  const source=ovSource.value,q=compareNormal(ovQuery.value).replace(/\s+/g,""),style=ovStyle.value,mode=ovSort.value;
  const rankSource=source==="all"?"op":source;
@@ -3179,33 +3184,47 @@ function ovRender(reset=true){
  const tally={op:0,mt:0,ac:0,mao:0};
  for(const f of ovFamily.values())for(const r of f.rows)tally[r.source]++;
  ovIds("overviewCount").textContent=ovShown.length+" 個陣容家族"+(source==="all"?" · OP "+tally.op+"／Meta "+tally.mt+"／Academy "+tally.ac+"／Maomi "+tally.mao+" 條來源記錄":" · "+ovNames[source]+" "+ovVersions[source])+(style!=="all"?" · 未有可核對玩法標籤嘅陣容已排除":"");
- ovIds("ovControls").hidden=!ovShown.length;
+
+ const dock=ovIds("ovDock");
+ dock.append(ovIds("ovLevels"),ovIds("ovComparison"),ovIds("legacyLineup"));
+ if(reset){ovFocus="";ovIds("ovComparison").replaceChildren();ovIds("legacyLineup").hidden=true;}
  ovTrack.innerHTML=ovShown.map(({f,rep},ix)=>{
-  const {source}=rep,guide=f.guides.length?' · 有逐級攻略':'';
+  const {source}=rep;
   const p=rep.style?.replace("Reroll ","重抽 ").replace("Fast ","速上 ").replace("Standard","標準升等");
-  return '<article class="ov-card"'+(ovFocus===f.key?' aria-current="true"':'')+'><h3>'+esc(ovTitle(f))+'</h3><div class="ov-champs">'+ovHeads(ovFeatured(f,rep))+'</div><p><small>'+ovNames[source]+' '+ovVersions[source]+(p?' · '+esc(p):'')+'</small></p><p><small>'+esc(ovMeta(rep))+'</small></p><p class="note">'+ovVersionsFound(f)+' 站有列'+guide+'</p><button type="button" class="hex-control ov-open" data-ov-idx="'+ix+'">睇棋盤同對照</button></article>';
+  const featured=ovFeatured(f,rep);
+  const k=f.guides.length?v2Core(COMPS[f.guides[0]]):null;
+  const title=esc(ovTitle(f));
+  return '<article class="ov-layout"><div class="ov-row"><div class="ov-row-title"><h3 id="ov-title-'+ix+'">'+title+'</h3><p><small>'+ovNames[source]+' '+ovVersions[source]+(p?' · '+esc(p):'')+' · '+ovVersionsFound(f)+' 站</small></p></div>'+
+   ovRoster(rep.units.length?rep.units:featured,featured,k?.tank,rep.units.length?"成型棋子":"攻略主力")+
+   ovRowStats(rep)+'<button type="button" class="hex-control ov-open" data-ov-idx="'+ix+'" aria-label="展開 '+title+'" aria-expanded="false" aria-controls="ov-expand-'+ix+'"><span aria-hidden="true">⌄</span></button></div>'+
+   '<div id="ov-expand-'+ix+'" class="ov-expand" hidden></div></article>';
  }).join("")||'<p class="empty">搵唔到，試用主力名或者轉返全部來源。</p>';
- if(reset){
-  ovTrack.scrollLeft=0;ovFocus="";ovIds("ovComparison").replaceChildren();ovIds("legacyLineup").hidden=true;
- }
- ovProgressState();
 }
-function ovProgressState(){
- const cards=[...ovTrack.querySelectorAll(".ov-card")],box=ovTrack.getBoundingClientRect();
- const first=cards.findIndex(c=>c.getBoundingClientRect().right>box.left+5);
- ovIds("ovProgress").textContent=cards.length?Math.max(1,first+1)+"／"+cards.length:"";
- ovIds("ovPrev").disabled=ovTrack.scrollLeft<=2;
- ovIds("ovNext").disabled=ovTrack.scrollLeft>=ovTrack.scrollWidth-ovTrack.clientWidth-2;
+function ovRoster(units,carries=[],tank,description="棋盤"){
+ return '<div class="ov-roster" role="group" aria-label="'+esc(description)+'">'+units.map(u=>{
+  const role=carries.includes(u)?' data-role="carry"':u===tank?' data-role="tank"':'';
+  return '<span class="ov-unit" title="'+esc(zh(u))+'"'+role+'>'+champIcon(u)+'<span>'+esc(zh(u))+'</span></span>';
+ }).join("")+'</div>';
 }
-function ovSlide(by){
- const gap=10,w=ovTrack.querySelector(".ov-card")?.getBoundingClientRect().width;
- if(w)ovTrack.scrollBy({left:by*(w+gap),behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+function ovRowStats(r){
+ if(r.source==="ac")return '<div class="ov-stats"><span class="ov-stat"><small>攻略評級</small><b>'+esc(r.tier==="X"?"情境陣":r.tier)+'</b></span><span class="ov-mini">無排位統計</span></div>';
+ const [avg,win,top,n,pick]=r.stats;
+ const unit=(label,val)=>'<span class="ov-stat"><small>'+label+'</small><b>'+esc(String(val))+'</b></span>';
+ const dp=r.source==="mao"?0:1;
+ return '<div class="ov-stats">'+unit("均名",avg.toFixed(2))+unit("第一",win.toFixed(dp)+"%")+unit("前四",top.toFixed(dp)+"%")+(pick!=null?unit("出場",pick.toFixed(2)+"%"):"")+(n!=null?unit("場數",typeof n==="number"?n.toLocaleString("zh-HK"):n):"")+'</div>';
+}
+function ovLevelRows(i){
+ const c=COMPS[i],{k,state}=v2Plan({comp:c,matched:[]});
+ ovIds("ovLevels").innerHTML='<section class="ov-level-preview"><h4>逐級上牌速覽</h4><p class="note">一行一個等級；撳等級睇下方站位同換牌。係本站過渡建議，唔係逐級勝率。</p><div class="ov-level-stack">'+state.map(at=>
+  '<div class="ov-level-row"><button type="button" class="hex-control" data-ov-level="'+at.lvl+'" aria-pressed="'+(at.lvl===lineupLevel)+'">'+at.lvl+' 等</button>'+ovRoster(at.board,[k.main],k.tank,at.lvl+" 等棋盤")+'</div>'
+ ).join("")+'</div></section>';
 }
 function ovShow(i,scroll){
  const picked=ovShown[i];if(!picked)return;
  const {f,rep}=picked;ovFocus=f.key;
  const panel=ovIds("ovComparison"), legacy=ovIds("legacyLineup");
- ovTrack.querySelectorAll(".ov-card").forEach((c,k)=>k===i?c.setAttribute("aria-current","true"):c.removeAttribute("aria-current"));
+ ovTrack.querySelectorAll("[data-ov-idx]").forEach((c,k)=>{c.setAttribute("aria-expanded",String(k===i));c.setAttribute("aria-label",(k===i?"收起 ":"展開 ")+ovTitle(ovShown[k].f));ovIds("ov-expand-"+k).hidden=k!==i;});
+ const box=ovIds("ov-expand-"+i);box.append(ovIds("ovLevels"),panel,legacy);
  const base=rep.units.length?rep:f.rows.find(r=>r.units.length);
  const names=a=>a.map(u=>esc(zh(u))).join("、")||"無";
  const cards=f.rows.map(r=>{
@@ -3221,8 +3240,8 @@ function ovShow(i,scroll){
   return body+'</article>';
  });
  const alt=f.guides.length>1?'<div class="lineup-levels" aria-label="揀逐級攻略版本">'+f.guides.map(v=>'<button type="button" data-ov-guide="'+v+'">'+esc(zhText(COMPS[v].name))+'</button>').join("")+'</div>':"";
- panel.innerHTML='<section class="card ov-compare"><h3 id="ovDetailTitle" tabindex="-1">'+esc(ovTitle(f))+'</h3><p class="note">同一家族唔一定係同一副棋盤。共用數以兩副棋盤出現過嘅所有棋子做分母。'+(base?' 比較基準：'+ovNames[base.source]+' '+ovVersions[base.source]+'。':'')+'</p><div class="compare-versions">'+cards.join("")+'</div>'+alt+(f.guides.length?'<p class="note">下方逐級、裝備同站位係本站 19.1c 攻略；未重新驗證為 19.2。</p>':'<p class="note">未有本站逐級攻略。可以由上面入原站睇完整資料。</p>')+'</section>';
- legacy.hidden=!f.guides.length;
+ panel.innerHTML='<section class="card ov-compare"><h3 id="ovDetailTitle" tabindex="-1">'+esc(ovTitle(f))+'</h3><p class="note">同一家族唔一定係同一副棋盤。共用數以兩副棋盤出現過嘅所有棋子做分母。'+(base?' 比較基準：'+ovNames[base.source]+' '+ovVersions[base.source]+'。':'')+'</p><div class="compare-versions">'+cards.join("")+'</div>'+alt+(f.guides.length?'<p class="note">逐級、裝備同站位係本站 19.1c 攻略；未重新驗證為 19.2。</p>':'<p class="note">以上係來源成型變體；本站未有逐級棋盤，可入原站睇完整攻略。</p>')+'</section>';
+ ovIds("ovLevels").hidden=legacy.hidden=!f.guides.length;
  if(f.guides.length)ovChooseGuide(f.guides[0]);
  if(scroll){
   const heading=ovIds("ovDetailTitle");heading.focus({preventScroll:true});heading.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
@@ -3230,6 +3249,7 @@ function ovShow(i,scroll){
 }
 function ovChooseGuide(i){
  lineupChoice=i;lineupLevel=4;lineupMirror=false;
+ ovLevelRows(i);
  ovIds("lineupDetail").innerHTML=lineupGuide(COMPS[i]);
  ovIds("ovComparison").querySelectorAll("[data-ov-guide]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.ovGuide===i)));
 }
@@ -3245,16 +3265,23 @@ function overviewBoot(){
 for(const control of [ovSource,ovSort])control.addEventListener("change",overviewBoot);
 // Capture original search listeners so old control changes do not reset an opened guide.
 for(const [control,type] of [[ovQuery,"input"],[ovStyle,"change"]])control.addEventListener(type,e=>{e.stopImmediatePropagation();ovRender();},true);
-ovIds("ovPrev").addEventListener("click",()=>ovSlide(-1));ovIds("ovNext").addEventListener("click",()=>ovSlide(1));
-ovTrack.addEventListener("scroll",()=>{if(!ovFrame)ovFrame=requestAnimationFrame(()=>{ovFrame=0;ovProgressState();});},{passive:true});
-window.addEventListener("resize",ovProgressState);
-ovTrack.addEventListener("click",e=>{const b=e.target.closest("[data-ov-idx]");if(b)ovShow(Number(b.dataset.ovIdx),true);});
+
+ovTrack.addEventListener("click",e=>{
+ const b=e.target.closest("[data-ov-idx]")||e.target.closest(".ov-row-title")?.parentElement.querySelector("[data-ov-idx]"); if(!b)return;
+ const i=Number(b.dataset.ovIdx);
+ if(b.getAttribute("aria-expanded")==="true"){b.setAttribute("aria-expanded","false");b.setAttribute("aria-label","展開 "+ovTitle(ovShown[i].f));ovIds("ov-expand-"+i).hidden=true;ovFocus="";return;}
+ ovShow(i,false);
+});
+function ovSyncLevels(){ovIds("ovLevels").querySelectorAll("[data-ov-level]").forEach(x=>x.setAttribute("aria-pressed",String(+x.dataset.ovLevel===lineupLevel)));}
+ovIds("ovLevels").addEventListener("click",e=>{const b=e.target.closest("[data-ov-level]");if(!b)return;lineupLevel=+b.dataset.ovLevel;lineupRefreshDetail("[data-lineup-level=\""+lineupLevel+"\"]");ovSyncLevels();b.focus({preventScroll:true});});
+ovIds("lineupDetail").addEventListener("click",ovSyncLevels);
+
 ovIds("ovComparison").addEventListener("click",e=>{const guide=e.target.closest("[data-ov-guide]");if(guide)ovChooseGuide(+guide.dataset.ovGuide);});
 ovTrack.dataset.ready="yes";
 if(!location.hash.startsWith("#setup=")&&!["#emblem","#collab"].includes(location.hash)){showTab("lineups");overviewBoot();}
 else if(location.hash==="#emblem")showTab("emblem");
 else if(location.hash==="#collab")showTab("collab");
-document.getElementById("tabBtnLineups").addEventListener("click",()=>{if(!ovShown.length)overviewBoot();else ovProgressState();});
+document.getElementById("tabBtnLineups").addEventListener("click",()=>{if(!ovShown.length)overviewBoot();});
 
 </script>
 </body>
