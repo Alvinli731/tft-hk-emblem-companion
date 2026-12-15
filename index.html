@@ -2256,7 +2256,7 @@ function filmAlternative(d,heading){
  return collabFold(heading,filmGuideHtml(d,d.roster)+
  '<div class="units">'+d.board.map(u=>planChip(u,d.roster.includes(u)?"合作":null,null,d.roster.includes(u))).join("")+'</div>'+
  '<p>8 等棋盤 '+d.traits.length+' 羈絆。'+(d.ninth?'升 9 上 '+name(d.ninth)+' 開 '+esc(d.newTraits.join("＋"))+'。':'升 9 保住原羈絆，第九格唔使再上合作。')+'</p>'+
- swapPanel(d,d.roster)+routeLineupHtml(d,d.roster));
+ swapPanel(d,d.roster)+routeLineupHtml(d,d.roster)+smeechFinishHtml(d,d.roster));
 }
 
 
@@ -2312,8 +2312,15 @@ function swapResultHtml(board,roster,core,incoming,knownNinth){
    return '<article class="swap-row"><h5>'+esc(zh(incoming))+' 換 '+esc(zh(p.out))+(i===0&&p.safe?'｜優先比較':'')+'</h5>'+
    '<p><b class="swap-status">換完 '+p.n+' 個羈絆</b> · '+p.risk+'</p>'+
    '<p class="note">斷：'+names(p.broken)+'　新開：'+names(p.added)+'</p>'+
-   '<p>'+swap9Text(p.next,roster)+'</p></article>';
+   '<p>'+swap9Text(p.next,roster)+'</p>'+swapAfterLine(p,roster,core)+'</article>';
  }).join("")+'</div>';
+}
+function swapAfterLine(p,roster,core){
+ if(!p.safe)return "";
+ const z=smeechFinish(p.next,roster,core,p.n<9?p.fillings[0]?.u:null);
+ if(!z)return "";
+ const zhNs=a=>a.map(u=>esc(zh(u))).join("、");
+ return '<p class="note"><b>買到斯米奇後：</b>'+(z.out.length?'收起 '+zhNs(z.out)+'；':'用空格；')+'上 '+zhNs(z.addition)+'，開 '+z.jazz+' 爵士樂。</p>';
 }
 function swapPanel(d,roster){
  const core=filmRoles(d.board,roster,d.profile), p=[core.carry,core.tank].filter(Boolean);
@@ -2339,6 +2346,83 @@ function swapGearChip(en){
  return '<span class="swap-item">'+(icon?'<img src="'+icon+'" alt="" loading="lazy" width="30" height="30">':'')+'<span>'+esc(name)+'</span></span>';
 }
 
+
+function smeechFinish(board,roster,core,filler){
+ const lockedBoard=filler?board.concat(filler):board.slice();
+ const original=countTraits(lockedBoard,roster);
+ if(lockedBoard.length<8||original.active.length<9)return null;
+ const must=new Set(core.filter(Boolean));
+ const partners=["Lucian","Bard","Galio"];
+ const beforeFront=lockedBoard.filter(routeFront).length;
+ const choices=[];
+ function offer(out,addition){
+   const next=lockedBoard.filter(u=>!out.includes(u)).concat(addition);
+   if(next.length!==9||new Set(next).size!==9)return;
+   const y=countTraits(next,roster);
+   const jazz=y.counts["爵士樂"]||0;
+   if(jazz<2||next.filter(routeFront).length<Math.min(2,beforeFront))return;
+   const broken=original.active.filter(t=>!y.active.includes(t));
+   const value=Math.min(jazz,3)*10+y.active.length*3-
+     10*Math.max(0,beforeFront-next.filter(routeFront).length)+
+     (filler&&out.includes(filler)?13:0)-
+     out.reduce((n,k)=>n+(routeGearRow(k,"主C")?7:0)+(routeGearRow(k,"主坦")?5:0),0)-
+     25*(addition.length-1);
+   choices.push({next,out,addition,jazz,active:y.active,broken,value});
+ }
+ const flex=lockedBoard.filter(u=>!must.has(u));
+ if(lockedBoard.length===8){
+   offer([],["Smeech"]);
+   for(const p of partners.filter(u=>!lockedBoard.includes(u)&&routeAt(u,9)))for(const k of flex)offer([k],["Smeech",p]);
+ }else{
+   for(const k of flex)offer([k],["Smeech"]);
+   for(const p of partners.filter(u=>!lockedBoard.includes(u)&&routeAt(u,9)))routeChoose(flex,2,a=>offer(a,["Smeech",p]));
+ }
+ return choices.sort((a,b)=>b.value-a.value)[0]||null;
+}
+function smeechFinishHtml(d,roster){
+ const roles=filmRoles(d.board,roster,d.profile);
+ const core=[roles.carry,roles.tank];
+ const fin=smeechFinish(d.board,roster,core,d.ninth);
+ const nameList=a=>a.map(u=>esc(zh(u))).join("、");
+ const turn=fin?'<p><b>9 等買到之後：</b> '+(fin.out.length?'先收起 '+nameList(fin.out)+'，':'用空格 ')+
+   '上 '+nameList(fin.addition)+'，開 '+fin.jazz+' 爵士樂。'+
+   (fin.broken.length?' 原有 '+esc(fin.broken.join('、'))+' 會斷；如果嗰條係你而家嘅戰力來源，先唔好換。':' 按參考棋盤計唔會斷已開羈絆。')+'</p>'+
+   '<div class="units">'+fin.next.map(u=>planChip(u,u==="Smeech"?"副輸出":u===roles.carry?"主輸出":u===roles.tank?"主坦":null,null,roster.includes(u))).join("")+'</div>':
+   '<p>未有一個能保留原定主力同前排嘅爵士組合。先唔好為上斯米奇拆陣；等有巴德、加里歐或路西恩再配。</p>';
+ const alt=roster.filter(u=>!d.board.includes(u)&&UNIT_TRAITS[u]&&unitCost(u)>=3).sort((a,b)=>unitCost(b)-unitCost(a));
+ const classify=u=>{
+   const trait=countTraits(d.board,roster).active.filter(t=>UNIT_TRAITS[u].includes(t));
+   const role=routeFront(u)?"前排":filmFamily(u)==="ap"?"法系輸出":filmFamily(u)==="ad"?"物理輸出":FILM_GEAR[u]||routeGearRow(u,"主C")?"輸出":"補羈絆或功能";
+   return '<li><b>'+esc(zh(u))+'：</b>'+role+(trait.length?'，同原陣接到 '+esc(trait.join("、")):'，未同原陣接到已開羈絆')+'。'+
+    (!routeAt(u,8)?"已解鎖買到先考慮。":"升到星、有啱嘅裝先換。")+'</li>';
+ };
+ return '<div class="formula"><h4>解鎖後點收尾</h4><p class="note">買到斯米奇後唔使硬保住九個羈絆。保住兩星主力同主坦，再用斯米奇配至少一隻爵士樂隊友；爵士樂會按有效羈絆數加全隊生命同傷害。</p>'+
+   turn+'<p><b>點用斯米奇：</b>有近戰物攻裝先用佢打副輸出；主力已兩星又有裝，唔使為佢拆裝。手上只有法裝就留俾原本法系主力。</p>'+
+   '<div class="swap-itemlist">'+FILM_GEAR.Smeech.slice(2).map(swapGearChip).join("")+'</div>'+
+   (alt.length?collabFold("邊啲高費合作值得留到尾",'<ul>'+alt.map(classify).join("")+'</ul><p class="note">先用上面一換一試算確認解鎖；買到斯米奇之後就睇戰力。三合作仍然有用就留，唔需要為保三合作而放棄更強嘅棋。</p>'):"")+
+   '<p class="note">呢副係 9 等參考，唔係叫你一定衝 10。只有血量同經濟有餘，先再諗升 10 補一隻已到手嘅強棋。</p></div>';
+}
+
+
+function swapMidHtml(lvl,board,d,roster,roles){
+ if(lvl<5||lvl>=8)return "";
+ const group=new Set(roster), on=board.filter(u=>group.has(u));
+ const cheapNotes='<p class="note"><b>合作換位：</b> 見到高費先放後備。未升星或者換完會斷前排／輸出羈絆，就用返原本棋。</p>';
+ if(on.length!==3)return cheapNotes;
+ const old=countTraits(board,roster).active;
+ const front=board.filter(routeFront).length;
+ const possible=roster.filter(u=>!board.includes(u)&&routeAt(u,lvl))
+ .flatMap(u=>on.filter(v=>v!==roles.carry&&v!==roles.tank&&unitCost(u)>=unitCost(v)).map(v=>{
+   const next=board.map(x=>x===v?u:x), after=countTraits(next,roster).active;
+   return {u,v,opens:after.filter(t=>!old.includes(t)),ok:old.every(t=>after.includes(t))&&next.filter(routeFront).length>=front};
+ })).filter(x=>x.ok&&(x.opens.length||d.board.includes(x.u)))
+ .sort((a,b)=>b.opens.length-a.opens.length||Number(d.board.includes(b.u))-Number(d.board.includes(a.u))||unitCost(b.u)-unitCost(a.u));
+ const a=possible[0];
+ if(!a)return cheapNotes;
+ return '<p class="note"><b>可試換：</b> '+esc(zh(a.u))+' 已升星、唔會拆走有裝棋先換 '+esc(zh(a.v))+
+ (a.opens.length?'；新開 '+esc(a.opens.join('、')):'；原有羈絆保留')+'。同原定 8 等棋盤唔同嘅話，升等前再用上面試算。</p>';
+}
+
 function routeLineupHtml(d,roster){
   const ladder=routeStages(d,roster);
   if(!ladder)return "";
@@ -2355,7 +2439,7 @@ function routeLineupHtml(d,roster){
       '</div><p><b>上：</b>'+names(on)+(off.length?'；<b>換走：</b>'+names(off):'')+'。</p>'+
       (retain.length?'<p><b>見到先留：</b>'+names(retain)+'。</p>':'')+
       '<p><b>呢級帶裝：</b> '+esc(stageRole.carry?zh(stageRole.carry)+'（輸出）':'用已兩星嘅輸出棋')+'；'+esc(stageRole.tank?zh(stageRole.tank)+'（坦裝）':'用已兩星嘅前排')+'。</p>'+
-      '<p class="note">'+esc(tags.join('、'))+'</p></article>';
+      '<p class="note">'+esc(tags.join('、'))+'</p>'+swapMidHtml(lvl,board,d,roster,stageRole)+'</article>';
   }).join("");
   const fallTank=["Warmog's Armor","Gargoyle Stoneplate","Spirit Visage"];
   const dps=roles.carry?[roles.carry,...roles.backups.slice(0,2)]:[];
@@ -2394,7 +2478,7 @@ function analysisHtml(roster,title){
       '<p class="note">已開羈絆：'+esc(d.traits.join("、"))+'。按 1 星估算，未計你手上徽章；實際以上場棋盤顯示為準。</p>'+
       '<p><b>幾時唔跟：</b> 仲差幾隻、冇錢升 9，或者要拆已升星主力先轉到，就唔好硬追。解完再按實際星級同裝備決定點上斯米奇。</p>';
   }
-  if(d)html+=swapPanel(d,roster)+routeLineupHtml(d,roster);
+  if(d)html+=swapPanel(d,roster)+routeLineupHtml(d,roster)+smeechFinishHtml(d,roster);
   var old=direct&&d.traits.length<9?threeCollabSmeech(roster):null;
   if(old&&old.traits.length>=9)html+=filmAlternative({...old,roster},"備選：手上棋啱先行 8 等九羈絆");
   const locked=film.find(x=>x.locked);
