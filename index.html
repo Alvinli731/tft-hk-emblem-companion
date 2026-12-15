@@ -558,6 +558,11 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 .reco-title{display:flex;align-items:center;gap:9px;margin:9px 0 3px}
 .reco-title img,.reco-title .champ-fallback{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none}
 .reco-title h4{font-size:19px;line-height:1.2;margin:0;overflow-wrap:anywhere}
+.reco-ident{min-width:0;flex:1;display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
+.reco-metrics{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.reco-metric{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap;border-radius:999px;border:1px solid var(--line);background:var(--card2);padding:3px 7px;color:var(--muted);font-size:11px;line-height:1.2}
+.reco-metric strong{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.reco-card.top .reco-metric-fit{border-color:var(--sel-line)}
 .reco-subline{margin:0 0 9px;font-size:13px;color:var(--muted)}
 .reco-map{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0;padding:4px 0;list-style:none}
 .reco-map li{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:6px 0;font-size:13px}
@@ -1174,17 +1179,22 @@ function quickCards(scored,picks){
       return '<li><span class="reco-name">'+esc(byEn[e].zh)+'徽章</span><span class="reco-holder">'+label+'</span></li>';
     }).join("");
     const c=x.x.comp;
+    const ranked=EB.stats[EB_MATCH[c.name]];
+    const first=Number.isFinite(ranked?.[1])?ranked[1].toFixed(1)+"%":null;
+    const metrics='<div class="reco-metrics" aria-label="陣容強度">'+
+      '<span class="reco-metric reco-metric-fit">配搭分 <strong>'+Math.round(x.fit)+'</strong></span>'+
+      '<span class="reco-metric reco-metric-win">排位第一率 <strong>'+(first||'—')+'</strong>'+(first?'':'（未核實）')+'</span></div>';
     const evidence=x.evidence.length?
       '<p class="note">可對照來源棋盤：'+x.evidence.map(r=>'<a href="'+esc(r[6])+'" target="_blank" rel="noopener">'+(r[0]==="mt"?"MetaTFT":"OP.GG")+'</a>').join('、')+'。來源戴法可同本站過渡方案唔同。</p>':'';
     const detail=v2Render(x.x)+gearHtml(c)+starsHtml(c)+earlyHtml(c)+'<p class="tip">'+esc(zhText(c.tip))+'</p>'+evidence;
     return '<article class="card reco-card'+(i===0&&hasFit?' top':'')+'" role="group" aria-label="第 '+(i+1)+' 套">'+
       '<div class="reco-rank"><b>'+label+'</b><span>有建議 '+coverage+'／'+picks.length+' 枚</span></div>'+
-      '<div class="reco-title">'+(lead?champIcon(lead):"")+'<h4>'+esc(zhText(x.name))+'</h4></div>'+
+      '<div class="reco-title">'+(lead?champIcon(lead):"")+'<div class="reco-ident"><h4>'+esc(zhText(x.name))+'</h4>'+metrics+'</div></div>'+
       '<p class="reco-subline">'+esc(c.play)+' · '+x.lvl+' 等成型戴法'+'</p>'+
       '<ul class="reco-map" aria-label="徽章配戴">'+items+'</ul>'+start+
-      '<details class="reco-more"><summary>'+'展開逐級棋盤同裝備'+'</summary>'+detail+'</details><details class="reco-more"><summary>排位參考同配搭分</summary>'+ebStats(c)+'<p class="note">配搭分 '+Math.round(x.fit)+'，只係同徽章嘅建議排序，唔係勝率。</p></details></article>';
+      '<details class="reco-more"><summary>'+'展開逐級棋盤同裝備'+'</summary>'+detail+'</details><details class="reco-more"><summary>前四率、平均名次同數據來源</summary>'+ebStats(c)+'<p class="note">配搭分 '+Math.round(x.fit)+'，只係同徽章嘅建議排序，唔係勝率。</p></details></article>';
   }).join("");
-  return '<section class="reco-wrap" data-reco aria-label="今場推薦陣容"><div class="reco-head"><div><h3>今場推薦</h3><p>先睇有幾枚搵到成型戴法，同數先比配搭分。唔係三徽章勝率。</p></div>'+
+  return '<section class="reco-wrap" data-reco aria-label="今場推薦陣容"><div class="reco-head"><div><h3>今場推薦</h3><p>第一率係一般排位成型陣數字，唔係今場徽章組合勝率。</p></div>'+
     '<div class="reco-controls"'+(rows.length<2?' hidden':'')+'><button type="button" aria-label="上一套陣容" data-reco-step="-1" disabled>‹</button>'+
     '<span class="reco-count" aria-live="polite">1／'+rows.length+' · 左右掃</span><button type="button" aria-label="下一套陣容" data-reco-step="1">›</button></div></div>'+
     '<div class="reco-track" tabindex="0" aria-label="推薦陣容卡片，左右鍵切換" style="--slots:'+rows.length+'">'+cards+'</div></section>';
