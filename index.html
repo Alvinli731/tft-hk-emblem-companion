@@ -542,7 +542,7 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 #compareMore[hidden] {display:none}
 </style>
 <style>.collab-keep-list{display:grid;gap:8px}.collab-keep-row{padding:8px 0;border-bottom:1px solid var(--line);min-width:0}.collab-keep-row:last-child{border-bottom:0}.collab-keep-row p{margin:4px 0 0}.collab-keep-row .units{display:flex;flex-wrap:wrap;align-items:center;gap:5px}</style>
-<style>.collab-main-guide select{display:block;width:100%;min-height:48px;margin:5px 0;max-width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--card);font:inherit}.collab-main-guide .v2-top{margin:8px 0}.collab-main-guide .v2-row p{margin:4px 0 0}</style>
+<style></style>
 </head>
 <body>
 <div class="wrap">
@@ -1971,7 +1971,7 @@ function threeCollabSmeech(roster){
   var key=roster.slice().sort().join("|");
   if(smeechRouteCache.has(key))return smeechRouteCache.get(key);
   var group=new Set(roster);
-  var allowed=n=>Boolean(UNIT_TRAITS[n]?.length)&&unitCost(n)<=5&&!HARD_UNLOCK_ALL[n]&&!UNLOCK_INFO[n]&&n!=="Smeech"&&n!=="Sona";
+  var allowed=n=>routeAt(n,8);
   var three=roster.filter(allowed);
   if(three.length<3){smeechRouteCache.set(key,null);return null;}
   var formula=matchFormula(roster)?.formula;
@@ -1980,12 +1980,14 @@ function threeCollabSmeech(roster){
   var all=Object.keys(UNIT_TRAITS).filter(n=>allowed(n)&&!group.has(n));
   var picks=[...new Set(base.concat(common))].filter(n=>all.includes(n)).slice(0,15);
   var nonCollabTraits=n=>UNIT_TRAITS[n].filter(t=>t!=="合作");
-  var best=null;
-  function consider(board){
+  var best=null, near=[];
+  function consider(board,trySwap=true){
     var record=countTraits(board,roster);
     var n=record.active.length;
-    if(n<7)return;
+    var front=board.filter(routeFront).length;
+    if(n<7||front<2||front===board.length)return;
     var ninth=null,newTraits=[];
+    if(n===8&&trySwap)near.push(board);
     if(n<9){
       all.forEach(function(u){
         if(board.includes(u))return;
@@ -1997,16 +1999,45 @@ function threeCollabSmeech(roster){
       });
       if(!ninth)return;
     }
-    var value=(n>=9?150:0)+4*n+3*board.filter(x=>base.includes(x)).length-
-      5*board.reduce((a,u)=>a+unitCost(u),ninth?unitCost(ninth):0);
+    var cheap=board.filter(u=>routeAt(u,6)).length;
+    var carry=board.some(u=>unitCost(u)>=3&&!routeFront(u)&&UNIT_TRAITS[u].some(t=>t!=="合作"&&record.active.includes(t)));
+    var value=(n>=9?1000:0)+2*n+2*board.filter(x=>base.includes(x)).length+
+      4*Math.min(3,front)+6*Math.min(5,cheap)+(carry?12:0)-
+      3*board.filter(u=>unitCost(u)===5).length-(ninth?unitCost(ninth):0);
     if(!best||value>best.value){best={board,traits:record.active,ninth,newTraits,value};}
   }
   function combinations(xs,count,fn,cur=[],start=0){
     if(!count){fn(cur);return;}
     for(var i=start;i<=xs.length-count;i++)combinations(xs,count-1,fn,cur.concat(xs[i]),i+1);
   }
+  // Independently checked 8-slot route for the difficult Kennen/Gragas/Aurora lobby.
+  const alt=["Kennen","Gragas","Aurora","Ezreal","Leona","Neeko","Qiyana","Ekko"];
+  if(alt.every(allowed)&&alt.filter(u=>group.has(u)).length===3)consider(alt,false);
   var shells=[];combinations(picks,5,b=>shells.push(b));
   combinations(three,3,trio=>shells.forEach(five=>consider(trio.concat(five))));
+  if(!best||best.traits.length<9){
+    for(const b of near.slice(0,400)){
+      for(let i=3;i<b.length;i++)for(const u of all){
+        if(b.includes(u))continue;
+        const trial=b.slice();trial[i]=u;
+        if(countTraits(trial,roster).active.length>=9)consider(trial,false);
+      }
+      if(best?.traits.length>=9)break;
+    }
+  }
+  if(best&&best.traits.length<9&&near.length){
+    // Explore two-slot changes only for groups the quick pass could not complete at 8.
+    let seed=27193;
+    const pick=(len)=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*len);};
+    for(let k=0;k<16000;k++){
+      const b=near[pick(near.length)].slice(), i=3+pick(5), j=3+(i-3+1+pick(4))%5;
+      const a=all[pick(all.length)], z=all[pick(all.length)];
+      if(a===z||b.includes(a)||b.includes(z))continue;
+      b[i]=a;b[j]=z;
+      if(countTraits(b,roster).active.length>=9)consider(b,false);
+      if(best.traits.length>=9)break;
+    }
+  }
   smeechRouteCache.set(key,best);
   return best;
 }
@@ -2021,7 +2052,7 @@ function smeechTempoHtml(roster,d){
   const extras=roster.filter(u=>!keep.has(u));
   const labels=[];
   if(front)labels.push("缺前排：<b>"+esc(zh(front))+"</b>先兩星就用佢頂，裝備可以過渡。");
-  if(carry)labels.push("缺輸出：<b>"+esc(zh(carry))+"</b>已兩星、又食到你主 C 嗰套裝，就用嚟打工。");
+  if(carry)labels.push("缺輸出：<b>"+esc(zh(carry))+"</b>已兩星、又食到手上嗰類輸出裝，就用嚟打工。");
   return '<div class="formula"><h4>前期過渡：只留上得場同解鎖用得着嘅牌</h4>'+
     '<p>'+(labels.length?labels.join(" "):"呢組唔使特登養一隻合作主力，跟手上兩星棋同裝備過渡就得。")+'</p>'+
     '<p>啱位就開 3 合作，靠送牌幫升星穩血；唔好拆兩星棋，亦唔好大抽去硬開。每 7 次玩家對戰靈感先送合作棋複製，唔保證送中你想追嗰隻。</p>'+
@@ -2039,18 +2070,18 @@ function smeechKeepList(roster,d){
     let type,why;
     if(u!=="Sett"&&u!=="Katarina"&&(gear||(cost>=4&&role!=="湊數")||(cost>=3&&fits>=4))){
       type="late";
-      why=gear?'有成型陣會用佢做'+gear[1]+'，你本身嗰隊啱先留到尾。'
-        : role==="湊數"?'多副成型陣會用佢補羈絆；對你主陣冇幫助就唔使升。'
-        :'可補'+role+'位；你本身嗰隊啱、升到星先留到尾。';
+      why=gear?'有成型陣會用佢做'+gear[1]+'，喺呢條路線用得着先留到尾。'
+        : role==="湊數"?'多副成型陣會用佢補羈絆；唔影響今場就唔使升。'
+        :'可補'+role+'位；啱呢條路線又升到星先留到尾。';
     }else if(u!=="Sett"&&u!=="Katarina"&&cost<=3&&(role!=="湊數"||EB.units[u]?.[3]<=2)){
       type="bridge";why='早嚟兩星可以做'+(role==="主C"||role==="副C"?'打工輸出':'打工前排')+'，真主力到位就換。';
     }else{
-      type="slot";why=u==="Sett"?'冇專屬增幅就當掛件，唔為佢追三星。':u==="Katarina"?'可用現成兩星過渡，唔為佢改主陣。':'冇其他需要就唔追星，差佢開 3 先留一張。';
+      type="slot";why=u==="Sett"?'冇專屬增幅就當掛件，唔為佢追三星。':u==="Katarina"?'可用現成兩星過渡，唔為佢花錢追星。':'冇其他需要就唔追星，差佢開 3 先留一張。';
     }
     if(lock)why='未解鎖唔當買到。'+why;
     return {u,type,why};
   }).sort((a,b)=>rank[a.type]-rank[b.type]||unitCost(a.u)-unitCost(b.u));
-  const labels={late:"啱主陣可留到尾",bridge:"前期打工",slot:"湊數用"};
+  const labels={late:"合適可留到尾",bridge:"前期打工",slot:"湊數用"};
   return '<div class="formula collab-keep"><h4>今場每隻合作棋點留</h4><div class="collab-keep-list">'+list.map(({u,type,why})=>
     '<div class="collab-keep-row"><div class="units">'+planChip(u,null,null,false)+
     '<span class="use '+(type==="late"?"main":"sub")+'">'+labels[type]+'</span>'+
@@ -2058,94 +2089,109 @@ function smeechKeepList(roster,d){
     '</div><p class="note">'+esc(why)+'</p></div>').join("")+'</div></div>';
 }
 
-var collabMainChoice="";
-function collabGuideCompList(roster){
-  const rosterSet=new Set(roster);
-  const pool=COMPS.filter(c=>GEAR[c.name]?.rows.some(r=>r[1]==="主C")&&GEAR[c.name]?.rows.some(r=>r[1]==="主坦")&&/\d/.test(c.play));
-  function overlap(c) {
-    const g=GEAR[c.name], early=EARLY_UNITS[c.name]||[];
-    return c.units.filter(n=>rosterSet.has(n)).length*2+
-      g.rows.reduce((sum,r)=>sum+(rosterSet.has(r[0])?4:0),0)+
-      early.filter(n=>rosterSet.has(n)).length;
-  }
-  return pool.sort((a,b)=>overlap(b)-overlap(a)||a.avg-b.avg);
+function routeFront(u){return !!EB.units[u]&&EB.units[u][3]<=2;}
+function routeAllowed(u){return !!EB.units[u]&&!!UNIT_TRAITS[u]?.length&&unitCost(u)<=5&&!HARD_UNLOCK_ALL[u]&&!UNLOCK_INFO[u]&&u!=="Smeech"&&u!=="Sona";}
+function routeAt(u,lvl){return routeAllowed(u)&&unitCost(u)<=(lvl<=4?2:lvl<=6?3:lvl===7?4:5)&&boardAvailLvl(u)<=lvl;}
+const routeGearCache=new Map();
+function routeGearRow(u,role){
+  const k=u+"|"+role;
+  if(routeGearCache.has(k))return routeGearCache.get(k);
+  const row=Object.values(GEAR).filter(g=>!g.infer).flatMap(g=>g.rows).find(r=>r[0]===u&&r[1]===role)
+    ||Object.values(GEAR).flatMap(g=>g.rows).find(r=>r[0]===u&&r[1]===role);
+  routeGearCache.set(k,row);
+  return row;
 }
-function collabSafeFlex(board,roster,lvl,core){
-  const group=new Set(roster);
-  const n=board.filter(u=>group.has(u)).length;
-  if(n>=3)return {present:n};
-  if(n!==2||lvl>7||board.length!==lvl)return null;
-  const trait=countTraits(board,roster).active.filter(t=>t!=="合作");
-  const front=u=>EB.units[u]?.[3]<=2;
-  const inCore=new Set([core.main,core.tank,...core.g.rows.map(r=>r[0])]);
-  const allowed=roster.filter(u=>!board.includes(u)&&!HARD_UNLOCK_ALL[u]&&!UNLOCK_INFO[u]&&
-    V2_COST[u]&&V2_COST[u]<=(lvl<=4?2:lvl<=6?3:4))
-    .sort((a,b)=>strengthOf(b)-strengthOf(a)||V2_COST[a]-V2_COST[b]);
-  for(const u of allowed){
-    for(const out of board.filter(x=>!group.has(x)&&!inCore.has(x))){
-      if(front(out)&&!front(u))continue;
-      const trial=board.map(x=>x===out?u:x);
-      const t=countTraits(trial,roster).active;
-      if(trait.every(x=>t.includes(x)))return {u,out};
-    }
-  }
-  return null;
+function routeRoles(board,roster){
+  const active=countTraits(board,roster).active;
+  const best=(units,role)=>units.slice().sort((a,b)=>value(b)-value(a))[0];
+  function value(u){return unitCost(u)*4+UNIT_TRAITS[u].filter(t=>active.includes(t)&&t!=="合作").length*4+(routeGearRow(u,"主C")?5:0)+(collabRole(u)==="主C"?3:0);}
+  const carry=best(board.filter(u=>!!routeGearRow(u,"主C")),"主C")
+    ||best(board.filter(u=>!routeFront(u)&&[3,4,5].includes(EB.units[u]?.[3])),"主C")
+    ||best(board.filter(u=>!routeFront(u)),"主C");
+  const tank=board.filter(u=>routeFront(u)&&u!==carry).sort((a,b)=>
+    (unitCost(b)*4+Number(!!routeGearRow(b,"主坦"))*6)-(unitCost(a)*4+Number(!!routeGearRow(a,"主坦"))*6))[0];
+  return {carry,tank};
 }
-function collabGuideBody(c,roster){
-  const {k,state}=v2Plan({comp:c,matched:[]});
-  const names=a=>a.map(n=>esc(zh(n))).join("、");
-  const stage=state.map((b,i)=>{
-    const next=state[i+1];
-    const keep=[...new Set([...(next?next.add:[]),k.main,k.tank])].filter(n=>!b.board.includes(n)).slice(0,3);
-    const cap=b.lvl-b.board.length;
-    const flex=collabSafeFlex(b.board,roster,b.lvl,k);
-    const unitHtml=b.board.map(n=>planChip(n,
-      n===k.main?"主 C":n===k.tank?"主坦":roster.includes(n)?"合作":null,null,roster.includes(n))).join("");
-    const hand=i===0?"照手上兩星棋過渡。":(b.add.length?'上 '+names(b.add):"暫留現有棋盤")+(b.remove.length?'；換走 '+names(b.remove):'')+'。';
-    const flexHtml=flex?.u?'<p class="note"><b>可用合作過渡：</b>如果 '+names([flex.u])+' 已升星、前排仍然夠硬，可以暫換 '+names([flex.out])+' 開 3 合作；未升星唔使硬換。</p>'
-      :flex?.present?'<p class="note">呢副已順手開到合作，唔使額外加人。</p>':"";
-    return '<article class="v2-row'+(b.lvl===k.roll?' key':'')+'"><h4>'+b.lvl+' 等｜'+(b.lvl===k.roll?'主抽':'參考棋盤')+'</h4>'+
-      '<div class="units">'+unitHtml+'</div><p>'+hand+(cap?'未有指定棋就用已升星棋頂 '+cap+' 格。':'')+'</p>'+
-      (keep.length?'<p><b>見到先留：</b> '+names(keep)+'。</p>':'')+flexHtml+'</article>';
+function routeChoose(xs,n,fn,cur=[],i=0){
+  if(!n){fn(cur);return;}
+  for(;i<=xs.length-n;i++)routeChoose(xs,n-1,fn,cur.concat(xs[i]),i+1);
+}
+function routeStages(d,roster){
+  const group=new Set(roster), trio=new Set(d.board.filter(u=>group.has(u)));
+  const r=routeRoles(d.board,roster);
+  const early=["Garen","Yorick","Annie","Neeko","Ziggs","Viego","Ekko","Lulu","Braum","Olaf","Jhin","Ashe","Gnar","Ezreal","Taric","Camille","Syndra","Samira","Vladimir","Graves","Swain","Bard","Vi","Amumu"];
+  const full=[...new Set(d.board.concat(early,Object.keys(UNIT_TRAITS)))].filter(u=>!group.has(u)||trio.has(u));
+  const stages=[{lvl:8,board:d.board.slice()}];
+  for(let lvl=7;lvl>=3;lvl--){
+    const next=stages[0].board;
+    const available=next.filter(u=>routeAt(u,lvl));
+    const temp=full.filter(u=>routeAt(u,lvl)&&!available.includes(u)).map(u=>({u,score:UNIT_TRAITS[u].filter(t=>available.some(a=>UNIT_TRAITS[a].includes(t))).length*4+
+      +routeFront(u)*3+ +(!!routeGearRow(u,"主C"))*3 - unitCost(u)})).sort((a,b)=>b.score-a.score).slice(0,12).map(x=>x.u);
+    let winner=null, top=-Infinity;
+    const score=board=>{
+      const active=countTraits(board,roster).active;
+      const front=board.filter(routeFront).length;
+      const n=board.filter(u=>trio.has(u)).length;
+      const carry=board.some(u=>!routeFront(u)||routeGearRow(u,"主C"));
+      const value=Math.min(front,lvl>=5?2:1)*15+(carry?12:-22)+active.length*7+(n===3?7:n*2)+
+        board.reduce((sum,u)=>sum+(d.board.includes(u)?8:0)+(u===r.carry||u===r.tank?3:0)-unitCost(u)*(lvl<=4?2:1),0);
+      if(value>top){winner=board;top=value;}
+    };
+    const retain=Math.min(lvl,available.length);
+    for(let k=retain;k>=Math.max(0,retain-1,lvl-4);k--)
+      routeChoose(available,k,a=>routeChoose(temp,lvl-k,b=>score(a.concat(b))));
+    if(!winner)return null;
+    stages.unshift({lvl,board:winner});
+  }
+  return stages;
+}
+function routeLineupHtml(d,roster){
+  const ladder=routeStages(d,roster);
+  if(!ladder)return "";
+  const roles=routeRoles(d.board,roster);
+  const names=xs=>xs.map(u=>esc(zh(u))).join("、");
+  const chips=(b,r)=>b.map(u=>planChip(u,u===r.carry?"主力輸出":u===r.tank?"主坦":roster.includes(u)?"合作":null,null,roster.includes(u))).join("");
+  const rows=ladder.map(({lvl,board},i)=>{
+    const prev=ladder[i-1]?.board||[], next=ladder[i+1]?.board||(d.ninth?board.concat(d.ninth):board);
+    const on=board.filter(u=>!prev.includes(u)),off=prev.filter(u=>!board.includes(u));
+    const retain=next.filter(u=>!board.includes(u));
+    const tags=countTraits(board,roster).active;
+    return '<article class="v2-row'+(lvl===8?' key':'')+'"><h4>'+lvl+' 等｜'+tags.length+' 羈絆</h4><div class="units">'+chips(board,routeRoles(board,roster))+
+      '</div><p><b>上：</b>'+names(on)+(off.length?'；<b>換走：</b>'+names(off):'')+'。</p>'+
+      (retain.length?'<p><b>見到先留：</b>'+names(retain)+'。</p>':'')+
+      '<p class="note">'+esc(tags.join('、'))+'</p></article>';
   }).join("");
-  let gear=gearHtml(c);
-  const tempo=EARLY[c.name]||{};
-  const intro=tempo.s2?'<p><b>前期打法：</b>'+esc(zhText(tempo.s2))+'</p>':'';
-  const wrap='<p><b>'+k.roll+' 等主抽：</b>'+esc(k.stop)+'</p>'+
-    (tempo.warn?'<p class="note">'+esc(zhText(tempo.warn))+'</p>':'')+
-    '<p class="note">按 19.1c 原有攻略推算，唔係每場指定答案。未解鎖棋先用已升星棋頂；臨時解斯米奇用返上面嗰副，唔使提早拆主陣。</p>';
-  return '<div class="v2-top"><span class="v2-pill main">主 C '+esc(zh(k.main))+'</span><span class="v2-pill tank">主坦 '+esc(zh(k.tank))+'</span><span class="v2-pill roll">主抽 '+k.roll+' 等</span></div>'+
-    collabFold("逐級上牌 · 3–9 等",wrap+'<div class="v2-track">'+stage+'</div>')+
-    collabFold("裝備推薦 · 主 C、主坦同副 C",intro+gear+'<p class="note">主 C 未到，可以先俾已升星、食同類裝嘅打工棋；前排企唔住，就先合到手嘅防裝。唔好將主力套裝鎖喺一張只用嚟解鎖嘅合作棋。裝備參考 <a href="https://tftacademy.com/tierlist/comps" target="_blank" rel="noopener">TFT Academy</a> 19.1b 快照；推斷款有另標。</p>');
-}
-function collabMainGuide(roster){
-  const list=collabGuideCompList(roster);
-  if(!list.length)return "";
-  const chosen=list.find(c=>c.name===collabMainChoice)||list[0];
-  return '<section class="formula collab-main-guide" aria-labelledby="collabMainTitle"><h4 id="collabMainTitle">跟返你副主陣</h4>'+
-    '<label for="collabMainSelect">揀主陣</label><select id="collabMainSelect">'+list.map(c=>
-      '<option value="'+COMPS.indexOf(c)+'"'+(c===chosen?' selected':'')+'>'+esc(zhText(c.name))+'</option>').join("")+'</select>'+
-    '<p class="note">未揀時先示範一套同今場合作棋有重疊嘅陣；唔代表你一定要玩呢隊。</p><div id="collabMainDetails">'+collabGuideBody(chosen,roster)+'</div></section>';
+  const items=(u,role)=>routeGearRow(u,role)?.[2]||(role==="主坦"?["Warmog's Armor","Gargoyle Stoneplate","Spirit Visage"]:null);
+  const boxes=[[roles.carry,"主C"],[roles.tank,"主坦"]].filter(([u])=>u).map(([u,role])=>{
+    const a=items(u,role);
+    const first=ladder.find(x=>x.board.includes(u));
+    const stand=first&&ladder.find(x=>x.lvl===first.lvl-1);
+    const temp=stand&&routeRoles(stand.board,roster)[role==="主C"?"carry":"tank"];
+    const hand=temp&&temp!==u?(role==="主C"?'屬性相符先俾已兩星嘅 '+esc(zh(temp))+' 打工，唔同類就唔好硬塞。':'前期可先俾已兩星嘅 '+esc(zh(temp))+' 頂住。'):'';
+    return '<p><b>'+esc(zh(u))+'｜'+role+'：</b>'+(a?a.map(en=>esc(ITEMS[en]?.[0]||en)).join('、'):'先用手上跟技能相符嘅輸出裝；未有可靠固定三件套。')+' '+hand+'</p>';
+  }).join("");
+  return '<div class="formula"><h4>同一條過渡路線</h4><p class="note">盡量留返通往 8 等嘅牌；未齊先用手上兩星棋頂。3 合作開到先用送牌幫升星，唔好大抽硬開。血量穩就儲錢，8 等未穩先小抽補輸出同前排，唔使為合作追三星。</p>'+
+    collabFold("逐級上牌 · 3–8 等",'<div class="v2-track">'+rows+'</div>')+
+    collabFold("裝備推薦 · 呢副棋盤",boxes+'<p class="note">按呢副棋盤嘅角色配裝，參考原有攻略或通用坦裝；唔係今個版本嘅勝率排名。斯米奇未到唔使留全套裝等佢。</p>')+'</div>';
 }
 function analysisHtml(roster,title){
   var d=threeCollabSmeech(roster);
-  var html='<div class="analysis"><h3>'+esc(title)+'</h3><p class="note">合作只用嚟湊第 9 個羈絆，唔係你嘅主陣。照打原本副陣，啱位先留呢條後備路。</p>';
+  var html='<div class="analysis"><h3>'+esc(title)+'</h3><p class="note">由前期一路過渡到 8 等，目標係場上同時開 9 個非獨特羈絆。合作只上 3 隻，計其中 1 個；到 9 等先解鎖斯米奇。</p>';
   if(!d){
     html+='<p class="collab-route"><b>暫時冇核實到一條安全嘅 3 合作捷徑。</b> 留返原陣，唔好為解鎖硬升。若今場組員未揀齊，可以補埋。</p>';
   }else{
     var n=d.traits.length;
     var trio=d.board.filter(u=>roster.includes(u));
     var fill=d.ninth;
-    html+='<div class="collab-route"><p><b>先留呢 3 隻合作棋：</b> '+trio.map(u=>esc(zh(u))).join("、")+'。唔使為佢哋改主 C，亦唔使湊 5。</p>'+
-      '<p><b>8 等準備：</b> 呢副臨時棋盤開 '+n+' 個非獨特羈絆（3 合作只計 1 個）。'+(n>=9?'已砌齊條件，但 8 等未解鎖。':'第 9 隻先留喺後備席，唔使而家拆主陣。')+'</p>'+
-      '<p><b>9 等解鎖：</b> '+(fill?'上 '+esc(zh(fill))+'，開 '+esc(d.newTraits.join("＋"))+'，達到 '+(n+d.newTraits.length)+' 個羈絆。':'保住嗰 9 個羈絆，第 9 格可以放返你主陣嘅棋。')+' 達標後睇遊戲內解鎖提示，留 7 金買斯米奇。</p></div>'+
+    html+='<div class="collab-route"><p><b>先留呢 3 隻合作棋：</b> '+trio.map(u=>esc(zh(u))).join("、")+'。只用呢三隻，唔額外上第 4 或第 5 隻。</p>'+
+      '<p><b>8 等準備：</b> 呢副棋盤開 '+n+' 個非獨特羈絆（3 合作只計 1 個）。'+(n>=9?'已砌齊條件，但 8 等未解鎖。':'呢組暫未搵到 8 等開足九羈絆嘅路線；先留定下面嗰隻，9 等補齊。')+'</p>'+
+      '<p><b>9 等解鎖：</b> '+(fill?'上 '+esc(zh(fill))+'，開 '+esc(d.newTraits.join("＋"))+'，達到 '+(n+d.newTraits.length)+' 個羈絆。':'保住嗰 9 個羈絆，第 9 格先放非合作棋補前排或輸出。')+' 達標後睇遊戲內解鎖提示，留 7 金買斯米奇。</p></div>'+
       '<h4>8 等參考棋盤</h4><div class="units">'+d.board.map(u=>planChip(u,roster.includes(u)?"合作":null,null,roster.includes(u))).join("")+'</div>'+
       '<p class="note">已開羈絆：'+esc(d.traits.join("、"))+'。按 1 星估算，未計你手上徽章；實際以上場棋盤顯示為準。</p>'+
-      '<p><b>幾時唔跟：</b> 仲差幾隻、冇錢升 9，或者要拆已升星主力先轉到，就唔好硬追。解完可轉返主陣，斯米奇有位先上。</p>';
+      '<p><b>幾時唔跟：</b> 仲差幾隻、冇錢升 9，或者要拆已升星主力先轉到，就唔好硬追。解完再按實際星級同裝備決定點上斯米奇。</p>';
   }
-  html+=smeechTempoHtml(roster,d);
+  if(d)html+=routeLineupHtml(d,roster);
   html+=smeechKeepList(roster,d);
-  html+=collabMainGuide(roster);
   html+='<p class="note"><a href="https://op.gg/tft/meta-trends/champion/DA_Smeech19" target="_blank" rel="noopener">核對斯米奇解鎖條件</a></p></div>';
   return html;
 }
@@ -2273,13 +2319,6 @@ function planForRoster(roster, groupLabel, manual){
 document.getElementById("collabFormulaLibrary").innerHTML =
   SMEECH_FORMULAS.map(formulaOverviewCard).join("") +
   '<div class="formula"><h3>F4／冇目標卡：用兜底</h3><p>影片冇交代 F4 底座。未中 F1–F3 可以用 F2 底座加掛件，唔使靠合作；揀好今場名單之後，喺上面睇今場實際有冇核實到 3 合作路線。</p></div>';
-document.getElementById("collabResult").addEventListener("change",function(e){
-  if(e.target.id!=="collabMainSelect")return;
-  var comp=COMPS[Number(e.target.value)], roster=ebGroups();
-  if(!comp||!roster.length)return;
-  collabMainChoice=comp.name;
-  document.getElementById("collabMainDetails").innerHTML=collabGuideBody(comp,roster);
-});
 document.getElementById("collabResult").addEventListener("click",function(e){
   if(e.target.closest("[data-collab-unlock]")) document.getElementById("collabUnlockPlan").open=true;
 });
