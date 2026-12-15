@@ -759,7 +759,7 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 <p class="note" id="overviewCount" role="status"></p>
 <div class="ov-catalog" id="overviewCards" aria-label="陣容列表"></div>
 <p class="note ov-rule">「幾站有列」唔等於幾站投票；陣容按主力／核心羈絆歸類，同家族可以有唔同棋盤。數字按來源同版本分開，唔合併勝率。評級排序：全部來源時取 OP.GG／Academy 已核實嘅 19.1c 較高級別，同級用 OP.GG 均名排；未有評級同情境陣放後。MaomiTFT 19.2 只喺單獨揀佢時用嚟按級排序。</p>
-<div id="ovDock" hidden><div id="ovLevels" hidden></div><div id="ovComparison"></div><div id="legacyLineup" hidden><p id="lineupCount"></p><div id="lineupList"></div><div id="lineupDetail"></div></div></div>
+<div id="ovDock" hidden><div id="ovGuidePick" hidden></div><div id="ovLevels" hidden></div><div id="ovComparison"></div><div id="legacyLineup" hidden><p id="lineupCount"></p><div id="lineupList"></div><div id="lineupDetail"></div></div></div>
 </section>
 
   <footer><details class="section-fold"><summary class="guide-label">數據來源同計法</summary><div class="fold-body">
@@ -2944,9 +2944,7 @@ function lineupGuide(c){
  const buttons=state.map(q=>'<button type="button" data-lineup-level="'+q.lvl+'" aria-pressed="'+(q.lvl===at.lvl)+'">'+q.lvl+' 等</button>').join("");
  const roll=k.reroll?"等主抽（慢抽）":"等主抽（升等後找主力）";
  return '<article class="card"><h3>'+esc(zhText(c.name))+'</h3><p class="lineup-now"><b>主 C：</b>'+names([k.main])+'　<b>主坦：</b>'+names([k.tank])+'　<b>'+k.roll+' '+roll+'</b></p>'+
-   ebStats(c)+'<section class="lineup-launch"><h4>幾時開始玩？</h4>'+(e.warn?'<p><b>先留意：</b>'+esc(zhText(e.warn))+'</p>':'')+
-   (e.infer?'<p class="note">部分營運係本站推演，唔係樣本觀察。</p>':'')+timings+'<p><b>抽到點停：</b>'+esc(k.stop)+' '+starInfo+'</p></section>'+
-   '<section><h4>逐級棋盤</h4><div class="lineup-levels" aria-label="揀人口等級">'+buttons+'</div>'+
+   '<section><h4>站位同逐級棋盤</h4><div class="lineup-levels" aria-label="揀人口等級">'+buttons+'</div>'+
    '<p class="lineup-now"><b>'+at.lvl+' 等：</b>'+names(shown)+'。'+(shown.length<at.lvl?'其餘格用已升星棋頂位。':'')+'</p>'+
    (at.remove.length?'<p class="lineup-now"><b>由上級換走：</b>'+names(at.remove)+'。</p>':'')+
    ((next?.add||[]).length?'<p class="lineup-now"><b>見到可以留：</b>'+names(next.add)+'。</p>':'')+
@@ -2955,8 +2953,10 @@ function lineupGuide(c){
    lineupBoardHtml(shown,roles,lineupMirror)+
    '<p class="note">褐邊：主 C；綠邊：主坦。係站位示例，唔係實測最佳格；怕對位切後排就換邊，近戰輸出唔好單獨頂第一排。</p>'+
    '<div class="usage">'+at.active.map(t=>'<span class="use sub">'+esc(t)+' '+at.counts[t]+'</span>').join("")+'</div></section>'+
-   collabFold("完整配裝同追星",gearHtml(c)+starsHtml(c))+
-   '<p class="note">參考 <a href="https://tftacademy.com/tierlist/comps" target="_blank" rel="noopener">TFT Academy</a> 營運攻略同本站盤面推演；<a href="https://maomitft.com/" target="_blank" rel="noopener">MaomiTFT</a> 用作頁面結構參考，冇將佢嘅統計混入本頁。</p></article>';
+   '<section class="lineup-launch"><h4>裝備推薦同追星</h4>'+gearHtml(c)+starsHtml(c)+'</section>'+
+   '<section class="lineup-launch"><h4>幾時開始玩？</h4>'+(e.warn?'<p><b>先留意：</b>'+esc(zhText(e.warn))+'</p>':'')+
+   (e.infer?'<p class="note">部分營運係本站推演，唔係樣本觀察。</p>':'')+timings+'<p><b>抽到點停：</b>'+esc(k.stop)+' '+starInfo+'</p></section>'+
+   '<p class="note">逐級／裝備／站位係本站 19.1c 攻略，未重新驗證為 19.2。參考 <a href="https://tftacademy.com/tierlist/comps" target="_blank" rel="noopener">TFT Academy</a> 營運攻略同本站盤面推演；<a href="https://maomitft.com/" target="_blank" rel="noopener">MaomiTFT</a> 統計另外列喺攻略最底嘅資料對照。</p></article>';
 }
 function lineupRender(refocus=false){
  const input=document.getElementById("lineupSearch"), filter=document.getElementById("lineupFilter");
@@ -3208,7 +3208,7 @@ function ovRender(reset=true){
  ovIds("overviewCount").textContent=ovShown.length+" 個陣容家族"+(source==="all"?" · OP "+tally.op+"／Meta "+tally.mt+"／Academy "+tally.ac+"／Maomi "+tally.mao+" 條來源記錄":" · "+ovNames[source]+" "+ovVersions[source])+(style!=="all"?" · 未有可核對玩法標籤嘅陣容已排除":"");
 
  const dock=ovIds("ovDock");
- dock.append(ovIds("ovLevels"),ovIds("ovComparison"),ovIds("legacyLineup"));
+ dock.append(ovIds("ovGuidePick"),ovIds("ovLevels"),ovIds("legacyLineup"),ovIds("ovComparison"));
  if(reset){ovFocus="";ovIds("ovComparison").replaceChildren();ovIds("legacyLineup").hidden=true;}
  ovTrack.innerHTML=ovShown.map(({f,rep},ix)=>{
   const {source}=rep;
@@ -3246,7 +3246,7 @@ function ovShow(i,scroll){
  const {f,rep}=picked;ovFocus=f.key;
  const panel=ovIds("ovComparison"), legacy=ovIds("legacyLineup");
  ovTrack.querySelectorAll("[data-ov-idx]").forEach((c,k)=>{c.setAttribute("aria-expanded",String(k===i));c.setAttribute("aria-label",(k===i?"收起 ":"展開 ")+ovTitle(ovShown[k].f));ovIds("ov-expand-"+k).hidden=k!==i;});
- const box=ovIds("ov-expand-"+i);box.append(ovIds("ovLevels"),panel,legacy);
+ const box=ovIds("ov-expand-"+i);const pick=ovIds("ovGuidePick");box.append(pick,ovIds("ovLevels"),legacy,panel);
  const base=rep.units.length?rep:f.rows.find(r=>r.units.length);
  const names=a=>a.map(u=>esc(zh(u))).join("、")||"無";
  const cards=f.rows.map(r=>{
@@ -3262,7 +3262,8 @@ function ovShow(i,scroll){
   return body+'</article>';
  });
  const alt=f.guides.length>1?'<div class="lineup-levels" aria-label="揀逐級攻略版本">'+f.guides.map(v=>'<button type="button" data-ov-guide="'+v+'">'+esc(zhText(COMPS[v].name))+'</button>').join("")+'</div>':"";
- panel.innerHTML='<section class="card ov-compare"><h3 id="ovDetailTitle" tabindex="-1">'+esc(ovTitle(f))+'</h3><p class="note">同一家族唔一定係同一副棋盤。共用數以兩副棋盤出現過嘅所有棋子做分母。'+(base?' 比較基準：'+ovNames[base.source]+' '+ovVersions[base.source]+'。':'')+'</p><div class="compare-versions">'+cards.join("")+'</div>'+alt+(f.guides.length?'<p class="note">逐級、裝備同站位係本站 19.1c 攻略；未重新驗證為 19.2。</p>':'<p class="note">以上係來源成型變體；本站未有逐級棋盤，可入原站睇完整攻略。</p>')+'</section>';
+ pick.hidden=!alt;pick.innerHTML=alt;
+ panel.innerHTML='<details class="section-fold ov-compare"'+(f.guides.length?'':' open')+'><summary id="ovDetailTitle" tabindex="-1" class="guide-label">四站資料對照 · '+cards.length+' 條記錄</summary><div class="fold-body"><p class="note">同一家族唔一定係同一副棋盤。共用數以兩副棋盤出現過嘅所有棋子做分母。'+(base?' 比較基準：'+ovNames[base.source]+' '+ovVersions[base.source]+'。':'')+'</p><div class="compare-versions">'+cards.join("")+'</div>'+(f.guides.length?'':'<p class="note">以上係來源成型變體；本站未有逐級棋盤，可入原站睇完整攻略。</p>')+'</div></details>';
  ovIds("ovLevels").hidden=legacy.hidden=!f.guides.length;
  if(f.guides.length)ovChooseGuide(f.guides[0]);
  if(scroll){
@@ -3273,7 +3274,7 @@ function ovChooseGuide(i){
  lineupChoice=i;lineupLevel=4;lineupMirror=false;
  ovLevelRows(i);
  ovIds("lineupDetail").innerHTML=lineupGuide(COMPS[i]);
- ovIds("ovComparison").querySelectorAll("[data-ov-guide]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.ovGuide===i)));
+ ovIds("ovGuidePick").querySelectorAll("[data-ov-guide]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.ovGuide===i)));
 }
 function overviewBoot(){
  const choices={all:"OP.GG",op:"OP.GG",mt:"MetaTFT",mao:"MaomiTFT",ac:""};
@@ -3302,7 +3303,7 @@ function ovSyncLevels(){ovIds("ovLevels").querySelectorAll("[data-ov-level]").fo
 ovIds("ovLevels").addEventListener("click",e=>{const b=e.target.closest("[data-ov-level]");if(!b)return;lineupLevel=+b.dataset.ovLevel;lineupRefreshDetail("[data-lineup-level=\""+lineupLevel+"\"]");ovSyncLevels();b.focus({preventScroll:true});});
 ovIds("lineupDetail").addEventListener("click",ovSyncLevels);
 
-ovIds("ovComparison").addEventListener("click",e=>{const guide=e.target.closest("[data-ov-guide]");if(guide)ovChooseGuide(+guide.dataset.ovGuide);});
+ovIds("ovGuidePick").addEventListener("click",e=>{const guide=e.target.closest("[data-ov-guide]");if(guide)ovChooseGuide(+guide.dataset.ovGuide);});
 ovTrack.dataset.ready="yes";
 if(!location.hash.startsWith("#setup=")&&!["#emblem","#collab"].includes(location.hash)){showTab("lineups");overviewBoot();}
 else if(location.hash==="#emblem")showTab("emblem");
