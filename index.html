@@ -647,6 +647,8 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 </style><style>
 .ov-star-tag{display:inline-flex;align-items:center;width:max-content;max-width:100%;border-radius:5px;padding:2px 6px;background:#e9eee9;color:#355649;font-size:.76rem;line-height:1.4;font-weight:750;overflow-wrap:anywhere}.ov-star-tag[data-star-type=three]{color:#62410a;background:#fbe7b6}.ov-star-tag[data-star-type=two]{color:#0d5947;background:#d6f0e4}
 .ov-targets{padding-top:10px}.ov-targets h4{margin:0 0 7px}.ov-target-row{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:8px;min-height:34px}.ov-targets p{margin:3px 0 9px}.lineup-quick-gear .gear .gitem img{height:34px;width:34px;object-fit:cover;display:block;margin-inline:auto}.lineup-quick-gear .gitem .ie{display:none}
+</style><style>
+.ov-rounds{list-style:none;padding:0;display:grid;gap:6px;margin:8px 0}.ov-rounds li{display:grid;grid-template-columns:minmax(61px,105px) minmax(0,1fr) auto;align-items:start;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0}.ov-rounds li> b{font-variant-numeric:tabular-nums}.ov-rounds li p{margin:3px 0 0}.ov-rounds button{min-width:44px;min-height:42px;margin:0}.ov-round-tag{background:#e4f1eb;color:#17533f;border-radius:5px;padding:2px 5px;font-size:.75rem;white-space:nowrap}.ov-rounds li small{font-size:.78rem;color:#135941;font-weight:650}@media(max-width:520px){.ov-rounds li{grid-template-columns:minmax(0,1fr) auto;gap:5px 8px}.ov-rounds li> b{grid-column:1;grid-row:1}.ov-rounds li>div{grid-column:1/-1;grid-row:2}.ov-rounds li>button{grid-column:2;grid-row:1}}
 </style></head>
 <body>
 <div class="wrap">
@@ -2969,6 +2971,27 @@ function lineupStarTargets(c){
  (g.s2note?'<p class="note">'+esc(zhText(g.s2note))+'</p>':'')+
  (g.s0.length?'<p class="note">唔使特登追：'+g.s0.map(u=>esc(zh(u))).join("、")+'。</p>':'')+'</section>';
 }
+
+const OV_ROUNDS=new Map([["重裝戰士 Ashe","r6","有二星希格斯開局、前排同艾希裝先定方向；露璐保留回魔裝。","艾希、安妮同核心前排先升兩星。","有艾希／露璐複本先慢抽；場上弱就先抽到可以保血，唔好死守 50 金。","主力三星後即停，升 7／8 補前排；有多餘 AP 裝先考慮塔莉雅。","ashe-lulu"],["古典樂 Jhin","f8","有古典樂開局優先留睿娜妲＋納瑟斯；二星煞蜜拉可暫拎燼裝。","中段先解鎖瑟雷西，見到即合坦裝。","4-1／4-2 升 8；先買燼、瑟雷西同梅爾，同時處理弗拉迪米爾嘅解鎖站位。","燼、瑟雷西兩星同梅爾到位先儲錢升 9；斯米奇要另做解鎖條件。","jhin-flex"],["迅捷先鋒 Kayle","f8","用二星 AP 棋同前排保血，留裝俾凱爾。","上 7 開始準備凱爾解鎖，唔好為咗搵凱爾先抽乾。","升 8 先搵凱爾、約瑞科同梅爾，優先主力兩星。","主坦同凱爾企得住先升 9；血低留 8 補質量。",""],["Hyperpop Ziggs","r5","選秀前刷新四次係解鎖瑟菈紛，唔係前期大抽；保留便宜超流行棋。","5 等先搵希格斯／柯布柯兩星，再追其他核心。","通常用 50 金以上慢抽；若只差少量牌或血量頂唔住，可以先花利息位。","核心三星充足先買經驗；提摩後期可接功能裝。","hyperpop-reroll"],["保鑣 Jax","r6","第一輪選秀前刷新四次解鎖瑟菈紛，優先合賈克斯裝；唔係一路抽落去。","先抽賈克斯兩星同升星前排，穩到血就停大抽。","6 等回到 50 金先慢抽賈克斯三星；凱能／莉莉亞揀嚟牌順嗰隻，唔使兩隻都硬追。","主 C 三星後轉升等補保鑣，搵菲艾；瑟菈紛三星要兼顧血量，唔好為佢卡住。","jaxdd"],["殺戮者 Viego","r7","維爾戈開局可以儲劍；冇相關裝同升星，先保持彈性。","7 等先找維爾戈、布蕾爾、阿姆姆兩星。","保血後留 7 等追維爾戈三星；睇同行數同手上複本。","維爾戈三星後先升人口；太多人卡牌就唔好抽乾追副 C。","slayer-viego"],["叛徒 Qiyana","r6","留姬亞娜、伊芙琳同古拉格斯；若走兌獎變體，唔好同一般叛徒當同一條路。","優先姬亞娜兩星，順手升前排；命中先收手。","6 等慢抽姬亞娜三星；其他棋三星隨緣，唔好個個都追。","主力成型先升等補前排；血少先求即時戰力。","samira-qiyana"],["重裝戰士 Vayne","f8","有物理裝，用吶兒同升星前排保血。","先到 7 等處理汎嘅解鎖，再決定要唔要小抽補前排。","8 等搵汎兩星同升星前排，按你呢版棋盤再補花式射手。","未有汎兩星或坦太薄就留 8；穩血先考慮升 9。","vayne-graves"],["重裝戰士 Draven","r7","先打最強板，有啱嘅物理裝先鎖達瑞文方向。","7 等先搵達瑞文同主坦兩星，唔好 6 等抽乾。","手上達瑞文多先追三；要保血先放低副 C 三星目標。","主力完成後升人口補羈絆，唔好為多一個附帶羈絆拆走升星坦。","draven-kaisa"],["編舞者 Ahri","f8","用升星法系過渡，先合阿璃可以接手嘅裝。","保持前排同經濟，留意亞盧妮係咪已經買得到。","8 等先找阿璃兩星同一隻兩星坦，亞盧妮再跟嚟牌補。","前排夠硬先上 9；未穩就喺 8 等加戰力。","ahri-alune"],["殺五社 Kayle","f8","吶兒／歐拉夫可以過渡，用升星法系棋暫拎凱爾裝。","先準備凱爾解鎖，唔好為湊羈絆掉走升星前排。","8 等搵凱爾兩星、約瑞科，視乎先抽到邊個再安排副 C。","夠輸出同坦先升 9；血量危險可以留 8。",""],["爵士樂 Jinx","f8","用二星柔依同兩隻前排過渡，先合會用得返嘅裝。","有吉茵珂絲方向都唔好為爵士硬上低星棋。","8 等搵吉茵珂絲同前排兩星；悠咪／梅爾邊隻先升星，就優先用嗰隻。","主力站得穩才升 9；如果唔夠輸出，先續抽兩星。","ionic-spazz"],["不世之才 Malzahar","r7","早見馬爾札哈，有啱嘅 AP 裝先鎖；留拉克絲同前排。","7 等優先馬爾札哈兩星同一隻兩星坦。","有複本同血量先留 7 慢抽三星，唔好為升人口放棄主要抽牌窗口。","馬爾札哈三星先升等；冇牌兼血低，就用現有升星陣先保名次。","malzahar-prodigy"],["奧術大師 Aurora","f8","用升星 AP 棋過場，唔需要開局等歐羅拉。","先預備派克／亞歷斯塔解鎖，再決定 8 等要追邊個前排。","8 等集中抽歐羅拉兩星同可上場嘅兩星坦；洛克視來牌補。","輸出前排都穩才衝 9；缺坦先唔好轉走所有打工棋。","backstage-access"],["Ionic Spark Jinx","f8","有鬼索可用已升星嘅攻速棋過渡，例如允娜拉；先保血。","7 等有條件先解鎖吉茵珂絲，唔需要為一隻牌抽乾。","8 等補吉茵珂絲同希瓦娜兩星；未解鎖關鍵棋就先用能上場嘅替代。","核心兩星後再升 9；五費係上限，唔係 8 等一定要抽中。",""],["海灘流行樂 Graves","f8","法裝同坦裝先俾柔依／塔里克過渡；有連勝或升星先定。","領先可以早到 7 等準備札克解鎖；唔夠錢就唔好喺 7 等大抽。","8 等補核心海灘流行樂同悠咪，主力、主坦升星比衝 9 更急。","穩血才升 9 搵派克；低血繼續用現有陣保名次。","beach-rock"],["海灘流行樂 Taliyah","f9","要較好嘅升星開局同經濟先選速 9；成日大輸就用速 8。","7 等通常唔大抽；記得處理塔莉雅所需嘅解鎖。","8 等只抽到可以保血就停；至少主力或坦有關鍵升星先儲經濟。","5-1 左右可以檢查能否升 9；升完冇錢買牌，或者仍大輸，就留 8。",""],["心鋼之聲 Sett","r5","有賽特指定英雄增幅先考慮；正常唔買經驗。","留 5 等抽賽特，至少兩星先穩血。","主力三星係大目標；高血用利息慢抽，見即將出局先落錢。","賽特三星先上人口補心鋼；冇指定增幅唔好硬玩。","punch-line-sett"]].map(x=>[x[0],x.slice(1)]));
+function lineupRoundPlan(c){
+ const d=OV_ROUNDS.get(c.name);if(!d)return "";
+ const [mode,opener,stabilize,spend,finish,guide]=d,k=v2Core(c);
+ const r5=mode==="r5",r6=mode==="r6",r7=mode==="r7",r=mode[0]==="r",rush9=mode==="f9";
+ const exact=c.name==="古典樂 Jhin";
+ const levels=r5?[4,4,5,5,5,7]:r6?[4,5,6,6,6,8]:r7?[4,5,6,7,7,8]:rush9?[4,5,6,7,8,9]:[4,5,6,7,8,9];
+ const rows=[
+  [r5?"2-1 至 2-3":"2-1",r5?"先唔買經驗":"參考上 4",opener,"開局",0],
+  ["2-5",r5?"等自然升等":"參考上 5",r5?"用自然商店留一費主力同前排，唔好為上 5 破息。":"升完如果只係多上一隻弱棋，就唔好為跟表而升；揀對主力有用嘅打工裝。","儲錢",1],
+  [r5?"3-1／3-2":"3-2",r5?"自然到 5 附近":r6?"上 6 先抽兩星":"參考上 6",r5||r6?stabilize:"有合用嘅升星前排就儲錢。除非繼續大輸，唔好喺 6 等大抽。",r5||r6?"小抽穩血":"儲錢",2],
+  [r5||r6?"3-5 至第 4 階段":"3-5／4-1",r5?"留 5 等":r6?"留 6 等":r7?"上 7 抽兩星":"升 7 過渡",r5||r6?spend:r7?stabilize:(exact?stabilize+" 唔好為升得快，喺 7 等抽乾。":stabilize),"判斷戰力",3],
+  [r5||r6?"第 4 階段":r7?"4-2 起":exact?"4-1／4-2":"4-2 前後",r5||r6?"完成先考慮升等":r7?"留 7 等追主力":rush9?"8 等輕抽":"上 8 大抽",r5||r6?finish:spend,r?"睇血量先落錢":rush9?"抽到穩就停":"集中刷新",4],
+  [rush9?"5-1 前後":"第 5 階段之後",r?"主力到位先升":"戰力穩才再升",r5||r6?"三星未齊但再輸就會出局：唔好留錢等理想回合，先買可以即刻上場嘅升星棋。":finish,r?"停抽／升等":"停抽／升 9",5]
+ ];
+ const source=guide?'<a href="https://tftacademy.com/tierlist/comps/set-19-'+esc(guide)+'" target="_blank" rel="noopener">對照 TFT Academy 攻略</a>':'同名變體數據見最底，冇原站回合表可核實時按參考節奏。';
+ return '<section class="lineup-launch"><h4>逐回合作戰表</h4><p class="note">例如 3-2 係第 3 階段第 2 回合。撳右邊等級可去睇站位。除標明原攻略嘅一行外，時間係 19.1c 參考節奏，唔係四站統計。</p><ol class="ov-rounds">'+rows.map(([round,action,why,tag,ix])=>'<li><b>'+esc(round)+'</b><div><span class="ov-round-tag">'+esc(tag)+'</span> <strong>'+esc(action)+'</strong>'+(exact&&ix===4?' <small>原攻略回合</small>':'')+'<p>'+esc(why)+'</p></div><button type="button" class="hex-control" data-round-board="'+levels[ix]+'" aria-label="'+levels[ix]+' 等棋盤">'+levels[ix]+' 等</button></li>').join("")+'</ol>'+
+ '<p class="note"><b>小抽</b>即係見到幾個即時升星就停；<b>慢抽</b>通常只花 50 金以上；<b>大抽</b>先確保主力同坦升星，唔係見到陣名就抽到零。'+source+'</p></section>';
+}
+
 let lineupPanel="overview",lineupGear="";
 function lineupGuide(c){
  const {k,state}=v2Plan({comp:c,matched:[]}), at=state.find(x=>x.lvl===lineupLevel)||state[1];
@@ -2996,7 +3019,7 @@ function lineupGuide(c){
 
  const gear='<section class="lineup-launch"><h4>邊隻用咩裝？</h4>'+gearNav+gearHtml(c,lineupGear,true)+(!lineupGear?lineupStarTargets(c):lineupStarNote(c,lineupGear))+'</section>';
  const intro=gearHtml(c,null,true)?'<section class="lineup-launch lineup-quick-gear">'+gearHtml(c,null,true)+lineupStarTargets(c)+'</section>':"";
- const content=lineupPanel==="position"?position:lineupPanel==="gear"?gear:lineupPanel==="tempo"?tempo:intro+position;
+ const content=lineupPanel==="position"?position:lineupPanel==="gear"?gear:lineupPanel==="tempo"?lineupRoundPlan(c)+tempo:intro+position;
  return '<article class="card"><h3>'+esc(zhText(c.name))+'</h3><p class="lineup-now"><b>主 C：</b>'+names([k.main])+'　<b>主坦：</b>'+names([k.tank])+'　<b>'+k.roll+' '+roll+'</b></p>'+content+
  '<p class="note">本站 19.1c 攻略；19.2 數字另列喺最底，唔混用。</p></article>';
 }
@@ -3305,7 +3328,7 @@ function ovShow(i,scroll){
  });
  const alt=f.guides.length>1?'<div class="lineup-levels" aria-label="揀逐級攻略版本">'+f.guides.map(v=>'<button type="button" data-ov-guide="'+v+'">'+esc(zhText(COMPS[v].name))+'</button>').join("")+'</div>':"";
  pick.hidden=!alt;pick.innerHTML=alt;
- panel.innerHTML='<details class="section-fold ov-compare"'+(f.guides.length?'':' open')+'><summary id="ovDetailTitle" tabindex="-1" class="guide-label">四站資料對照 · '+cards.length+' 條記錄</summary><div class="fold-body"><p class="note">同一家族唔一定係同一副棋盤。共用數以兩副棋盤出現過嘅所有棋子做分母。'+(base?' 比較基準：'+ovNames[base.source]+' '+ovVersions[base.source]+'。':'')+'</p><div class="compare-versions">'+cards.join("")+'</div>'+(f.guides.length?'':'<p class="note">以上係來源成型變體；本站未有逐級棋盤，可入原站睇完整攻略。</p>')+'</div></details>';
+ panel.innerHTML='<details class="section-fold ov-compare"'+(f.guides.length?'':' open')+'><summary id="ovDetailTitle" tabindex="-1" class="guide-label">四站資料對照 · '+cards.length+' 條記錄</summary><div class="fold-body"><p class="note">同一家族唔一定係同一副棋盤。共用數以兩副棋盤出現過嘅所有棋子做分母。'+(base?' 比較基準：'+ovNames[base.source]+' '+ovVersions[base.source]+'。':'')+'</p><div class="compare-versions">'+cards.join("")+'</div><details class="guide-fold"><summary class="guide-label">四站點樣用？</summary><div class="guide-body"><p><b>先睇共通：</b>主力、成型棋盤、持裝人同站位。唔同站嘅樣本同定義未必一樣，唔用單一勝率決定要唔要玩。</p><ul><li><a href="https://op.gg/zh-tw/tft/meta-trends/comps" target="_blank" rel="noopener">OP.GG</a>：用營運、成型變體同排位場數對照抽牌窗口及可靠程度。</li><li><a href="https://www.metatft.com/" target="_blank" rel="noopener">MetaTFT</a>：用早盤、人口趨勢、站位及替代棋盤做對照；常見唔等於必做。</li><li><a href="https://tftacademy.com/tierlist/comps" target="_blank" rel="noopener">TFT Academy</a>：用教練嘅 Stage 2–4 指南補啟動條件、保血同停抽目標。</li><li><a href="https://maomitft.com/index.html#comps" target="_blank" rel="noopener">MaomiTFT</a>：參考單件／三件裝、站位同過渡嘅分法；19.2 棋盤唔套落 19.1c 回合表。</li></ul><p class="note">逐回合勝率、裝備差值同強度曲線未有可核對嘅同版本樣本，唔用成型勝率代替。</p></div></details>'+(f.guides.length?'':'<p class="note">以上係來源成型變體；本站未有逐級棋盤，可入原站睇完整攻略。</p>')+'</div></details>';
  
  ovActive=picked;
  lineupPanel=f.guides.length?"overview":"variants";lineupGear="";
@@ -3373,6 +3396,7 @@ function ovSyncLevels(){ovIds("ovLevels").querySelectorAll("[data-ov-level]").fo
 ovIds("ovLevels").addEventListener("click",e=>{const b=e.target.closest("[data-ov-level]");if(!b)return;lineupLevel=+b.dataset.ovLevel;ovSetPane("position");ovIds("lineupDetail").querySelector("[data-lineup-level=\""+lineupLevel+"\"]")?.focus({preventScroll:true});});
 
 ovIds("lineupDetail").addEventListener("click",e=>{
+ const round=e.target.closest("[data-round-board]");if(round){lineupLevel=+round.dataset.roundBoard;ovSetPane("position");ovIds("lineupDetail").querySelector("[data-lineup-level=\""+lineupLevel+"\"]")?.focus({preventScroll:true});return;}
  const b=e.target.closest("[data-ov-gear]");if(!b){ovSyncLevels();return;}
  lineupGear=b.dataset.ovGear;ovSetPane("gear");
  [...ovIds("lineupDetail").querySelectorAll("[data-ov-gear]")].find(x=>x.dataset.ovGear===lineupGear)?.focus({preventScroll:true});
