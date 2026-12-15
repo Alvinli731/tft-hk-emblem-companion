@@ -617,7 +617,7 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
     </div>
     <div id="collabPool"></div>
     <p id="collabNoMatch" class="note" role="status" hidden>搵唔到棋子，試下用另一個名。</p>
-    <div class="step"><span class="no">2</span><h2>今場點打</h2><p>先睇開局上邊隻，再按需要展開換棋或解鎖攻略。</p></div>
+    <div class="step"><span class="no">2</span><h2>用 3 合作解斯米奇</h2><p>原本主陣照打，只睇 8 等留邊隻、9 等點樣解。</p></div>
     <div id="collabResult"></div>
     <details id="collabBadgeFold" class="section-fold collab-fold" hidden>
       <summary class="guide-label">有徽章？睇另一套過渡棋盤</summary>
@@ -1953,6 +1953,7 @@ ebScore=function(board,badges,group,old=[],mode="traits",fixed=null){
 
 const collabOriginalEbRender = ebRender;
 ebRender=function(){
+  if(document.getElementById("tabBtnCollab").getAttribute("aria-selected")==="true")return;
   collabOriginalEbRender();
   const alt=document.querySelector("#ebCollabBoard .eb-steps");
   const note=document.querySelector("#ebCollabBoard .eb-box > p");
@@ -1961,64 +1962,90 @@ ebRender=function(){
 function collabFold(label, body, id){
   return '<details class="guide-fold collab-fold"'+(id?' id="'+id+'"':'')+'><summary><span class="guide-label">'+label+'</span></summary><div class="guide-body">'+body+'</div></details>';
 }
-function analysisHtml(roster, title){
-  var sorted = roster.slice().sort(byCostThenOverlap);
-  var cheapest3 = sorted.slice(0,3);
-  var html = '<div class="analysis"><h3>'+esc(title)+'</h3>';
-  var rosterHtml='<div class="secttl">今場名單（'+roster.length+' 隻）</div><div class="units">' +
-    sorted.map(function(n){ return collabChip(n, collabSel.indexOf(n)>=0, false); }).join("") + '</div>'+unlockWarnHtml(roster)+carriesHtml(roster);
-  var earlyPool = sorted.filter(function(n){ return availLvl(n) <= 5; });
-  var early3 = earlyPool.slice(0,3);
-  if(early3.length >= 3){
-    html += '<div class="secttl">前期最平開 3 合作（唔計未解鎖棋）</div><div class="units">' +
-      early3.map(function(n){ return collabChip(n,false,false); }).join("") + '</div>' +
-      '<p class="note">前期上呢 3 隻買得到嘅棋就開到 3 合作（+12% AD/AP，每 7 次靈感送免費複製）。視乎星等、前排同主 C 配搭，同費棋可以互換。' +
-      (cheapest3.join(",") !== early3.join(",")
-        ? '全組最平 3 隻係 '+esc(cheapest3.map(function(n){return zh(n);}).join("、"))+'，但入面有解鎖棋，要解到先上得，唔好前期預佢在場。'
-        : '') + '</p>';
-  }else{
-    var lockedCheap = sorted.filter(function(n){ return UNLOCK_INFO[n]; });
-    html += '<div class="secttl">前期開唔到 3 合作</div>' +
-      (early3.length ? '<div class="units">'+early3.map(function(n){ return collabChip(n,false,false); }).join("")+'</div>' : '') +
-      '<p class="note">前期買得到嘅合作棋得 '+early3.length+' 隻，開唔到 3 合作 — 先打最強棋盤留牌，唔好為湊數犧牲強度。' +
-      (lockedCheap.length
-        ? '解鎖棋 <b>'+esc(lockedCheap.map(function(n){return zh(n);}).join("、"))+'</b> 要跟上面條件解到先入場（'+esc(lockedCheap.map(function(n){return zh(n)+"："+UNLOCK_INFO[n].when;}).join("；"))+'），解到先一次過上夠 3 隻開 3 合作。'
-        : '等抽到第 3 隻合作棋先開 3 合作。') + '</p>';
+
+/* An unlock board is a temporary setup, not a Collab carry comp. */
+var smeechRouteCache=new Map();
+function threeCollabSmeech(roster){
+  var key=roster.slice().sort().join("|");
+  if(smeechRouteCache.has(key))return smeechRouteCache.get(key);
+  var group=new Set(roster);
+  var allowed=n=>Boolean(UNIT_TRAITS[n]?.length)&&unitCost(n)<=5&&!HARD_UNLOCK_ALL[n]&&!UNLOCK_INFO[n]&&n!=="Smeech"&&n!=="Sona";
+  var three=roster.filter(allowed);
+  if(three.length<3){smeechRouteCache.set(key,null);return null;}
+  var formula=matchFormula(roster)?.formula;
+  var base=(formula||SMEECH_FORMULAS[1]).base(roster).filter(allowed);
+  var common=["Mel","Galio","Bard","Swain","Lucian","Ezreal","K'Sante","Sett","Jax","Vi","Kayn","Annie","Taric","Gnar","Olaf","Elise","Braum","Viego","Katarina","Yorick","Graves"];
+  var all=Object.keys(UNIT_TRAITS).filter(n=>allowed(n)&&!group.has(n));
+  var picks=[...new Set(base.concat(common))].filter(n=>all.includes(n)).slice(0,15);
+  var nonCollabTraits=n=>UNIT_TRAITS[n].filter(t=>t!=="合作");
+  var best=null;
+  function consider(board){
+    var record=countTraits(board,roster);
+    var n=record.active.length;
+    if(n<7)return;
+    var ninth=null,newTraits=[];
+    if(n<9){
+      all.forEach(function(u){
+        if(board.includes(u))return;
+        var opened=nonCollabTraits(u).filter(t=>(record.counts[t]||0)===traitMin(t)-1);
+        if(n+opened.length<9)return;
+        if(!ninth||unitCost(u)<unitCost(ninth)||unitCost(u)===unitCost(ninth)&&opened.length>newTraits.length){
+          ninth=u;newTraits=opened;
+        }
+      });
+      if(!ninth)return;
+    }
+    var value=(n>=9?150:0)+4*n+3*board.filter(x=>base.includes(x)).length-
+      5*board.reduce((a,u)=>a+unitCost(u),ninth?unitCost(ninth):0);
+    if(!best||value>best.value){best={board,traits:record.active,ninth,newTraits,value};}
   }
-  var sdata = smeechBoardData(roster);
-  var n = sdata.count.active.length, filler=sdata.fillers[0];
-  var route = n>=9 ? '8 等預計有 '+n+' 個羈絆；升 9 等先解到。'
-    : filler ? '8 等預計有 '+n+' 個羈絆；9 等補 '+esc(zh(filler.name))+' 開'+esc(filler.opened.join("＋"))+'。'
-    : '8 等預計有 '+n+' 個羈絆；而家冇一隻可補到 9 個，唔好硬升。';
-  var built=buildLevelBoards(roster);
-  html += collabRouteHtml(built);
-  var overlapHtml = "";
-  /* overlap with current recommended comps */
-  var overlaps = COMPS.map(function(c){
-    var hit = c.units.filter(function(u){ return roster.indexOf(u) >= 0; });
-    return {comp:c, hit:hit};
-  }).filter(function(o){ return o.hit.length > 0; })
-    .sort(function(a,b){ return b.hit.length-a.hit.length || a.comp.avg-b.comp.avg; })
-    .slice(0,5);
-  overlapHtml += '<div class="secttl">同推薦陣容核心重疊</div>';
-  if(overlaps.length){
-    overlapHtml += overlaps.map(function(o){
-      var tag = o.hit.length >= 3 ? "重疊 "+o.hit.length+" 隻 — 可揀夠 3 合作"
-        : o.hit.length === 2 ? "重疊 2 隻 — 差 1 隻湊數開 3"
-        : "重疊 1 隻";
-      return '<div class="overlaprow"><div class="cn">'+esc(zhText(o.comp.name))+
-        '<small>'+esc(o.comp.play)+' · '+tag+'</small></div><div class="units">' +
-        o.hit.map(function(n){ return collabChip(n,true,false); }).join("") + '</div></div>';
-    }).join("");
-    overlapHtml += '<p class="note">重疊越多，Collab 免費複製越幫到核心棋升星；打嗰隊就順手開 3 Collab，唔使另外湊數。</p>';
-  }else{
-    overlapHtml += '<p class="note">今場組同推薦陣容核心冇重疊 — 開 3 Collab 純粹攞屬性同免費複製經濟，唔好為湊 5 改陣。</p>';
+  function combinations(xs,count,fn,cur=[],start=0){
+    if(!count){fn(cur);return;}
+    for(var i=start;i<=xs.length-count;i++)combinations(xs,count-1,fn,cur.concat(xs[i]),i+1);
   }
-  html += collabFold("睇成員分工、裝備同解鎖提醒",rosterHtml);
-  html += collabFold("逐級上牌 · 守 3 合作（3–9 等）",levelPlanHtml(roster,built));
-  html += collabFold("斯米奇解鎖 · "+route,planForRoster(roster, "今場解鎖", collabChosen===null && roster.length===collabSel.length && !COLLAB_GROUPS.some(function(g){return g[1]===roster;})),"collabUnlockPlan");
-  html += collabFold("睇邊隊成型陣容同今場合作棋重疊",overlapHtml);
-  html += '<p class="note"><a href="#collabPickStep">返去改選擇 ↑</a></p></div>';
+  var shells=[];combinations(picks,5,b=>shells.push(b));
+  combinations(three,3,trio=>shells.forEach(five=>consider(trio.concat(five))));
+  smeechRouteCache.set(key,best);
+  return best;
+}
+
+function smeechTempoHtml(roster,d){
+  const roles=["主C","副C","主坦"];
+  const keep=new Set(d?d.board.filter(u=>roster.includes(u)):[]);
+  const rank=(a,b)=>(Number(keep.has(b))-Number(keep.has(a)))*2||unitCost(a)-unitCost(b)||strengthOf(b)-strengthOf(a);
+  const cheap=roster.filter(u=>unitCost(u)<=3&&!UNLOCK_INFO[u]&&!HARD_UNLOCK_ALL[u]);
+  const front=cheap.filter(u=>EB.units[u]?.[3]<=2).sort(rank)[0];
+  const carry=cheap.filter(u=>roles.slice(0,2).includes(collabRole(u))&&u!=="Sett"&&u!==front).sort(rank)[0];
+  const extras=roster.filter(u=>!keep.has(u));
+  const labels=[];
+  if(front)labels.push("缺前排：<b>"+esc(zh(front))+"</b>先兩星就用佢頂，裝備可以過渡。");
+  if(carry)labels.push("缺輸出：<b>"+esc(zh(carry))+"</b>已兩星、又食到你主 C 嗰套裝，就用嚟打工。");
+  return '<div class="formula"><h4>前期過渡：只留上得場同解鎖用得着嘅牌</h4>'+
+    '<p>'+(labels.length?labels.join(" "):"呢組唔使特登養一隻合作主力，跟手上兩星棋同裝備過渡就得。")+'</p>'+
+    '<p>啱位就開 3 合作，靠送牌幫升星穩血；唔好拆兩星棋，亦唔好大抽去硬開。每 7 次玩家對戰靈感先送合作棋複製，唔保證送中你想追嗰隻。</p>'+
+    (d?'<p>為咗解鎖，上面標記嗰三隻見到可留一張就夠；未上場、又唔係解鎖所需嘅合作牌'+(extras.length?'（例如 '+extras.slice(0,2).map(u=>esc(zh(u))).join("、")+'）':'')+'，唔好為佢哋卡利息。</p>':'')+
+    '</div>';
+}
+function analysisHtml(roster,title){
+  var d=threeCollabSmeech(roster);
+  var sel=roster.filter(n=>collabSel.includes(n));
+  var html='<div class="analysis"><h3>'+esc(title)+'</h3><p class="note">合作只用嚟湊第 9 個羈絆，唔係你嘅主陣。照打原本副陣，啱位先留呢條後備路。</p>';
+  if(!d){
+    html+='<p class="collab-route"><b>暫時冇核實到一條安全嘅 3 合作捷徑。</b> 留返原陣，唔好為解鎖硬升。若今場組員未揀齊，可以補埋。</p>';
+  }else{
+    var n=d.traits.length;
+    var trio=d.board.filter(u=>roster.includes(u));
+    var fill=d.ninth;
+    html+='<div class="collab-route"><p><b>先留呢 3 隻合作棋：</b> '+trio.map(u=>esc(zh(u))).join("、")+'。唔使為佢哋改主 C，亦唔使湊 5。</p>'+
+      '<p><b>8 等準備：</b> 呢副臨時棋盤開 '+n+' 個非獨特羈絆（3 合作只計 1 個）。'+(n>=9?'已砌齊條件，但 8 等未解鎖。':'第 9 隻先留喺後備席，唔使而家拆主陣。')+'</p>'+
+      '<p><b>9 等解鎖：</b> '+(fill?'上 '+esc(zh(fill))+'，開 '+esc(d.newTraits.join("＋"))+'，達到 '+(n+d.newTraits.length)+' 個羈絆。':'保住嗰 9 個羈絆，第 9 格可以放返你主陣嘅棋。')+' 達標後睇遊戲內解鎖提示，留 7 金買斯米奇。</p></div>'+
+      '<h4>8 等參考棋盤</h4><div class="units">'+d.board.map(u=>planChip(u,roster.includes(u)?"合作":null,null,roster.includes(u))).join("")+'</div>'+
+      '<p class="note">已開羈絆：'+esc(d.traits.join("、"))+'。按 1 星估算，未計你手上徽章；實際以上場棋盤顯示為準。</p>'+
+      '<p><b>幾時唔跟：</b> 仲差幾隻、冇錢升 9，或者要拆已升星主力先轉到，就唔好硬追。解完可轉返主陣，斯米奇有位先上。</p>';
+  }
+  html+=smeechTempoHtml(roster,d);
+  html+=collabFold("核對今場合作名單",'<div class="units">'+roster.map(u=>planChip(u,sel.includes(u)?"已揀":null,null,sel.includes(u))).join("")+'</div>');
+  html+='<p class="note"><a href="https://op.gg/tft/meta-trends/champion/DA_Smeech19" target="_blank" rel="noopener">核對斯米奇解鎖條件</a></p></div>';
   return html;
 }
 
@@ -2144,7 +2171,7 @@ function planForRoster(roster, groupLabel, manual){
 }
 document.getElementById("collabFormulaLibrary").innerHTML =
   SMEECH_FORMULAS.map(formulaOverviewCard).join("") +
-  '<div class="formula"><h3>F4／冇目標卡：用兜底</h3><p>影片冇交代 F4 底座。未中 F1–F3 可以用 F2 底座加掛件，唔使靠合作；揀好今場名單之後，喺「斯米奇解鎖」睇應上邊幾隻同羈絆計數。</p></div>';
+  '<div class="formula"><h3>F4／冇目標卡：用兜底</h3><p>影片冇交代 F4 底座。未中 F1–F3 可以用 F2 底座加掛件，唔使靠合作；揀好今場名單之後，喺上面睇今場實際有冇核實到 3 合作路線。</p></div>';
 document.getElementById("collabResult").addEventListener("click",function(e){
   if(e.target.closest("[data-collab-unlock]")) document.getElementById("collabUnlockPlan").open=true;
 });
@@ -2169,11 +2196,11 @@ function renderCollab(){
   document.getElementById("collabCount").textContent = "已揀 " + collabSel.length + "/6";
   document.getElementById("collabClear").disabled = collabSel.length === 0;
   document.getElementById("collabResultLink").hidden = !collabSel.length;
-  document.getElementById("collabBadgeFold").hidden = !ebGroups().length;
+  document.getElementById("collabBadgeFold").hidden = true;
 
   var box = document.getElementById("collabResult");
   if(collabSel.length === 0){
-    box.innerHTML = '<div class="empty">先揀今場有合作圖示嘅棋。認到組就會顯示開局建議。</div>';
+    box.innerHTML = '<div class="empty">先揀今場有合作圖示嘅棋。認到組就會顯示斯米奇解鎖路線。</div>';
     return;
   }
   var cands = COLLAB_GROUPS.filter(function(g){
@@ -2189,7 +2216,7 @@ function renderCollab(){
   }
   if(cands.length > 1){
     var html = summaryBarHtml("已揀 <b>"+collabSel.length+" 隻</b>（"+collabSel.map(function(n){ return esc(zh(n)); }).join("、")+"），仲有 "+cands.length+" 組吻合", "collabPickStep");
-    html += '<div class="warn">仲有 '+cands.length+' 組吻合你揀嘅棋 — 再撳多一隻你見到有 Collab 圖示嘅棋就可以收窄；或者直接撳下面「就係呢組」。認實邊組之後，逐級棋盤（3–9 等）即刻出。</div>';
+    html += '<div class="warn">仲有 '+cands.length+' 組吻合你揀嘅棋 — 再撳多一隻你見到有 Collab 圖示嘅棋就可以收窄；或者直接撳下面「就係呢組」。認實之後，就會顯示 8／9 等解鎖路線。</div>';
     html += cands.map(function(g){
       var roster = g[1].slice().sort(byCostThenOverlap);
       return '<div class="cand"><h3>第 '+g[0]+' 組（'+g[1].length+' 隻）</h3><div class="units">' +
