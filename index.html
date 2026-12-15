@@ -640,7 +640,9 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 .ov-expand{padding:0 12px 12px;min-width:0;border-top:1px solid var(--line)}.ov-expand[hidden]{display:none}.ov-expand #legacyLineup:not([hidden]){display:flex;flex-direction:column;gap:8px}.ov-expand .ov-compare{margin-top:10px}.ov-compare .units{flex-wrap:wrap}.ov-level-stack{display:grid;gap:5px;margin:6px 0 9px}.ov-level-row{min-width:0;display:grid;grid-template-columns:47px minmax(0,1fr);align-items:center;gap:5px;padding:6px;border:1px solid var(--line);border-radius:8px}.ov-level-row .hex-control{padding:0;min-width:44px;min-height:44px;margin:0}.ov-level-row .ov-roster{padding:0}.ov-level-preview h4{margin-bottom:4px}.ov-level-preview .note{margin:0}.ov-level-row .hex-control[aria-pressed=true]{outline:2px solid #338268}
 @media(max-width:780px){.ov-row{grid-template-columns:minmax(0,1fr) 44px;gap:6px;padding:8px 9px}.ov-row-title{grid-column:1;grid-row:1}.ov-row .ov-open{grid-column:2;grid-row:1}.ov-row>.ov-roster{grid-row:2;grid-column:1/-1;gap:3px}.ov-row>.ov-stats{grid-row:3;grid-column:1/-1}.ov-row>.ov-roster .ov-unit{width:calc((100% - 24px)/9);flex-basis:calc((100% - 24px)/9);min-width:32px}.ov-row>.ov-roster .ov-unit img,.ov-row>.ov-roster .ov-unit .champ-fallback{width:31px;height:31px}.ov-expand{padding-inline:8px}}
 </style>
-</head>
+<style>
+.ov-titleline{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}.ov-grades{display:inline-flex;gap:4px;flex-wrap:wrap;align-items:baseline}.ov-grade{display:inline-block;border-radius:5px;padding:2px 5px;color:#14463b;background:#e7f2ea;font-size:.71rem;white-space:nowrap;line-height:1.35}.ov-grade[data-tier="S"]{background:#eee5ff;color:#4d2683}.ov-grade[data-tier="A"]{background:#fbebc8;color:#694307}.ov-grade small{font-size:.68rem;color:inherit}.ov-row{grid-template-columns:minmax(183px,1.35fr) minmax(0,2.8fr) minmax(167px,1.3fr) 44px}@media(max-width:780px){.ov-row{grid-template-columns:minmax(0,1fr) 44px}}
+</style></head>
 <body>
 <div class="wrap">
   <header class="hero-board">
@@ -756,7 +758,7 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 </div>
 <p class="note" id="overviewCount" role="status"></p>
 <div class="ov-catalog" id="overviewCards" aria-label="陣容列表"></div>
-<p class="note ov-rule">「幾站有列」唔等於幾站投票；陣容按主力／核心羈絆歸類，同家族可以有唔同棋盤。數字按來源同版本分開，唔合併勝率。Academy 係編輯分級。</p>
+<p class="note ov-rule">「幾站有列」唔等於幾站投票；陣容按主力／核心羈絆歸類，同家族可以有唔同棋盤。數字按來源同版本分開，唔合併勝率。評級只列已核實嘅來源。OP.GG 同 Academy 為 19.1c；MaomiTFT 有標 19.2，唔當同版評分。</p>
 <div id="ovDock" hidden><div id="ovLevels" hidden></div><div id="ovComparison"></div><div id="legacyLineup" hidden><p id="lineupCount"></p><div id="lineupList"></div><div id="lineupDetail"></div></div></div>
 </section>
 
@@ -3125,6 +3127,17 @@ const ovMao=[["Bodyguard Jax","保鑣 賈克斯與瑟菈紛",[4.16,22,55,"7.8K",
 
 const ovNames={op:"OP.GG",mt:"MetaTFT",ac:"TFT Academy",mao:"MaomiTFT"};
 const ovVersions={op:"19.1c",mt:"19.1c",ac:"19.1c",mao:"19.2"};
+// OP.GG grades explicitly visible in the user's 19.1c screenshot (average rank tier), not inferred.
+const ovOpGrades=new Map([["Juggernaut Ashe","S"],["Classical Jhin","A"],["Swiftstriker Kayle","A"],["Bodyguard Jax","A"],["Renegade Qiyana","A"],["Hyperpop Ziggs","A"],["Illbeats Draven","A"]]);
+const ovMaoGradeTitles=new Set(["保鑣 賈克斯與瑟菈紛","殺五社 凱爾與梅爾","古典樂 燼與弗拉迪米爾","重裝戰士 汎與葛雷夫","非主流 歐羅拉與梅爾","K/DA 姬亞娜與伊芙琳"]);
+function ovGrades(f){
+ const op=ovOpGrades.get(f.key), parts=[];
+ if(op)parts.push(["OP.GG",op,"19.1c · 平均名次分級"]);
+ for(const r of f.rows.filter(x=>x.source==="ac"))parts.push(["TFT Academy",r.tier==="X"?"情境":r.tier,"19.1c · 編輯攻略分級"]);
+ const m=f.rows.find(x=>x.source==="mao"&&ovMaoGradeTitles.has(x.title));
+ if(m)parts.push(["MaomiTFT","A","19.2 · "+m.title+" 變體"]);
+ return parts.length?'<span class="ov-grades">'+parts.map(([name,g,note])=>'<span class="ov-grade" data-tier="'+esc(g)+'" title="'+esc(note)+'">'+esc(name)+' <b>'+esc(g)+(g==="情境"?"":" 級")+'</b>'+(name==="MaomiTFT"?' <small>19.2</small>':'')+'</span>').join("")+'</span>':"";
+}
 const ovGuidesToFamily=["Juggernaut Ashe","Classical Jhin","Swiftstriker Kayle","Hyperpop Ziggs","Bodyguard Jax","Slayer Viego","Renegade Qiyana","Juggernaut Vayne","Illbeats Draven","Choreographer Ahri","Pentakill Kayle","Jazz Jinx","Prodigy Malzahar","Arcanist Aurora","Ionic Spark Jinx","Beach Pop Taliyah/Graves","Beach Pop Taliyah/Graves","Heartsteel Sett"];
 const ovIds=id=>document.getElementById(id);
 const ovTrack=ovIds("overviewCards"),ovSource=ovIds("ovSource"),ovSort=ovIds("ovSort"),ovQuery=ovIds("lineupSearch"),ovStyle=ovIds("lineupFilter");
@@ -3194,7 +3207,7 @@ function ovRender(reset=true){
   const featured=ovFeatured(f,rep);
   const k=f.guides.length?v2Core(COMPS[f.guides[0]]):null;
   const title=esc(ovTitle(f));
-  return '<article class="ov-layout"><div class="ov-row"><div class="ov-row-title"><h3 id="ov-title-'+ix+'">'+title+'</h3><p><small>'+ovNames[source]+' '+ovVersions[source]+(p?' · '+esc(p):'')+' · '+ovVersionsFound(f)+' 站</small></p></div>'+
+  return '<article class="ov-layout"><div class="ov-row"><div class="ov-row-title"><div class="ov-titleline"><h3 id="ov-title-'+ix+'">'+title+'</h3>'+ovGrades(f)+'</div><p><small>'+ovNames[source]+' '+ovVersions[source]+(p?' · '+esc(p):'')+' · '+ovVersionsFound(f)+' 站</small></p></div>'+
    ovRoster(rep.units.length?rep.units:featured,featured,k?.tank,rep.units.length?"成型棋子":"攻略主力")+
    ovRowStats(rep)+'<button type="button" class="hex-control ov-open" data-ov-idx="'+ix+'" aria-label="展開 '+title+'" aria-expanded="false" aria-controls="ov-expand-'+ix+'"><span aria-hidden="true">⌄</span></button></div>'+
    '<div id="ov-expand-'+ix+'" class="ov-expand" hidden></div></article>';
