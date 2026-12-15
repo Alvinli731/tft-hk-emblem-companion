@@ -656,7 +656,7 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
       <li>合作 Collab：40 組預設組合、3／5 級效果（+12%／+22%）、每 7 次靈感送複製，嚟自 TFTraits Collab 頁同 OP.GG Set 19（Patch 19.1c）；斯米奇 解鎖（9 等＋9 個非 Unique 羈絆）、索娜 解鎖（10 等＋靈感 20 次）經 OP.GG、PivotTFT 交叉核對。第 11／37／38 組名單未核實，工具容許手動補齊；索娜 靈感係咪 10 等後先計未實機核實，以遊戲內提示為準。</li>
       <li>用 Collab 湊 9 羈絆解 斯米奇 嘅公式（F1–F3 底座、目標卡、兜底掛件）嚟自「手刃猫咪TFT」兩條影片：<a href="https://youtu.be/fZVZ4PMbbGU" target="_blank" rel="noopener">簡化版（2:53）</a>、<a href="https://youtu.be/jBTsGkbz2JI" target="_blank" rel="noopener">詳細版（6:56）</a>，羈絆數逐套驗算，9 等門檻經 OP.GG、Mobalytics 核實。影片 F4 組（目標卡 犽凝／慨影／拉克絲）底座名單未交代、未核實，工具改用兜底打法，唔亂砌；影片聲稱四套覆蓋 40 組入面 35 組，已知冇目標卡嘅第 2、4、6、12、28 組用兜底公式。</li>
       <li>合作主力分級（主C／副C／主坦／湊數）同適用裝備：按 OP.GG 陣容主C、MID.GG 棋子平均名次、TFT Academy 實配裝整理（Patch 19.1c）；英雄中文名用台服正式譯名（OP.GG 繁中版核對）。</li>
-      <li>合作逐級棋盤（3–9 等每級成副棋盤用邊幾隻、新加／換走邊隻、開幾多合作同羈絆、留邊啲牌、升等定抽牌）係按今場組員費用、主力分級、解鎖時機同斯米奇公式自動生成嘅打法建議，唔係官方數據；實際要按血量、經濟同商店嚟調整。解鎖棋（泰貝爾留安妮 2 星＋裝、伊芙琳湊 3 隻 K/DA／叛徒、吉茵珂絲／汎 7 等先計條件、弗拉迪米爾 8 等）未解到之前唔計入 3 合作數；納瑟斯／睿娜妲．格萊斯克／加里歐／星朵拉係咪仲要解鎖來源分歧（遊戲檔案列為解鎖棋，OP.GG 繁中版未顯示條件），可能已唔使解鎖，以遊戲內為準。</li>
+      <li>合作逐級棋盤（3–9 等每級成副棋盤用邊幾隻、新加／換走邊隻、開幾多合作同羈絆、留邊啲牌、升等定抽牌）係按今場組員費用、主力分級、前排同解鎖時機生成嘅守 3 路線，斯米奇公式另計，唔係官方數據；實際要按血量、經濟同商店嚟調整。解鎖棋（泰貝爾留安妮 2 星＋裝、伊芙琳湊 3 隻 K/DA／叛徒、吉茵珂絲／汎 7 等先計條件、弗拉迪米爾 8 等）未解到之前唔計入 3 合作數；納瑟斯／睿娜妲．格萊斯克／加里歐／星朵拉係咪仲要解鎖來源分歧（遊戲檔案列為解鎖棋，OP.GG 繁中版未顯示條件），可能已唔使解鎖，以遊戲內為準。</li>
       <li>斯米奇羈絆計數：只計已啟動嘅非 Unique 羈絆，心鋼之聲／R&amp;B 1 隻即啟動，合作／海灘流行樂／Ionic Spark／殺五社／搖滾樂／True Damage 要 3 隻，K/DA 計星等總和要 3（規劃按湊數棋 1 星計），其餘 2 隻啟動；棋子羈絆表嚟自遊戲檔案（tft.ninja Patch 19.1）同 OP.GG 繁中版交叉核對。A／B 標籤係按「底座 6 隻＋2 隻今場合作棋」公式棋盤計，你實際棋盤唔同，羈絆數會唔同，要按同一方法自己數一次。</li>
       <li>3–4 等「開局最多羈絆」搜尋 1–2 費棋；5–9 等係由前一級延伸嘅過渡建議。棋費、解鎖與羈絆門檻對照 <a href="https://op.gg/tft/set/19" target="_blank" rel="noopener">OP.GG Set 19</a>，片中四等陣容另有原片連結。數據為 19.1c、2026-12-13 快照，唔係實戰模擬或即時數據。</li>
     </ul>
@@ -1810,398 +1810,154 @@ function boardAvailLvl(n){
   if(n === "Jax") return 5; /* 底座棋，唔好預佢開局在場 */
   return 1;
 }
+function collabRole(n){return COLLAB_CARRY[n]?.[0] || "湊數";}
+function collabCore(roster){
+  const normal = roster.filter(n=>!UNLOCK_INFO[n]&&!HARD_UNLOCK_ALL[n]);
+  const mains = normal.filter(n=>collabRole(n)==="主C" && n!=="Sett");
+  const reroll=mains.filter(n=>unitCost(n)<=3).sort((a,b)=>unitCost(a)-unitCost(b)||strengthOf(b)-strengthOf(a))[0] || null;
+  const late=mains.filter(n=>unitCost(n)>=4).sort((a,b)=>strengthOf(b)-strengthOf(a))[0] || null;
+  const tank=normal.filter(n=>collabRole(n)==="主坦").sort((a,b)=>strengthOf(b)-strengthOf(a))[0] || null;
+  return {reroll,late,tank,roll:reroll?({1:5,2:6,3:7}[unitCost(reroll)]):late?8:null};
+}
 function buildLevelBoards(roster){
-  var data = smeechBoardData(roster);
-  var target8 = data.board8.slice();
-  var base = data.base.slice();
-  var isA = data.count.active.length >= 9;
-  function role(n){ return COLLAB_CARRY[n] ? COLLAB_CARRY[n][0] : null; }
-  var carries = roster.filter(function(n){ return role(n) === "主C"; })
-    .sort(function(a,b){ return unitCost(a)-unitCost(b) || strengthOf(b)-strengthOf(a); });
-  var reroll = carries.filter(function(n){ return unitCost(n) <= 3; })[0] || null;
-  var rerollLvl = reroll ? (unitCost(reroll) <= 2 ? 3 : 5) : 99;
-  var POOL = ["Annie","Olaf","Neeko","Kobuko","Ziggs","Tristana","Samira","Ekko","Kai'Sa"];
-  var COST_CAP = {3:2, 4:3, 5:3, 6:3, 7:4, 8:5, 9:7};
-  var IDEAL_CAP = {3:2, 4:2, 5:3, 6:3, 7:4, 8:5, 9:5};
-  var TARGET_W = {3:14, 4:22, 5:36, 6:58, 7:95, 8:0, 9:0};
-
-  function candidates(lvl){
-    var seen = {}, out = [];
-    roster.concat(base).concat(target8).concat(POOL).forEach(function(n){
-      if(seen[n]) return; seen[n] = 1;
-      if(boardAvailLvl(n) > lvl) return;
-      if(unitCost(n) > COST_CAP[lvl]) return;
-      if(HARD_UNLOCK_ALL[n] && target8.indexOf(n) < 0 && base.indexOf(n) < 0) return;
-      out.push(n);
-    });
-    return out;
+  const core=collabCore(roster), data=smeechBoardData(roster);
+  const group=new Set(roster), pool=new Set(roster);
+  // Feed the board recognisable carry comps, their partners, and cheap frontline,
+  // not just the Smeech formula pieces.
+  for(const c of COMPS){
+    if(c.units.some(n=>group.has(n))) for(const n of c.units) pool.add(n);
   }
-  function unitScore(n, lvl){
-    var r = role(n), s = 0;
-    if(roster.indexOf(n) >= 0){
-      s += {"主C":46,"主坦":36,"副C":26,"湊數":6}[r || "湊數"] + 18;
-    }else if(n === "Annie"){
-      s += roster.indexOf("Tibbers") >= 0 ? 34 : 24;
+  ["Annie","Neeko","Olaf","Leona","Taric","Yorick","Garen","Swain","Braum","Galio","Gnar","Bard","Ziggs","Samira","Ekko","Lulu","Teemo","Nunu","Shyvana","Zeri"].forEach(n=>pool.add(n));
+  const cap={3:2,4:2,5:3,6:3,7:4,8:5,9:5};
+  const isFront=n=>!!EB.units[n] && EB.units[n][3]<=2;
+  const ncollab=b=>b.filter(n=>group.has(n)).length;
+  const units=[...pool].filter(n=>EB.units[n]&&!UNLOCK_INFO[n]&&!HARD_UNLOCK_ALL[n]&&unitCost(n)<=5);
+  const roleValue={主C:13,主坦:14,副C:7,湊數:1};
+  const ownedAt=(n,lvl)=>unitCost(n)<=cap[lvl]&&boardAvailLvl(n)<=lvl;
+  function mainFor(lvl){return core.reroll||(lvl>=8?core.late:null);}
+  const activeAt=(b)=>countTraits(b,roster).active;
+  function score(b,lvl,prev,fixedCarry=null){
+    const carry=fixedCarry||mainFor(lvl);
+    const active=activeAt(b);
+    const carryTraits=carry?(UNIT_TRAITS[carry]||[]):[];
+    const front=b.filter(isFront).length;
+    const c=ncollab(b);
+    let x=(c===3?32:c<3?c*6:0)+(front===0?-120:Math.min(front,lvl>=5?2:1)*29);
+    x+=active.filter(t=>t!=="合作").length*8+active.filter(t=>carryTraits.includes(t)).length*20;
+    if(carry&&b.includes(carry))x+=100;
+    if(core.tank&&b.includes(core.tank))x+=20;
+    for(const u of b){
+      x+=roleValue[collabRole(u)]||0;
+      x+=prev.includes(u)?8:0;
+      x-=unitCost(u)*(lvl<=5?6:2);
+    }
+    return x;
+  }
+  const boards=[];
+  let prev=[];
+  for(let lvl=3;lvl<=9;lvl++){
+    const available=units.filter(n=>ownedAt(n,lvl));
+    const availableCollab=available.filter(n=>group.has(n));
+    const bestByBase=available.slice().sort((a,b)=>score([b],lvl,prev)-score([a],lvl,prev));
+    const search=[...new Set([...availableCollab,...bestByBase.slice(0,13),...prev,...[mainFor(lvl),core.tank].filter(n=>available.includes(n))])];
+    let best=null,bestScore=-Infinity;
+    function offer(board){
+      if(board.length!==lvl||new Set(board).size!==lvl||ncollab(board)>3)return;
+      const s=score(board,lvl,prev);
+      if(s>bestScore){best=board;bestScore=s;}
+    }
+    if(!prev.length){
+      for(let i=0;i<search.length;i++)for(let j=i+1;j<search.length;j++)for(let k=j+1;k<search.length;k++)offer([search[i],search[j],search[k]]);
     }else{
-      s += 18;
+      const fresh=search.filter(n=>!prev.includes(n));
+      for(const n of fresh)offer([...prev,n]);
+      for(const gone of prev){
+        const base=prev.filter(n=>n!==gone);
+        for(let i=0;i<fresh.length;i++)for(let j=i+1;j<fresh.length;j++)offer([...base,fresh[i],fresh[j]]);
+      }
     }
-    if(target8.indexOf(n) >= 0) s += TARGET_W[lvl];
-    if(base.indexOf(n) >= 0) s += 14;
-    if(reroll && n === reroll && lvl >= rerollLvl) s += 80;
-    if(lvl >= 7 && roster.indexOf(n) >= 0 && unitCost(n) >= 4 && (r === "主C" || r === "主坦")) s += 22;
-    s += overlapCount(n) * 3;
-    s -= Math.max(0, unitCost(n) - IDEAL_CAP[lvl]) * 24;
-    s -= unitCost(n) * 1.5;
-    return s;
+    if(!best)best=[...prev,...search.filter(n=>!prev.includes(n)&&!group.has(n))].slice(0,lvl);
+    const c=countTraits(best,roster), collabN=ncollab(best);
+    boards.push({lvl,board:best,added:best.filter(x=>!prev.includes(x)),removed:prev.filter(x=>!best.includes(x)),collabN,collabTier:collabN>=3?3:0,traits:c.active});
+    prev=best;
   }
-  function boardScore(board, lvl){
-    var s = 0;
-    board.forEach(function(n){ s += unitScore(n, lvl); });
-    var cnt = countTraits(board, roster);
-    s += cnt.active.length * 16 + cnt.near.length * 4;
-    var cn = board.filter(function(n){ return roster.indexOf(n) >= 0; }).length;
-    if(cn >= 5) s += 100;
-    else if(cn >= 3) s += 58;
-    else s += cn * 24;
-    return s;
-  }
-  function combos(list, k){
-    var out = [];
-    (function rec(start, cur){
-      if(cur.length === k){ out.push(cur.slice()); return; }
-      for(var i = start; i < list.length; i++){ cur.push(list[i]); rec(i+1, cur); cur.pop(); }
-    })(0, []);
-    return out;
-  }
-  function collabN(board){ return board.filter(function(n){ return roster.indexOf(n) >= 0; }).length; }
-  function targetN(board){ return board.filter(function(n){ return target8.indexOf(n) >= 0; }).length; }
-
-  /* ---- 3 等開局棋盤 ---- */
-  var cand3 = candidates(3);
-  var cheapCollab3 = roster.filter(function(n){
-    return boardAvailLvl(n) <= 3 && unitCost(n) <= 2;
-  });
-  var needCollab3 = Math.min(2, cheapCollab3.length);
-  var best3 = null, best3Score = -1e9;
-  combos(cand3, 3).forEach(function(b){
-    if(collabN(b) < needCollab3) return;
-    if(reroll && rerollLvl <= 3 && b.indexOf(reroll) < 0) return;
-    var s = boardScore(b, 3);
-    if(s > best3Score){ best3Score = s; best3 = b; }
-  });
-  if(!best3) best3 = cand3.slice(0, 3);
-
-  var boards = [{lvl:3, board:best3.slice(), added:best3.slice(), removed:[]}];
-  var prev = best3.slice();
-
-  /* ---- 4–7 等：加 1 隻，或者換 1 隻＋加 2 隻 ---- */
-  for(var lvl = 4; lvl <= 7; lvl++){
-    var cand = candidates(lvl).filter(function(n){ return prev.indexOf(n) < 0; });
-    var availCollab = roster.filter(function(n){ return boardAvailLvl(n) <= lvl; }).length;
-    var options = [];
-    cand.forEach(function(a){ options.push({board:prev.concat([a]), removed:[]}); });
-    prev.forEach(function(out){
-      if(reroll && out === reroll && lvl >= rerollLvl) return;
-      var keep = prev.filter(function(n){ return n !== out; });
-      combos(cand, 2).forEach(function(pair){
-        options.push({board:keep.concat(pair), removed:[out]});
-      });
-    });
-    /* 約束優先次序：重抽嗰級一定要保住 3 合作（免費複製）；6 等前保 3 合作優先過底座進度，
-       7 等先全力轉公式棋盤。逐層放寬，唔會因為湊唔齊就成副亂砌。 */
-    var tiers = [];
-    if(lvl <= 5) tiers = [{c:3}, {}];
-    else if(lvl === 6) tiers = [{c:3,t:4}, {t:4}, {c:3}, {}];
-    else tiers = [{c:3,t:6}, {t:6}, {}];
-    function pick(cond){
-      var best = null, bs = -1e9;
-      options.forEach(function(o){
-        if(reroll && lvl >= rerollLvl && o.board.indexOf(reroll) < 0) return;
-        if(cond.c && availCollab >= 3 && collabN(o.board) < cond.c) return;
-        if(cond.t && targetN(o.board) < cond.t) return;
-        var s = boardScore(o.board, lvl) - (o.removed.length ? (lvl === 7 ? 8 : 16) : 0);
-        if(s > bs){ bs = s; best = o; }
-      });
-      return best;
+  // Only offer 5 when the default board already has 3, both extra units have
+  // independent combat roles, and the swaps retain the carry and frontline.
+  const options=[];
+  for(const b of boards.filter(b=>b.lvl>=8&&b.collabN===3)){
+    const main=mainFor(b.lvl);
+    if(!main||!b.board.includes(main)||!group.has(main))continue;
+    const extra=units.filter(n=>group.has(n)&&!b.board.includes(n)&&ownedAt(n,b.lvl)&&collabRole(n)!=="湊數");
+    const outs=b.board.filter(n=>!group.has(n)&&n!==core.tank&&n!==main);
+    const important=(UNIT_TRAITS[main]||[]).filter(t=>b.traits.includes(t));
+    const minFront=Math.min(2,b.board.filter(isFront).length);
+    for(let i=0;i<extra.length;i++)for(let j=i+1;j<extra.length;j++)for(let k=0;k<outs.length;k++)for(let z=k+1;z<outs.length;z++){
+      const add=[extra[i],extra[j]], remove=[outs[k],outs[z]];
+      const board=b.board.filter(n=>!remove.includes(n)).concat(add);
+      const traits=activeAt(board);
+      const lost=b.traits.filter(t=>!traits.includes(t));
+      if(board.filter(isFront).length<minFront||important.some(t=>!traits.includes(t))||lost.length>1) continue;
+      // No raw "+5 Collab" bonus in the safety checks. Rank only eligible alternatives.
+      options.push({lvl:b.lvl,add,remove,board,lost,signal:score(board,b.lvl,b.board)-score(b.board,b.lvl,b.board)+32});
     }
-    var chosen = null;
-    for(var ti = 0; ti < tiers.length && !chosen; ti++) chosen = pick(tiers[ti]);
-    var added = chosen.board.filter(function(n){ return prev.indexOf(n) < 0; });
-    boards.push({lvl:lvl, board:chosen.board.slice(), added:added, removed:chosen.removed.slice()});
-    prev = chosen.board.slice();
   }
-
-  /* ---- 8 等：斯米奇公式棋盤（底座 6 隻＋2 隻） ---- */
-  boards.push({lvl:8, board:target8.slice(),
-    added:target8.filter(function(n){ return prev.indexOf(n) < 0; }),
-    removed:prev.filter(function(n){ return target8.indexOf(n) < 0; })});
-  prev = target8.slice();
-
-  /* ---- 9 等：解鎖棋盤（8 等棋盤＋補位棋／最強第 9 隻） ---- */
-  var ninth = null;
-  if(!isA && data.fillers.length) ninth = data.fillers[0].name;
-  if(!ninth){
-    var rest = roster.filter(function(n){
-      return prev.indexOf(n) < 0 && boardAvailLvl(n) <= 9;
-    }).sort(function(a,b){ return strengthOf(b)-strengthOf(a); });
-    ninth = rest[0] || POOL.filter(function(n){ return prev.indexOf(n) < 0; })[0];
-  }
-  var board9 = prev.concat([ninth]);
-  boards.push({lvl:9, board:board9, added:[ninth], removed:[]});
-
-  boards.forEach(function(b){
-    var cnt = countTraits(b.board, roster);
-    b.collabN = collabN(b.board);
-    b.collabTier = b.collabN >= 5 ? 5 : (b.collabN >= 3 ? 3 : 0);
-    b.traits = cnt.active;
-    b.near = cnt.near;
-    b.counts = cnt.counts;
-  });
-  return {boards:boards, data:data, reroll:reroll, rerollLvl:rerollLvl, ninth:ninth, isA:isA};
+  options.sort((a,b)=>a.lvl-b.lvl||b.signal-a.signal);
+  return {boards,core,data,five:options[0]||null};
 }
-
-function levelPlanHtml(roster){
-  function role(n){ return COLLAB_CARRY[n] ? COLLAB_CARRY[n][0] : "湊數"; }
-  function names(list){ return list.map(function(n){ return zh(n); }).join("、"); }
-  function uniq(list){
-    var out=[]; list.forEach(function(n){ if(n && out.indexOf(n)<0) out.push(n); }); return out;
-  }
-  function row(lbl, body){ return '<div class="lvlrow"><span class="llbl">'+lbl+'</span><div class="lbody">'+body+'</div></div>'; }
-  function card(lvl, title, rows, final){
-    return '<div class="lvlcard'+(final?" final":"")+'"><div class="lvlhead"><span class="lvlno">'+lvl+' 等</span>' +
-      '<span class="lvltitle">'+title+'</span></div>'+rows+'</div>';
-  }
-
-  var built = buildLevelBoards(roster);
-  var boards = built.boards, data = built.data, reroll = built.reroll;
-  var formula = data.formula, base = data.base;
-  var baseLabel = formula ? (formula.id+" 底座") : "兜底 F2 底座";
-  var isA = built.isA;
-  var firstFiller = data.fillers[0] || null;
-  var sortedStrong = roster.slice().sort(function(a,b){ return strengthOf(b)-strengthOf(a) || unitCost(a)-unitCost(b); });
-  var carries = roster.filter(function(n){ return role(n)==="主C"; })
-    .sort(function(a,b){ return unitCost(a)-unitCost(b) || strengthOf(b)-strengthOf(a); });
-  var tanks = roster.filter(function(n){ return role(n)==="主坦"; })
-    .sort(function(a,b){ return unitCost(a)-unitCost(b) || strengthOf(b)-strengthOf(a); });
-  var subs = roster.filter(function(n){ return role(n)==="副C"; });
-  var fodder = roster.filter(function(n){ return role(n)==="湊數"; });
-  var hardUnlocks = roster.filter(function(n){ return UNLOCK_INFO[n]; });
-  var five = sortedStrong.slice(0,5);
-  var dropFive = roster.filter(function(n){ return five.indexOf(n)<0; });
-  var lateMains = roster.filter(function(n){ return unitCost(n)>=4 && (role(n)==="主C" || role(n)==="主坦"); });
-  var keepNames = uniq(carries.concat(tanks));
-  var mainCount = carries.length + tanks.length;
-
-  function boardChip(n, isNew){
-    var tags = "";
-    if(isNew) tags += '<span class="tag new">新加</span>';
-    if(roster.indexOf(n) >= 0) tags += '<span class="tag">合作</span>';
-    if(reroll && n === reroll) tags += '<span class="tag add">主C</span>';
-    return '<span class="unit'+(roster.indexOf(n)>=0?" hit":"")+(isNew?" new":"")+'">'+champIcon(n)+esc(zh(n))+
-      '<span class="cost">'+unitCost(n)+'費</span>'+tags+unlockTagHtml(n)+'</span>';
-  }
-  function boardChips(b){
-    var order = {"主C":0,"主坦":1,"副C":2,"湊數":3};
-    var sorted = b.board.slice().sort(function(a,c){
-      return unitCost(a)-unitCost(c) ||
-        (order[role(a)]!==undefined?order[role(a)]:2)-(order[role(c)]!==undefined?order[role(c)]:2) ||
-        (a<c?-1:1);
-    });
-    return '<div class="units">'+sorted.map(function(n){
-      return boardChip(n, b.lvl > 3 && b.added.indexOf(n) >= 0);
-    }).join("")+'</div>';
-  }
-  function reserveChips(list){
-    return '<div class="units">'+list.map(function(n){
-      return planChip(n, roster.indexOf(n)>=0 ? "合作" : null, null, roster.indexOf(n)>=0);
-    }).join("")+'</div>';
-  }
-  function unlockKeepText(lvl){
-    var locked = hardUnlocks.filter(function(n){ return boardAvailLvl(n) > lvl; });
-    if(!locked.length) return "";
-    return '解鎖棋 <b>'+esc(names(locked))+'</b> 未解到，唔好預佢哋在場：' + locked.map(function(n){
-      return esc(zh(n))+'要留'+esc(UNLOCK_INFO[n].keep)+'（'+esc(UNLOCK_INFO[n].when)+'入場）';
-    }).join("；") + '。';
-  }
-  function titleFor(b){
-    if(b.lvl === 3){
-      if(b.collabN >= 3) return "開局 3 隻合作，即開 3 合作";
-      if(b.collabN >= 2) return "開局 3 隻："+b.collabN+" 隻合作＋強棋頂位";
-      if(b.collabN === 1) return "開局 3 隻：1 隻合作＋2 隻強棋";
-      return "開局 3 隻最強棋盤，合作棋留住等升等";
-    }
-    if(b.lvl === 8) return isA ? "公式棋盤 8 隻：已夠 9 羈絆（A 標籤）"
-                                : "公式棋盤 8 隻：得 "+b.traits.length+" 個羈絆（B 標籤）";
-    if(b.lvl === 9) return isA ? "解鎖棋盤 9 隻：上最強第 9 隻即解斯米奇"
-                                : "解鎖棋盤 9 隻：補"+zh(built.ninth)+"開齊 9 羈絆解斯米奇";
-    if(reroll && ((unitCost(reroll)===2 && b.lvl===6) || (unitCost(reroll)===3 && b.lvl===7) ||
-                  (unitCost(reroll)===1 && b.lvl===5))){
-      return b.lvl+" 隻圍繞"+zh(reroll)+"，慢抽追三星";
-    }
-    if(b.collabTier === 5) return b.lvl+" 隻：開 5 合作（+22%）";
-    if(b.collabTier === 3) return b.lvl+" 隻：開 3 合作（+12%）";
-    return b.lvl+" 隻：未開到 3 合作，先保棋盤強度";
-  }
-  function guideFor(b){
-    var lvl = b.lvl;
-    if(lvl === 3){
-      var cheap = roster.filter(function(n){ return boardAvailLvl(n)<=3 && unitCost(n)<=2; });
-      if(b.collabN >= 3) return '<p>開局 3 隻都係合作棋，即開 <b>3 合作</b>，由第一場開始儲靈感攞免費複製，複製優先俾主力升星。唔抽牌，儲錢升 4 等。</p>';
-      if(b.collabN >= 2) return '<p>開局上呢 3 隻，合作棋有 '+b.collabN+' 隻，差 '+(3-b.collabN)+' 隻就開 3 合作 — 4 等補埋第 3 隻合作棋，開始儲靈感攞免費複製。唔抽牌，儲錢升 4 等。</p>';
-      if(cheap.length) return '<p>今場平合作棋得 '+cheap.length+' 隻，開局先上 '+b.collabN+' 隻合作＋強棋保血；其餘合作棋見到留住，升等／解鎖到先上。唔抽牌，儲錢升 4 等。</p>';
-      return '<p>今場冇平合作棋（全部 3 費以上或者要解鎖），開局上最強 3 隻保血，<b>合作棋見到留住喺後備席</b>，等升等買得起／解鎖到先一次過上。唔抽牌，儲錢升 4 等。</p>';
-    }
-    if(lvl === 4) return '<p>4 等唔抽牌，儲錢升 5 等；連勝提早升保連勝，連敗儲利息。'+(b.collabTier===3?'已經開 3 合作，靈感免費複製優先俾主力升星。':'未開到 3 合作唔好硬湊弱棋，等平合作棋／解鎖棋到先上。')+'</p>';
-    if(lvl === 5){
-      if(reroll && unitCost(reroll)===1) return '<p><b>有賽特 hero augment：</b>5 等儲 50 金慢抽追賽特三星，三星齊先升人口。<b>冇 augment 唔好追</b>，賽特當湊數前排，儲錢升 6 等打返正常陣。</p>';
-      if(reroll) return '<p>5 等唔大抽，儲利息升 '+(unitCost(reroll)===2?'6':'7')+' 等先慢抽主C <b>'+esc(zh(reroll))+'</b>；血量危險先輕抽穩血。</p>';
-      return '<p>5 等唔抽牌，儲利息升 6 等；維持棋盤強度同合作靈感就夠。</p>';
-    }
-    if(lvl === 6){
-      if(reroll && unitCost(reroll)===2) return '<p>6 等儲 50 金<b>慢抽追 '+esc(zh(reroll))+' 三星</b>（合作免費複製幫手），棋盤圍繞佢同主坦；差 1–2 隻三星或者血量危險先升 7 等。</p>';
-      if(reroll && unitCost(reroll)===3) return '<p>6 等唔大抽，上齊合作同前排穩血，儲錢升 7 等先慢抽 <b>'+esc(zh(reroll))+'</b> 追三星。</p>';
-      if(reroll && unitCost(reroll)===1) return '<p>有 augment 就賽特三星齊先升 7 等補前排；冇 augment 唔好停留，升 7 等搵返正常主力。</p>';
-      return '<p>今場冇 1–3 費主C追三星，6 等唔大抽，儲錢升 7／8 等搵 <b>'+esc(names(lateMains.length?lateMains:keepNames))+'</b> 兩星做主力。</p>';
-    }
-    if(lvl === 7){
-      var s = "";
-      if(reroll && unitCost(reroll)===3) s = '<p>7 等儲 50 金<b>慢抽追 '+esc(zh(reroll))+' 三星</b>'+(b.collabTier===3?'，合作免費複製優先俾佢':'；留意呢副棋盤為咗轉公式棋盤，合作跌到 '+b.collabN+' 隻冇免費複製，靠慢抽追 — 如果想保住 3 合作追三星，就 7 等唔好轉底座，8 等先一次過換公式棋盤（會換多幾隻）')+'；三星齊或者差太多就升 8 等補主坦兩星，唔好抽到冇錢升人口。</p>';
-      else if(reroll) s = '<p>'+esc(zh(reroll))+' 三星齊就升 8 等補主坦／副C兩星；未齊三星唔好提早升走，除非血量危險要穩血。</p>';
-      else s = '<p>7 等輕抽補前排兩星穩血就停，儲錢升 8 等大抽 <b>'+esc(names(lateMains.length?lateMains:keepNames))+'</b> 兩星。</p>';
-      var jv = hardUnlocks.filter(function(n){ return n==="Jinx" || n==="Vayne"; });
-      if(jv.length) s += '<p>7 等開始計解鎖條件：'+jv.map(function(n){
-        return '<b>'+esc(zh(n))+'</b>要'+esc(UNLOCK_INFO[n].cond)+'，要留'+esc(UNLOCK_INFO[n].keep);
-      }).join("；")+'。解到先入場，唔好預佢哋 7 等在場。</p>';
-      return s;
-    }
-    if(lvl === 8){
-      return '<p>8 等大抽搵 <b>'+esc(names(lateMains.length?lateMains:keepNames))+'</b> 兩星穩血；唔好有錢就即升 9 等 — '+
-        (isA ? '先確認棋盤真係夠 9 羈絆＋升等錢加留 7 金夠，先升 9 等。'
-             : '<b>先抽到補位棋 '+(firstFiller?esc(zh(firstFiller.name)):'')+' 留喺後備席</b>，確認羈絆數同錢（升等錢＋留 7 金）都夠，先升 9 等上補位棋；未留到補位棋就唔好升住。')+
-        '8 等本身解唔到斯米奇，唔好喺 8 等等解鎖。</p>';
-    }
-    /* 9 */
-    return '<p>'+(isA
-      ? '升 9 等上 <b>'+esc(zh(built.ninth))+'</b> 打一場即解斯米奇，唔使補位。'
-      : '升 9 等上補位棋 <b>'+esc(zh(built.ninth))+'</b> 開'+esc(firstFiller?firstFiller.opened.join("＋"):"")+'，夠 9 個羈絆打一場即解斯米奇。')+
-      '<b>留 7 金</b>買斯米奇，解完即換走補位／最弱嗰隻上斯米奇，留一隻爵士樂棋配佢開 2 爵士樂，唔好解完拆到得返 3–4 個羈絆。</p>';
-  }
-
-  var html = '<div class="secttl">逐級棋盤（3–9 等，每級成副棋盤列明）</div>' +
-    '<p class="note" style="margin:0 0 4px">每一格係嗰級<b>成副棋盤</b>：3 等用邊 3 隻、4 等用邊 4 隻，一路去到 9 等 9 隻，隻數同等級一樣。金框「新加」係今級先上嘅棋，換走邊隻會寫明；合作棋有「合作」標記。棋盤以今場組為核心（主C <b>'+(carries.length?esc(names(carries)):"冇")+'</b>、主坦 <b>'+(tanks.length?esc(names(tanks)):"冇")+'</b>'+
-    (subs.length ? '、副C '+esc(names(subs)) : '') + (fodder.length ? '、湊數 '+esc(names(fodder))+'（唔俾裝、唔追）' : '') +
-    '），其餘位用'+esc(baseLabel)+'棋同平價強棋補，逐步過渡到 8 等公式棋盤、9 等解鎖棋盤。'+
-    (hardUnlocks.length ? '解鎖棋 <b>'+esc(names(hardUnlocks))+'</b> 未解到之前唔會出現喺棋盤，唔計入合作數。' : '') +
-    (roster.length<5 ? '名單未齊（'+roster.length+' 隻），湊 5 嗰部分補齊名單先準。' : '') + '</p><div class="lvlgrid">';
-
-  boards.forEach(function(b, idx){
-    var next = boards[idx+1] || null;
-    var change;
-    if(b.lvl === 3){
-      change = '<p>開局就上呢 3 隻'+(reroll && b.board.indexOf(reroll)>=0 ? '，主C <b>'+esc(zh(reroll))+'</b> 已經在場，裝備同複製優先俾佢' : '')+'。</p>';
-    }else{
-      change = '<p>今級新加 <b>'+esc(names(b.added))+'</b>'+
-        (b.removed.length ? '，換走 <b>'+esc(names(b.removed))+'</b>（'+esc(names(b.removed))+' 落後備席／賣走，唔好再留複製）' : '，上一級嗰 '+(b.lvl-1)+' 隻全部保留')+'。</p>';
-      var prevB = boards[idx-1];
-      if(prevB && prevB.collabTier === 3 && b.collabTier === 0){
-        change += '<p>⚠ 合作由 3 隻跌到 '+b.collabN+' 隻，'+b.lvl+' 等開始轉公式棋盤湊羈絆，3 合作嘅靈感加成會冇咗 — 呢步係為咗 8／9 等解斯米奇；唔想跌合作就轉 B 路線開 5 合作，唔好跟公式棋盤。</p>';
-      }
-      if(b.lvl === 8 && reroll && b.removed.indexOf(reroll) >= 0){
-        change += '<p>⚠ 8 等公式棋盤要換走主C <b>'+esc(zh(reroll))+'</b> 先湊得齊羈絆 — 如果佢已經三星又唔想拆，就唔好硬解斯米奇，轉下面 B 路線開 5 合作保陣；要解就解完 9 等再換返佢入嚟頂最弱嗰隻。</p>';
-      }
-    }
-    var collabTxt = b.collabTier === 5 ? '<b>開 5 合作（靈感後 +22% AD/AP）</b>'
-      : b.collabTier === 3 ? '<b>開 3 合作（靈感後 +12% AD/AP）</b>'+(b.collabN>3 ? '，場上 '+b.collabN+' 隻合作棋，第 4 隻唔升合作級數' : '')
-      : '<b>未開到 3 合作</b>（場上 '+b.collabN+' 隻合作棋，差 '+(3-b.collabN)+' 隻）';
-    var traitTxt = '<p>'+collabTxt+'。已啟動羈絆 <b>'+b.traits.length+' 個</b>：'+
-      (b.traits.length ? esc(b.traits.join("、")) : "冇")+'。'+
-      (b.near.length ? '差 1 隻就開到：'+esc(b.near.map(function(t){
-        return t+"（"+b.counts[t]+"/"+traitMin(t)+"）";
-      }).join("、"))+'。' : '')+'</p>';
-
-    /* 留牌：下一級新加＋未上場主力＋底座未齊＋補位棋 */
-    var reserves = [];
-    if(next) reserves = reserves.concat(next.added);
-    reserves = reserves.concat(keepNames.filter(function(n){ return boardAvailLvl(n) <= 9; }));
-    if(b.lvl >= 5) reserves = reserves.concat(base);
-    if(b.lvl >= 7) reserves = reserves.concat(five);
-    if(b.lvl === 8 && !isA && firstFiller) reserves.push(firstFiller.name);
-    reserves = uniq(reserves).filter(function(n){ return b.board.indexOf(n) < 0; });
-    reserves.sort(function(a,c){
-      var na = next && next.added.indexOf(a)>=0 ? 0 : 1;
-      var nc = next && next.added.indexOf(c)>=0 ? 0 : 1;
-      return na-nc || unitCost(a)-unitCost(c);
-    });
-    reserves = reserves.slice(0,6);
-    var onBoardMains = keepNames.filter(function(n){ return b.board.indexOf(n) >= 0; });
-    var reserveTxt = "";
-    if(next && next.added.length){
-      reserveTxt += '<p>下一級（'+next.lvl+' 等）加 <b>'+esc(names(next.added))+'</b>，見到先留住喺後備席'+
-        (next.removed.length ? '；'+next.lvl+' 等會換走 <b>'+esc(names(next.removed))+'</b>，佢嘅複製唔使再留' : '')+'。</p>';
-    }
-    if(onBoardMains.length){
-      reserveTxt += '<p>場上主力 <b>'+esc(names(onBoardMains))+'</b> 嘅複製留住升星'+
-        (reroll && b.board.indexOf(reroll)>=0 ? '，尤其主C '+esc(zh(reroll))+' 追三星要留齊複製（慢抽嗰陣唔好賣）' : '')+'。</p>';
-    }
-    if(b.lvl >= 5 && b.lvl < 8){
-      var baseLeft = base.filter(function(n){ return b.board.indexOf(n) < 0; });
-      if(baseLeft.length) reserveTxt += '<p>斯米奇'+esc(baseLabel)+'未齊：<b>'+esc(names(baseLeft))+'</b> 見到就留，唔好等 8 等先搵。</p>';
-    }
-    if(b.lvl === 8 && !isA && firstFiller){
-      reserveTxt += '<p><b>補位棋 '+esc(zh(firstFiller.name))+' 要而家留喺後備席</b>，未留到唔好升 9 等。</p>';
-    }
-    var uk = unlockKeepText(b.lvl);
-    if(uk) reserveTxt += '<p>'+uk+'</p>';
-    if(fodder.length && b.lvl <= 6){
-      reserveTxt += '<p>'+esc(names(fodder))+' 係湊數，唔留複製、唔俾裝，賣走保利息（除非差佢先開到 3 合作）。</p>';
-    }
-
-    var rows = row("棋盤 "+b.board.length+"隻", boardChips(b)+change) +
-      row("羈絆", traitTxt) +
-      row("留牌", (reserves.length ? reserveChips(reserves) : "")+reserveTxt) +
-      row("升等／抽", guideFor(b));
-
-    if(b.lvl === 8){
-      rows += row("斯米奇", '<p>檢查羈絆同第 9 隻補位：<a href="#collabUnlockPlan" data-collab-unlock>睇今場解鎖公式</a>。</p>');
-      var fiveLocked8 = five.filter(function(n){ return boardAvailLvl(n) > 8; });
-      rows += row("B 開5合作", '<div class="units">'+five.map(function(n){
-        return boardChip(n, false);
-      }).join("")+'</div><p>唔玩斯米奇就開 <b>5 合作（+22%）</b>，合作位上最強 5 隻：'+esc(names(five))+'，其餘 3 個人口上主坦同陣容核心'+
-        (dropFive.length ? '；<b>'+esc(names(dropFive))+'</b> 唔要，慳返個人口' : '')+'。</p>'+
-        (fiveLocked8.length ? '<p>⚠ 入面 <b>'+esc(names(fiveLocked8))+'</b> 8 等未必解到（'+esc(fiveLocked8.map(function(n){return UNLOCK_INFO[n].when;}).join("、"))+'），8 等先開 3 合作頂住，9 等解到先齊 5 合作。</p>' : ""));
-      if(hardUnlocks.indexOf("Vladimir")>=0){
-        rows += row("解鎖", '<p><b>弗拉迪米爾</b> 8 等先解：PvE 回合前 2 排只部署 1 位英雄（臨時收起其他前排），完成後下一間商店出現，買到 9 等先穩陣入場湊 5 合作。</p>');
-      }
-    }
-    if(b.lvl === 9){
-      var rec;
-      if(formula){
-        rec = '今場有目標卡（<b>'+esc(names(data.hitTargets))+'</b>）中咗 '+esc(formula.id)+' 公式，<b>推 A 解斯米奇</b>：' +
-          (isA ? '8 等棋盤已經夠 9 羈絆，升 9 等上最強第 9 隻即解，唔使補位，斯米奇仲會送徽章。'
-               : '8 等棋盤得 '+data.count.active.length+' 個羈絆，升 9 等補 <b>'+esc(zh(firstFiller.name))+'</b> 開'+esc(firstFiller.opened.join("＋"))+'先夠 9 個解鎖，斯米奇仲會送徽章。') +
-          '底座差太多、或者血量危險升唔到 9，先轉 B 開 5 合作保名次。';
-      }else if(mainCount>=4){
-        rec = '今場冇公式目標卡，但主力多（主C／主坦共 '+mainCount+' 隻：<b>'+esc(names(keepNames))+'</b>），<b>推 B 開 5 合作封頂</b>，+22% 俾晒主力最賺；上面 9 等棋盤係兜底解斯米奇嗰條路（8 等得 '+data.count.active.length+' 個羈絆，9 等補 <b>'+esc(zh(firstFiller.name))+'</b> 開'+esc(firstFiller.opened.join("＋"))+'先夠 9 個），底座自然齊先順手解，唔值得硬嚟。';
-      }else{
-        rec = '今場冇公式目標卡、主力唔多，<b>推 B 開 5 合作為主</b>保強度；上面 9 等棋盤係兜底解斯米奇嗰條路，只係底座（'+esc(names(base))+'）自然留齊、經濟容許升 9 先順手做，唔好為佢拆散成型陣。';
-      }
-      rows += row("B 開5合作", '<div class="units">'+five.map(function(n){
-        return boardChip(n, false);
-      }).join("")+'</div><p>唔解斯米奇就開 <b>5 合作（+22%）</b>：合作位上最強 5 隻 '+esc(names(five))+
-        (dropFive.length?'，<b>'+esc(names(dropFive))+'</b> 唔要':'')+
-        '，其餘 4 個人口上最強非合作核心同前排。主力目標：'+
-        (lateMains.length?'<b>'+esc(names(lateMains))+'</b> 兩星':'<b>'+esc(names(keepNames))+'</b> 升星')+
-        (reroll&&unitCost(reroll)<=3?'，'+esc(zh(reroll))+' 追三星':'')+'。兩條路都唔好為索娜硬衝 10 等，血量＋經濟領先先考慮。</p>') +
-        '<div class="lvlrec">判斷：'+rec+'</div>';
-    }
-
-    html += card(b.lvl, titleFor(b), rows, b.lvl === 9);
-  });
-
-  html += '</div>';
-  return html;
+function levelPlanHtml(roster, built=buildLevelBoards(roster)){
+  const {boards,core}=built;
+  const names=list=>list.map(n=>esc(zh(n))).join("、");
+  const roll=core.roll;
+  return '<p class="note">呢條係保戰力嘅 3 合作路線，唔會為咗第 4 隻犧牲其他位置。預計棋盤未計你實際抽到嘅星等、裝備同對手，已有兩星前排可以留住先。要解斯米奇另睇下方。</p><div class="lvlgrid">'+boards.map(b=>{
+    const main=core.reroll||(b.lvl>=8?core.late:null);
+    const tempo=b.lvl===roll?(core.reroll?"主抽：有牌、有裝先追三星":"主抽：搵四費兩星，先穩血"):"過渡：唔好為湊合作賣已升星前排";
+    return '<div class="lvlcard'+(b.lvl===9?' final':'')+'"><div class="lvlhead"><span class="lvlno">'+b.lvl+' 等</span><span class="lvltitle">'+(b.collabTier===3?'維持 3 合作':'未夠 3，先保場面')+'</span></div>'+
+      '<div class="guide-body"><div class="units">'+b.board.map(n=>planChip(n,roster.includes(n)?"合作":null,null,roster.includes(n))).join("")+'</div>'+
+      '<p>'+ (b.added.length?'上 '+names(b.added):'保持棋盤')+(b.removed.length?'；換走 '+names(b.removed):'')+'。</p>'+
+      '<p>已開：'+esc(b.traits.join("、")||"未開羈絆")+'。</p>'+
+      '<p>'+tempo+(main?' · 主力 '+names([main]):'')+'</p></div></div>';
+  }).join("")+'</div>';
 }
+function collabRouteHtml(built){
+  const {core,five}=built;
+  const names=list=>list.map(n=>esc(zh(n))).join("、");
+  const main=core.reroll||core.late;
+  const heading=main
+    ? '<b>主力方向：</b>'+names([main])+' · '+core.roll+' 等主抽。'+(core.reroll?'已有幾張、裝備啱先追三星；爭牌或血量低就先兩星穩場。':'先搵兩星，唔為湊羈絆拖住升星。')
+    : '<b>主力方向：</b>今組未見一隻容易成型嘅合作主 C；用手上已升星、有裝嘅主力，3 合作輔助。';
+  let alt='<p><b>5 合作：</b>未搵到保留主力羈絆同前排嘅穩妥換法，今場預設守 3。抽到更強棋先再評估。</p>';
+  if(five) alt='<p><b>可考慮 5 合作：</b>'+five.lvl+' 等，'+names(five.add)+' 已買到兼夠星先一齊換走 '+names(five.remove)+'。未齊兩隻就繼續留 3；唔好先落一隻湊 4。'+(five.lost.length?'會失去 '+esc(five.lost.join("、"))+'，如果呢個羈絆正幫你穩血就唔換。':'保住主力羈絆同主要前排。')+'</p>';
+  return '<div class="collab-route"><p>'+heading+'</p>'+
+    '<p><b>先守 3：</b>每 7 次玩家對戰靈感先送合作棋複製，唔係每回合指定送主 C。留主力配副本升星，第四隻唔加合作效果。</p>'+alt+
+    '<p><b>斯米奇：</b>只喺 9 等可以開齊 9 個非獨特羈絆、又唔使長期拆主 C 或前排先順手解。未夠就打返原陣。</p></div>';
+}
+// The optional emblem-aware solver must also stop at 3 by default, rather than
+// rewarding 4 or 5 solely for trait count. Non-Collab search is unchanged.
+const collabOriginalEbScore=ebScore;
+const collabEbCore=new WeakMap();
+ebScore=function(board,badges,group,old=[],mode="traits",fixed=null){
+  if(mode!=="collab")return collabOriginalEbScore(board,badges,group,old,mode,fixed);
+  const row=collabOriginalEbScore(board,badges,group,old,"traits",fixed);
+  const cn=row.c.Collab||0;
+  let core=collabEbCore.get(group);
+  if(!core){core=collabCore([...group]);collabEbCore.set(group,core);}
+  const main=core.reroll||(board.length>=8?core.late:null);
+  const front=board.filter(n=>EB.units[n][3]<=2).length;
+  row.score=(cn>3?-8000:cn===3?160:cn*20)+
+    Math.min(front,board.length>=5?2:1)*95+(front?0:-150)+
+    (main&&board.includes(main)?300:0)+(core.tank&&board.includes(core.tank)?65:0)+
+    row.active.filter(t=>t!=="Collab").length*22+Object.keys(row.holds).length*12+
+    board.filter(n=>old.includes(n)).length*28-row.cost*2;
+  return row;
+};
 
+const collabOriginalEbRender = ebRender;
+ebRender=function(){
+  collabOriginalEbRender();
+  const alt=document.querySelector("#ebCollabBoard .eb-steps");
+  const note=document.querySelector("#ebCollabBoard .eb-box > p");
+  if(alt&&note)note.textContent="帶入已揀嘅 "+selected.length+" 個徽章，以守 3 合作、保主力同前排做過渡；5 合作條件睇今場建議。手動名單只計已揀嘅棋。";
+};
 function collabFold(label, body, id){
   return '<details class="guide-fold collab-fold"'+(id?' id="'+id+'"':'')+'><summary><span class="guide-label">'+label+'</span></summary><div class="guide-body">'+body+'</div></details>';
 }
@@ -2216,7 +1972,7 @@ function analysisHtml(roster, title){
   if(early3.length >= 3){
     html += '<div class="secttl">前期最平開 3 合作（唔計未解鎖棋）</div><div class="units">' +
       early3.map(function(n){ return collabChip(n,false,false); }).join("") + '</div>' +
-      '<p class="note">前期上呢 3 隻買得到嘅棋就開到 3 合作（+12% AD/AP，每 7 次靈感送免費複製）。同費嘅棋可以按你陣容需要互換，優先上本身係你核心嘅棋。' +
+      '<p class="note">前期上呢 3 隻買得到嘅棋就開到 3 合作（+12% AD/AP，每 7 次靈感送免費複製）。視乎星等、前排同主 C 配搭，同費棋可以互換。' +
       (cheapest3.join(",") !== early3.join(",")
         ? '全組最平 3 隻係 '+esc(cheapest3.map(function(n){return zh(n);}).join("、"))+'，但入面有解鎖棋，要解到先上得，唔好前期預佢在場。'
         : '') + '</p>';
@@ -2234,8 +1990,8 @@ function analysisHtml(roster, title){
   var route = n>=9 ? '8 等預計有 '+n+' 個羈絆；升 9 等先解到。'
     : filler ? '8 等預計有 '+n+' 個羈絆；9 等補 '+esc(zh(filler.name))+' 開'+esc(filler.opened.join("＋"))+'。'
     : '8 等預計有 '+n+' 個羈絆；而家冇一隻可補到 9 個，唔好硬升。';
-  html += '<p class="collab-route"><b>中後期：</b>'+(sdata.formula ? '底座齊先考慮按 '+esc(sdata.formula.id)+' 解斯米奇。' : '以合作陣為主；底座自然齊先考慮解斯米奇。')+
-    (roster.length<5 ? ' 名單未齊，先補到 5–6 隻再判斷點開 5 合作。' : '')+'</p>';
+  var built=buildLevelBoards(roster);
+  html += collabRouteHtml(built);
   var overlapHtml = "";
   /* overlap with current recommended comps */
   var overlaps = COMPS.map(function(c){
@@ -2247,7 +2003,7 @@ function analysisHtml(roster, title){
   overlapHtml += '<div class="secttl">同推薦陣容核心重疊</div>';
   if(overlaps.length){
     overlapHtml += overlaps.map(function(o){
-      var tag = o.hit.length >= 3 ? "重疊 "+o.hit.length+" 隻 — 開 3 Collab 幾乎免費"
+      var tag = o.hit.length >= 3 ? "重疊 "+o.hit.length+" 隻 — 可揀夠 3 合作"
         : o.hit.length === 2 ? "重疊 2 隻 — 差 1 隻湊數開 3"
         : "重疊 1 隻";
       return '<div class="overlaprow"><div class="cn">'+esc(zhText(o.comp.name))+
@@ -2259,7 +2015,7 @@ function analysisHtml(roster, title){
     overlapHtml += '<p class="note">今場組同推薦陣容核心冇重疊 — 開 3 Collab 純粹攞屬性同免費複製經濟，唔好為湊 5 改陣。</p>';
   }
   html += collabFold("睇成員分工、裝備同解鎖提醒",rosterHtml);
-  html += collabFold("逐級上牌 · 3–9 等",levelPlanHtml(roster));
+  html += collabFold("逐級上牌 · 守 3 合作（3–9 等）",levelPlanHtml(roster,built));
   html += collabFold("斯米奇解鎖 · "+route,planForRoster(roster, "今場解鎖", collabChosen===null && roster.length===collabSel.length && !COLLAB_GROUPS.some(function(g){return g[1]===roster;})),"collabUnlockPlan");
   html += collabFold("睇邊隊成型陣容同今場合作棋重疊",overlapHtml);
   html += '<p class="note"><a href="#collabPickStep">返去改選擇 ↑</a></p></div>';
