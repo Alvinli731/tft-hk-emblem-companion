@@ -300,6 +300,17 @@
   .tabs button{flex:1;min-height:50px;border:0;border-radius:999px;cursor:pointer;font-family:inherit;font-size:16.5px;font-weight:900;background:transparent;color:var(--muted);padding:10px 8px}
   .tabs button[aria-selected="true"]{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}
   /* collab */
+  .collab-pick-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0}
+  .collab-pick-tools label{font-size:14px;font-weight:800}
+  .collab-pick-tools input{flex:1 1 160px;min-width:0;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+  .collab-pick-tools a{min-height:48px;align-content:center;text-decoration:none;margin:0}
+  .collab-pick-tools a[hidden],.collab-fold[hidden],.pool button[hidden],.pool[hidden]{display:none}
+  .collab-fold,.collab-reference .mech{margin-top:10px}
+  #collabResult{scroll-margin-top:16px}
+  .collab-route{margin:12px 0 0;padding:10px 12px;border-radius:9px;background:var(--card2);line-height:1.6}
+  #collabBadgeFold .eb-box > .eb-steps{display:none}
+  #collabBadgeFold .eb-box{margin:0}
+  #tab-collab .overlaprow .units{min-width:0;flex-basis:155px}
   .mech{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);font-size:15.5px;line-height:1.7}
   .mech p{margin:0 0 10px}.mech p:last-child{margin-bottom:0}
   .mech b{color:var(--accent)}
@@ -514,13 +525,29 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 .summarybar button{min-height:44px}
 @media(max-width:359px){.card-head{gap:7px}.score .num{font-size:19px}.picker-tools{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style>
+.compare-panel {margin:14px 0}
+.compare-note {font-size:.9em;color:var(--muted,#61716b)}
+.compare-controls {display:flex;flex-wrap:wrap;gap:8px}
+.compare-controls label {flex:1 1 130px;display:grid;gap:5px;font-weight:650;min-width:0}
+.compare-controls input,.compare-controls select {min-width:0;width:100%;min-height:44px;font:inherit;color:inherit;background:var(--card,#fff);border:1px solid var(--line,#bee0d0);border-radius:9px;padding:6px 8px}
+.compare-row {margin:7px 0}
+.compare-row > summary {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.compare-row > summary > span:first-child {flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
+.compare-versions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px}
+.compare-version {min-width:0;border:1px solid var(--line,#bee0d0);border-radius:10px;padding:10px;overflow-wrap:anywhere}
+.compare-version h4 {margin:0 0 5px}
+.compare-version p {margin:5px 0}
+.compare-version .usage {margin:6px 0}
+#compareMore[hidden] {display:none}
+</style>
 </head>
 <body>
 <div class="wrap">
   <header class="hero-board">
     <p class="hero-kicker">聯盟戰棋 ／ 對局手冊</p>
     <h1>TFT 徽章局助手</h1>
-    <p class="sub">Set 19 Prismatic Tour · 19.1c 資料快照（2026-12-13）</p>
+    <p class="sub">Set 19 Prismatic Tour · 19.1c｜原有攻略 12/13 · 雙站榜單 12/15</p>
     <p class="eb-source">以下係指定版本嘅參考，唔係即時勝率。更新遊戲後請先對照 <a href="https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/" target="_blank" rel="noopener noreferrer">Riot 版本公告</a>。</p>
     <div class="share-line"><button type="button" class="pickbtn" id="shareSetup">複製今場配搭連結</button><span id="shareStatus" role="status"></span><input id="shareFallback" aria-label="今場配搭連結" readonly hidden></div>
 
@@ -550,6 +577,22 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
   <div id="earlyBoard"></div>
 
   <div class="step" id="resultStep"><span class="no">2</span><h2>實戰成型陣</h2><p>揀咗徽章即刻計，唔使㩒確認</p></div>
+  <details class="section-fold compare-panel" id="sourceComps">
+  <summary class="guide-label" id="sourceCompsSummary">兩站對照 · 99 條陣容記錄</summary>
+  <div class="fold-body">
+    <p>同一陣容家族放埋一齊，兩站棋盤同數字各自保留。揀「睇徽章搭配」就只睇參考棋盤有裝徽章嘅隊。</p>
+    <p class="compare-note">19.1c、12 月 15 日快照：<a href="https://op.gg/tft/meta-trends/comps" target="_blank" rel="noopener">OP.GG</a> 全球白金以上／72 小時；<a href="https://www.metatft.com/comps" target="_blank" rel="noopener">MetaTFT</a> 白金以上／近 3 日（包括 Situational）。兩站係一般排位、樣本同分組方式唔同，唔會平均，亦唔代表指定徽章組合嘅勝率。</p>
+    <div class="compare-controls">
+      <label>顯示 <select id="compareMode"><option value="all">全部陣容</option><option value="match">睇徽章搭配</option><option value="both">兩站都有</option></select></label>
+      <label>排序 <select id="compareSort"><option value="avg">平均名次</option><option value="top">前四率</option><option value="win">第一率</option></select></label>
+      <label>搜尋 <input id="compareSearch" type="search" placeholder="主力、羈絆或徽章" autocomplete="off"></label>
+    </div>
+    <p class="compare-note" id="compareStatus" role="status"></p>
+    <div id="compareCards"></div>
+    <button id="compareMore" class="picker-demo" type="button" hidden>睇更多陣容</button>
+  </div>
+</details>
+
   <div id="results"></div>
 
   <details id="tierDetails">
@@ -560,22 +603,6 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
   </section>
 
   <section id="tab-collab" role="tabpanel" aria-labelledby="tabBtnCollab" hidden>
-    <details class="section-fold"><summary class="guide-label">合作 Collab 玩法同解鎖條件</summary><div class="fold-body">
-    <div class="mech">
-      <p>每場隨機抽 <b>40 組預設組合</b>其中一組（每組 5–6 隻棋），全場 8 個玩家同一組，嗰啲棋會多咗「合作 Collab」羈絆，原本羈絆保留。索娜係唯一永久 Collab 成員，要解鎖先有。<b>冇 Collab 徽章</b>，唔使諗用徽章湊。</p>
-      <div class="tiers3">
-        <div class="tierbox"><div class="big">3 Collab</div><div class="sm">靈感後 +12% AD/AP</div></div>
-        <div class="tierbox"><div class="big">5 Collab</div><div class="sm">靈感後 +22% AD/AP<br>（最高級，冇 8 級）</div></div>
-      </div>
-      <p>Collab 棋造成或承受傷害累計 8 次就「靈感」，攞上面嘅屬性加成；<b>每累積 7 次靈感（玩家對戰）免費送一隻 Collab 棋複製</b>，送嘅棋費用隨 Stage 升（前期多數 1–2 費，Stage 5 後有機會 4–5 費）。所以前期平平哋開 3 Collab 攞免費棋升星，係最抵嗰步。</p>
-      <p><b>斯米奇要 9 等開 9 個非 Unique 羈絆先解鎖</b>，而 3 隻 Collab 成員開嘅 Collab 羈絆本身就計一個 — 網上面嘅打法就係用今場 Collab 組幫手湊齊嗰 9 個。認咗今場組之後，下面規劃器會按公式棋盤<b>逐個羈絆數清楚</b>，明確標籤係「8 等已夠 9 羈絆，升 9 等隨便上邊隻都解」定係「8 等未夠，9 等要補邊隻棋開邊個羈絆」，唔使自己估。</p>
-    </div>
-
-    <div class="mech" style="margin-top:12px">
-      <p><b>留意：有啲合作棋本身係解鎖棋</b>，開局商店買唔到，要做完條件先出現，低等嗰陣唔好預佢哋在場湊 3 合作：<b>泰貝爾</b>要留安妮追 2 星＋俾 1 件裝先解到（未解到用安妮頂保鑣位）；<b>伊芙琳</b>要 3 名不同 K/DA 或叛徒英雄上場；<b>吉茵珂絲／汎</b>要 7 等先開始計條件，最快 7–8 等入場；<b>弗拉迪米爾</b>要 8 等先解。認咗今場組之後，工具會逐隻提醒你要留邊啲牌、邊隻幾時先入到場。納瑟斯／睿娜妲．格萊斯克／加里歐／星朵拉來源分歧，可能已唔使解鎖，以遊戲內為準。</p>
-    </div>
-
-    </div></details>
     <div class="step" id="collabPickStep"><span class="no">1</span><h2>認今場係邊組</h2><p>撳你見到有 Collab 圖示嘅棋（1–6 隻），通常撳 2–3 隻就認到</p></div>
     <div class="selbar" aria-live="polite">
       <div class="slots" id="collabSlots"></div>
@@ -583,48 +610,37 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
       <button class="clearbtn" id="collabClear" type="button" disabled>清除</button>
       <div class="limitmsg" id="collabLimit">已經揀滿 6 隻 — 先取消一隻，先可以再揀。</div>
     </div>
+    <div class="collab-pick-tools">
+      <label for="collabSearch">搜尋今場棋子</label>
+      <input id="collabSearch" type="search" placeholder="中文或英文棋名" autocomplete="off" aria-controls="collabPool">
+      <a class="pickbtn" id="collabResultLink" href="#collabResult" hidden>睇今場建議 ↓</a>
+    </div>
     <div id="collabPool"></div>
-    <div class="step"><span class="no">✓</span><h2>今場點湊</h2><p>認到組即刻分析：最平開 3、湊 5 點上、同邊隊陣容重疊</p></div>
-    <div id="ebCollabBoard"></div><div id="collabResult"></div>
-
-    <div class="step" id="smeechStep"><span class="no">3</span><h2>用合作湊 9 羈絆解 斯米奇</h2><p>規劃器：逐個羈絆數清楚，標籤 8 等夠唔夠 9、9 等補邊隻 · 斯米奇 7 費 爵士樂＋殺戮者</p></div>
-    <div class="unlock">
-      <img src="data:image/webp;base64,UklGRt4bAABXRUJQVlA4INIbAABwWACdASqAAIAAPjEUh0KiIQw+AyIQAYJagCdOUF+AcTZNPt39S/ab8sfksrX+F/F/Db1b5i73P+k/Yf3N/o72AP1a6afmK/bD9mfe79Hn+d9QD+w/8nrFPQA8uj2Rv71/zf3P9q3//+wBlOXAr794I/j/zH+D/t/7Vf4D24sXfX7qNfMfvT+h/v/7cfmx8i/8v+7ftL53/DH+79Qv8l/mv+B/rf7Z/m79THyXbm7T/tf+Z6iPsl9U/0n96/cz/N/HH9V5wfZv/je4D/Qv6n/r/zZ+Pf+F4TP4T/X+wH/P/7f/0v7n+UvyN/8H+i/1H7ie2j6X/7f+V+AX+Xf1H/bf4L/Kf+v/I///6yvYd+2nsl/sd/0lPkC6/sHQHB8YJrvifdhw90Qpd0On1u3OKtgWHXXraRYnOXiR+OmdorgZnGmEnHAxI5/wiEMj0wfIzv2f+hbbdTmP/JWshjWqWl8PnOgfwxvEB7rzyLEfv7pi7zDTDmFIKfkkPNK5KurFRFRooau81DkusWe9eoDgHKsBqORJaZu55OSpszA/3iFL8gJiPWZGnUEp6SNUP+ACimBd5ddcXL8lsaN4Tpg/vT6KcFi4z6V36//JnWf7THSKdHMm0L1X+tdQT+mMeC4+sGGCBPFNtJbZ+TyQjUGvfW8Jjf9aJDX5j5P9qx/unbK8EU6pzAZJfLsGEI9gK8m5e5MNHiPjmHfW7N3BsQgzSzzAor6JW0rcG/AD7lsCXFB9vI3cUPqqFkjuGO/IQsXNsWcPqpmriS/pVp4V4c3H1X5tvXcrcsXn4fZZpSTJVkKgzI4sFqrhDM384lEeUvUbsIwUKbLxnHSWNvosimRV3qomIyhiVGtmZNACdB0HIoG2BG96ZT6X87jqbqUh4O9co4p5mpJPkQWKlb3Z8ySy401O0zs3N2VLZS2B+bCtI7Iznd8R4NLvsLA+B3yYAAD+/ksPE/M2arngVAINEQ6yMt4/BaQKHX9Jv74+ObH+WwJxQ4ulPuXe/zOze3My1JOu3dtSSDSv9bJHuf4KarWdaGk6kW/F94FQXbD0SA5jcWHOUKqHiWdNclrUzeDnMByWqRPXoDLXtl0A+gpjiBnVfaBdbEPS5VtRq2NnueuZioxLgJ/gd779dblizF4Hq+xrp6QVX03Z6aqOawqlxexYuElwj0ANRsg+5Da4bCkE9PsR3Zg9PKE0rIg4FpcrfgHOb0bGM6lpMdOmUsD2av3MM6DF6q6fnfdHQFax/gVcYiZXBuiEPkoMhqPYwpWsHnH18mZaZw/WLCQYr58/zA3PHBSn48mn16KmG3FeUjzjZkRAQzrljmF5RoB++4IkwHDlQnMp5nIx2yY5PDQ1bmsosZceDybcZuc4CSThqjhukSga50rcZAlMdZ5mb6i7/4MmEPj4EzdMTHpvJOTl6i/gpb0FBGxl2Nrk7OvSTbbZ8PHqVoiQhVESESZAxECj5d1g7grOqLZXdUT7rXbk9aw2l1fw3y2l3y8hth5OsRVzFTG9p83iBfa5o0NCp09fGJBxWYtiv7amDYd6cIXSUWm5IAMTtzSuwoSiyzT0dgs6ekrq4qfCLeeRQljMAAjtQbWNB9Z7bwDHJTBbVMT1tq+9wgZvDmXkJGk/Ht1JU8U3k4fkSxJw5xiz60am4NcN6EiB7gjOGxFTV1C6bIQ6mTZVUolPfIOjg6v/CqYymhfqVpWdocou/Ylzr2QXJbwVn5aXqAXrDbnJW+IU67aGmL29BL77JLH3K/yvK2cnBf6YPLvp4uFhZ3pLmURdiIhGSZQKrs+q5vMOPM9t4pWbN0Aj47XH3xFNtzdjqdnBwsRlLAf+pG+HZ0k/51DBmNbGGe5CncakokA32SO/A3HWmbu+YisXfB8v48eowuLQblqRw0F8XnmCri0xJhYC0gh5r+QCGUtgncjn4RoVO5IXANdjudrRpuyGJOuT19Jr65KlSK0aQ6NbwWsBD2rYw5st/+qAMNntciQ4VaiXVd7fpiU4g2vLm7l2WIgCPDVmfEWaIUxqMOAf3mXCtaku1yJz42Y6Y49USof90zQMKWuQX/VEGWD1yWBcN07q76y8uz7QTBq1AW6jkVURBjnS0XJ9CPi9PKPwq2PqIg2hoyKYfsXaEquxtQ8JWMNB7dO5Zu+3Apztdlt6piJJ+d4Sx8wYculIStd0fiwm4HvKtznn/LagnJyB+WZmGsrvvjy6pnr9xFxJMbXevq/4mygpQ1+X/FsFlj8hAU8zjCUY8Ii3OQ2Yd5PyOoZmfdwFZbKOlFbz+9cpM2r2FRxEcFLUtfoUIiSA/MVd4aCG9YgLj3vIgxO08pSvPIKVDdahfp+c+nDuBW5DBpdPMwWYQIIvQEqDfVvBaBgQuT07TJruG/JNp6hZl95EXjfyD2loUjAm2OZfug+9TZqVmLv1FPvPAAwmjuAboWe4hoccXmMGEo1QyUb02KAgeP76T+WQeQcvtcvKLzYCIlg8hfv/i0yhsjf03Uy3RNxzvvO88kKVlUXBkSU8NPzEeGUTliJBsz3Lc1JgmsLrV6kg9ifN+1Fk2kqCwAgkQL67bYcJULWtuab+55Xc6fc37N91ZHMxOvVlapzsiB2k7j/WjuBu1TdMySpGr95nPwEv01+Dy1f32fVVtSTzvutZGSPwXQm9g+xHCic9Jy7IB5oR/HclHogrs216Xb73hZ/Uj/Yz0b0SKN0jPTUA87GMOwKRlkR94XgybB00aPicWvGCGbYg0X4twVcO+U5QAw+bC2PTCWFe3bEzt61pZWhEzBbbepC7X3GhKsqDxVrBvwPijoQs+nSALQU9bigQy8nVHwxtnIqLs8bZB/FqTZs5LJwpOr3As0HAkqFd7cVrGp65WMr4IZbQjeeoSdFol1U56sz8mFabw4i5qF4twx2g7F5Oalm4jSgP2Cw8y2PWAgmlEW+kqsrIgF8EQy5GlRu4DpmgSL4gFah+fRakhjMl0ebRsv/BVjB3WlayI1GgF331n63q7XzXQ1A64T7kABj18Iwye0J7HfVGKszWKfgUgbsQDgw1KbCXbrJYOSB+5oEaP3/+9IBB7rGWg2vNGWS/X9vUKN6lhBhU7EiOOWlmI4IIS0z4hM1tE/ST6cnz/9mbTbcCBfc71BHaPsHMQKi7PwTnSJ06+x0NZ0kGaseQQXeOH7iQyoJlTFD4Wr16XhVhgnGp2nb1aOY2BNTUb98xpZSj6b64oIZFYEW+NYRLmDT09kjQOiH6ENa6X0OnG7klSRJzouMpw0Vu0qANJKpX9VctMxYGc0TGzpqXOY/1Bjf1N4UwcFbrV6yHbiM51lJ+9O+6ASo/sZ8UWdNMmp0rYLkfw0pkDrdgbEMTP6WgpwZ49dJ3f1PFWk4Uwvwl/ardPYUQYmdHNFr626xWd3a+BLyTNBUYl054AmZ1BbC+dpwkEZwS0uSAF/MDC7js8jdsXBH94LyIJnYI7P3XFgE91MsWD4qMiZP7O8kr/DUSwYbARX7rslh/8PBinV6+EbC5Ox/o3rufsum/Yv3XPr0sQ+s8tI279bAGBsvfrYmZkUFFBRoWU496zSaltGjcRzX8MpHN2PZc2ucbunXWhEREbRS7CcVEu2ZfHDkbfu7PnlIQJmlhUeruYIqTLAJWVKqwMsJg17dzhFQKv/ufreZYTil1lmFBJ+VOWWTaOL1s5KUd5ubZ7QOhmmroon7DjQ+qFh35Uait1iWh74ji+200IJHukFcy9vpvExcF4ExhFEqRmJfFrYub4/FDO/zLF8m059S29UjFFeBgnsJgukxyoohatSO8dOD0XTnQxAg2kbwbVb09L+VDjmnOuZe3uaJb/yKc5AGiP/jj4rzaH5m7GHXVSyANtKowM5eVH1sOD+y3LENiML5J/E1HRB8QW/OX1ZQajWIH/EV1KQKkxzntl4p4NNWBlYbGyBX46OVgLRf2QOcAUR6zXAHZpRq6ddpP9FHQyzllatrAmkZ+jBjpshTeAU0aSNtfY8duW2vRS3sDXnlKLTLo6pCGJCSAU4xd/lQIFZSX1ITayspHAKdX81JT2KYrPzZ7naGvn/96HXeRyZGm+VSEogG+5o2gJXQ61T0y4vdwJ431hipZ1RrmvoZsOxy2Y6QEgnW2/lAsMGlTjye61RZqqo95hccq4MygpXlAaaLu+Fp/xQauAcPWfsO6RNDQxPSRG2kFsxfsmWF5E/bG2mp1MvM9lE2gzUS5nzVD63oXgVRcmv8rP4BSJCkH7gy7SsR8YsKgMAYjjwbvcqiL3oAOAZ0OPOgCLYhbadW3gArxSLnOrfxtx0OMmQn0294TpXyX+t1Wgwuu75AvJXfoqISLjXv8C7DDybNVvCsNBzHsELollJ8GCrwrVhEsaBblHylS8rpanB/S3AH9lC/HCm5SzY1KQ1JyuLEaf8m2QCTOV/pn16d0BJvf5WY0Vd7rt+WqNadTzlPdI43yi4sNjD31/xTiebzcQ60PrX/cM/FTz1Q7lh3D8HyveFsd/qa49eRZzBMRiTdB/ycpRIA5Oyb+9zPVBUbA3l+uTW+AeOl/N9OD6QuDJ9YOgQjYY7ElqMpe5Ngk1dWQQdGOLYG73MfHN0n9+Fagxy/5ih4FyauxUc8ZP+3HKs4fWXx4/d7v/3pbPyl5Tm6bQ0Hnky8vv1VS+Vu9ZBHmvhNsNMIQPYE+Tv/DngrHnpErlIv61fdZELCdtJ9+wnsRQR0JYzoFSP+xYvkH+SeXMDqBBInHilMjwgAKfEkj44LrmsfJnozeuD6CtkxWRuuKdgaUloN4k5xn2YMnBwFfzigz2O19PU49jSqY4UMXnCOIufYUsnIvxPhHyt6sY9K2+DcG9kHIZ0EU6xD/I0dXn+v62S28zg7i+ovcK0PMplSjBuod+FW3ChY+Qv69J7Driu+60fAK0VjEXXhsFQyY6PkAf9N/kEi/PYL6Wpz3PYBI/q82XNhKLjvQSNwlR88gSwDUfphz5Fy52iRuxC6l1mj1aHn/f+8TTS7h4pla2kpuqt7dVj6ImocIcnDw35mqtz1Er0ufURD42mtPMLnDJUml84z7Ny048ce6p5gE6SGkoT0bTUQQpwzzrtE7OHXe235i851blb1lUQS1BA/FJYKDt5QS+n3L/B1r6rdx2XMTG2XvyYzzEh4qwylEFFJeiN7dcWXBqjTfUk5hETJfzr2LTGPUloggMZFRcIKz+MY3b6vgXFtK239Ft2zR2Ijn4gTNdrS5Drs9+72CfmSN/sVI9VqUCziBwCnJVOE3+Di/9r6kcRpDdyAg+9/26NviVRFBvCccNxEJN27A9rNLWqEO63Z/nIkmNo4IVwXolldeFUDT+QjR2Abo1oYyJSe9G27iFG0BDSqlb9WEKEtPxPgnpA+41SbJK29MDYQik1PhIbC4MnrBGeS5dzf2wKQ39umdPVHJsL1ZyqiLh/OBcveb0WMeR3w9f7Od1FkJ0Gbt3iGZLEtDREWg5ybB90UD1mQDg9zQX0AFPidCzUjMSiGET3zk+mQVDvSywvirR0y/p40US+KewjWG58BmZQFjOD9qbXx6n8OnuiZCUvi+81TqMDIVvfmCa4II0BrFOhJHLDcqHWMBX4fKdIpYQ1ajGSDoQDOHlAsEW/6hpSCwqFuDzfh592tu9/Gr6cvXX/DJOcUuCIaAgskh5vWxBiYSgSIfIhpmLnzZHGSNcnWCA23ZJkDoib9O+PaR9MHoJs/WagutwrzJFCloofEo9N8uq0ibYh6vnDYTUdtrVOMSW9MSnF2xewzBViwP6w7/Kx0skIDkaXgRyDzxuTJ2bLxMiVIZkhOHTX2px3vZTduf3epW4Sk2ffITOnAk5ZAsycd5NCsTdy76xbfjPXV/0LBuVIZLsv8+h1itJo/l40rCr7NAtXxi/fZqbp+0VXQAlWKiS08E8rJmIq9VtGYDdnwmFTQtLgJJXuRsx3eCPqEk1e3jiWgDPAheL31pLMvQnXXGjQsmGNdCF0jU+sAdB/5V5qX82oJ6QcwaCyDubrQCZhxvpf3PUUWbUxWRH816AIJqyZiztMUm4c6IUBMG7GsgI94XLgS9pgGuDpRg5LcvCjWM3xTsUtCLtTW6P61cq/BDssKHu3pwMf13bgKcm6JvCjFKVzZrvRLc1IVgZXDxsl1qGCp1pnxLyX8gYFKLGHUNZe3A4wR6seLp4VPSbZei5m6z03Fa2/e3sBFBO43ldlsfKIIjj6MPlndFbrfyn+1H9cX+pkPn9qr1Yrh4WWjkklAkqRvYBsMg6zUWmx3jFKx6n6y1BCOU2+kIVGfLFUEZf3RDHAA2AVu8IsUD4SjUlhF3aH2d9nRSUOzzunbLfRVp0bkTeGffYtCAty+sUdDQVPMukuKXsWMFJJ1HT5k18/ST+b+abP8t/zTXfzEomhllht3NOPEHWlD47uO/EpGqKcA7o7UFS1KOoO3pMI/bwyuQd4S0a9OS1yrheTOfnxGSIepu9gOLmoXKbFZ7ZFblReH5FAYVlJSpuk2egd2MDKm9RHwmXs2QT5fwoMAYXTsBKv3kroKDSQzjXq+dj8Piwc8rfYCqlsxojkzYPEpZzYYa4/XWc0AD3+/KB2/uixl1wyLcgTgXCrl+2ppdvRo29NIH6c4ViTPhNDEze0lgHqHvq+/RcOsAQ145A5SfbWOxGreFJ6g8AoFq6Fv3/E6Lyyvu/t/DODNnaNrEkAvOW/Xw86SI+lWGZaX6IRGz84r/63KI5YF2WU6v5K12Pp7OWN7PfIFep/aAMBGx/GzMADjFgXt/AWDH9nWrwK5Q7GBWtH9FEN3m5d0bUQw/bQXXakwLO0VtUKkXjPkfR4+Im9n6nwZ8x+i+kastchJm10ANhR6yVU+8aoufvCMvkwgpZybICiUcaWLMPSiWofoCyZvBh14sy6TPZzqHbpZWssFLPSQqqbwH1ySItBnc20GQYpMtDrTU/L1/9vesgwd5l5cHPkj8wblAJ+vC/rp/x7aGjDyBm2BCoYZy/8GdR35hHpxnfTTareFkMojsKmU5tart61C9r/gn6ZVwtdfvCXXpTc/a8YTzc5DmzRjv9ff67iP/h2Nn5JijlQpFNE8DcJv/97UDiBdPxndv47rCysGQwPjdOU9YO3k0KELRSiVoFaERdpfNBnt2eQAkumOI/Ov7hadbhKIfYvMA4b53PlrVbH2p/4OIEcLxvyUWhqevxCW5PIqBq+C5ptazlq0Ns+se2lfw5TP/vSY1G3Ig4uXxJ4vGVK+5SPKJpUrV45watXQ4bsQr/wfdvxwRJdAB2hsbTSi34H+h2uu1/dEOWApWO2Nf5+77a9u39Kr99jKW87KlhZPYPpr6E14/8tZwa3/ICbI8I1PvjFn/iZ+MDzNIvoRakSB9tj58ksWGIOsBkVConcTXG+2XXvVkzdOApnxs8+qSiPF7r7/pzxkTH3NFHfGh9J9g7U/sjCi/PyJlMIKMu4j1xV7UpcaacI9PXmcL49WzrWFk7DDekSNr31Ic8f8A0lG5J19FCoMWufozdwBYnHy97bVedIvwUbFWlhi05S2quOCFql61vnKsJOgZt+Kq7MyI/Ubw0gJBt5ch2FkNF9GoR9e6rP1nyzzaHkcL9fCT5LrQUunrngqSHvIDV7mmwXR9Pzam/UBZ+wtPDh+kTAMuqwSajFWcwFT76dl0VYGtB8P+zXFhZtvhMiFpWypazu68434bNshhLasBZSU9kGog+uXZtJ6caqehyvXF5W7nPLDG1dLBxSQQLW3+aN/sADOFfWolRHDIVgldIviQdOMouRDE3lQfWAtG8zzXeLqxsbPz4lzOJVEYbxntfncpTpAal8YjYw8Tb3mgwbfKjc7/1tO8rKCg0DI6b8+B6evmBLZjmNLnhkRIpTfKdGfr+fX5cTvECwRVD5J5s01DmgaKNrQGpo+Xv1iDp/AeUhXETFof5xiPuKWMcDULM/uoQHbi0KAq5dSLs4V1vvmBOvSVSaiHaPZUCzSVAB+0tWfKhEfG3XfokSyNJmRzZvFyEYmM1Intv3aQlGGQ3yfE81sZYjELr7j+J64zwbHOc2Wjtf99s+6v20LzwW/pVVE3P6CF8501P5n4kc8fTxlW6ikvbdCOJNXDENqYjPPwleP1KmVNq9wKnSxQgp76ZwSbLeBa/SOaVoK0h0j2cvJH8kAj1oEh7k+7N+3iQZWm7xxMdJovm+LMizXzRdFAApQc/IwQGAnK70ftw4chcgaqz6wX+v+I5ACHQbXLR4bEw4qNPrOAxkupJmnWxcO2s1FQmwziRVhhxWaZZneS9b9BqKGNm/romVH9/pvV4HjDCEO+3Zyv77Y3t7h19NXEKPlzlkwmNb/UEQk5Wmsoe6c7INB5QJR3H1oEdxzf6u18/FQma7bEFBEWyFp4Mbv154YfPvv2Rl1dapFwVBu2FxRpUKRZaVXLb0JtiHemwC3XMy6wRDSPMP691UwqbrzP3bnsZgOm0IqwF8TAxi2X2ZbQhQzcCvUycui4XV2/eFxE0WklHyPXcY6J0MUKfXE/9Qhsh4xRwlWJCHx5g/QDxNk5dnGk+sOT/d8MphS6uPImTaQxBSRWv63lnjStmVmFkSGRkf3pmOG5CK3sU+F1NE/1b5wdVXM4PSiO5pTaGUeEbdOFsI4tZb+qO3lRxgorcsIMiIyoPlTiT+NJuImvAt+gOQAv2mERdriG8H+JjhwKt1L4izjJuUM9AJQ41fs2uZSdeRS3E/i4pDTr3iWfQRvnAZt0J2s86o5a16ShXQhlXmb6ohkvfpx9NAXuRQEbpQZWOb8U60+Hkx9Is2/yl1sAS++bhGUyfFCBSy7RuZxEv7fIWctkCH3wuuSBQAv+fqcWVkHCl7XfwxYSmlDnzj9r4gFPUrBG+mxJpnVtwpNeL91FkTnyfJDoZ514ZuvseVswGadRci/38YURpJ5jKMfAR/TxYEMrMf5B7R3M3p6OsHa4aV37aG0/gU2lf6RnqUqo/4WHa0AghnUl/cUh89RMyohIfYL39yks5/nkk2Y2/XX6rdX8fgQul2UKsFCb4tR/noCSF3e2Ufm/J3pjgoT0rUN6y9u1ui/Tt5RlgNkOmDdFr32tgT/Xat/U4zxI0BxqfEijzjdW5zQH3MEqKQ6Bg10IF31Is08B7q/oGwNV8nLWYouWknlQcWv0VLrO2LooiEgjqTBp98nVP2mJr/BLTPkwAxeCQJhm81sYIu77GgzZkoNAloq1lMeT1hKkv2pTP1/Ltw74qxb20YkGE0UyUj2Vkdg4wlpRlHfGwPSTar3Tcit+oTrNnkKm2DLkfcbxTmszhWYb/s8mAmD+e+oPsD0Nywdy3iJITXi7/TUNlWiRX0TmGgNLh/RQTCAJWa7BK0iVC2T1TNayO/J1T5PWqQUmoFM3crgbrX3A52rrp0M/oarsd9ZeJdXvxK+iAbGE8Up5qqs7P4QNT6q2s7JY5307mf5UhmqmpEEz3OOWdzgIv2/qWYEpqqzx6/uxOMA+3v1qINXUlC8DRGD4v+moOMRgUs9gk0YEnIbTgAA=" alt="斯米奇">
-      <div>
-        <h3>斯米奇（7 費）</h3>
-        <p class="cond">解鎖條件：9 等或以上 ＋ 一場戰鬥同時開 9 個或以上非 Unique 羈絆</p>
-        <p><b>一定要 9 等，8 等解唔到</b> — 就算 8 等棋盤已經開齊 9 個羈絆，都要升到 9 等打一場先解。分別只係：<b>8 等已夠 9 羈絆</b>嗰陣，升 9 等隨便上邊隻都解，唔使補位；<b>8 等未夠 9 個</b>嗰陣，升 9 等要補一隻指定棋開埋第 9 個羈絆先解到。下面規劃器會按今場組實際計數，俾明確標籤同補位棋名，唔好喺 8 等等解鎖。解鎖後下一間商店最右格保證出現，<b>記得留 7 金買佢</b>。</p>
-        <p><b>未齊料唔好升 9 等：</b>8 等有錢唔代表要即升 — 先數清楚棋盤實際有幾多個羈絆、補位棋留咗喺後備席未、升等錢加留 7 金夠唔夠，逐項核對先好升。下面規劃器每個標籤都有「升 9 等前檢查清單」，跟住做就唔會白升。</p>
-        <p>Unique 單人羈絆唔計（例如 蒙多醫生、婕莉、好運姐 嗰啲專屬羈絆），湊數嗰陣唔好數埋。技能儲 Beats，累計放出 15 Beats 就送一個你未開羈絆嘅徽章（之後門檻提高）— 後期等於免費徽章機，同徽章局疊加好勁。</p>
+    <p id="collabNoMatch" class="note" role="status" hidden>搵唔到棋子，試下用另一個名。</p>
+    <div class="step"><span class="no">2</span><h2>今場點打</h2><p>先睇開局上邊隻，再按需要展開換棋或解鎖攻略。</p></div>
+    <div id="collabResult"></div>
+    <details id="collabBadgeFold" class="section-fold collab-fold" hidden>
+      <summary class="guide-label">有徽章？睇另一套過渡棋盤</summary>
+      <div class="fold-body"><div id="ebCollabBoard"></div></div>
+    </details>
+    <details class="section-fold collab-fold">
+      <summary class="guide-label">玩法參考：合作、斯米奇同索娜</summary>
+      <div class="fold-body collab-reference">
+        <div class="mech">
+          <p><b>合作：</b>每場從 40 組抽一組，8 個玩家用同一個名單。棋子保留原羈絆；冇合作徽章。索娜解鎖後固定帶合作。</p>
+          <p><b>3 合作 +12%／5 合作 +22% AD/AP：</b>造成或承受傷害累計 8 次觸發靈感；玩家對戰累積 7 次靈感送一隻合作棋複製。</p>
+        </div>
+        <div class="mech">
+          <p><b>斯米奇（7 費）：</b>升到 9 等或以上，打一場同時開到 9 個非獨特羈絆嘅戰鬥。8 等就算夠羈絆都未解到；解鎖後下一間商店最右格出現，留 7 金。解完可換走湊數棋，留一隻爵士樂棋配佢。</p>
+          <p><b>數法：</b>梅爾單開 R&amp;B、一隻心鋼單開心鋼；3 隻今場合作棋先計一個「合作」。K/DA 計星等；獨特羈絆唔計。如果你原本副陣已齊 9 羈絆，唔使轉公式。血量低或底座未齊唔好硬升。</p>
+        </div>
+        <div class="mech">
+          <p><b>索娜（7 費）：</b>10 等＋合作棋喺玩家對戰觸發 20 次靈感。計次由幾時開始以遊戲內解鎖提示為準。</p>
+          <p>上場可揀心鋼之聲／K/DA／殺五社／True Damage／Ionic Spark；額外 AD 同攻速轉 AP。血量同經濟領先先考慮衝 10。</p>
+        </div>
+        <details class="guide-fold"><summary><span class="guide-label">未開局？睇 F1–F3 公式底座</span></summary><div class="guide-body" id="collabFormulaLibrary"></div></details>
       </div>
-    </div>
-    <div class="mech" style="margin-bottom:12px">
-      <p><b>三個「白嫖」羈絆</b>，唔使湊對，係成套公式嘅核心：</p>
-      <div class="free3">
-        <div class="tierbox"><div class="big">梅爾 單開 R&amp;B</div><div class="sm">一隻 梅爾 就計一個羈絆<br>（梅爾 仲帶奧術大師）</div></div>
-        <div class="tierbox"><div class="big">心鋼單開</div><div class="sm">心鋼之聲任意一隻就計一個<br>（伊澤瑞爾／卡桑帝／賽特 等）</div></div>
-        <div class="tierbox"><div class="big">3 Collab</div><div class="sm">場上 3 隻今場 Collab 成員<br>Collab 本身計一個羈絆</div></div>
-      </div>
-      <p><b>公式結構：</b>預先砌一套「6 人口 7 羈絆」底座（已經包 梅爾＋心鋼兩個白嫖位）。底座入面有一隻啱啱係今場 Collab 成員（叫「目標卡」），8 等再上多 2 隻 Collab 成員開 3 Collab，成個 8 人口棋盤實際有幾多個羈絆要逐個數 — 多數係 8 個，要升 9 等補一隻指定棋開第 9 個；有啲組 8 等已經夠 9 個，升 9 等隨便上邊隻都解。規劃器會揀真係湊得齊 9 個嘅上牌組合（最平嗰兩隻有時會令 9 等補乜都唔夠，嗰啲會避開），再俾 A／B 標籤。</p>
-    </div>
-    <div id="smeechPlan"></div>
-    <div class="mech" style="margin-bottom:12px">
-      <p><b>天然夠，唔使公式（A 標籤例子）：</b>打緊爵士樂 吉茵珂絲 陣（吉茵珂絲、梅爾、希瓦娜、悠咪、布郎姆、加里歐、安妮、路西恩 嗰 8 隻本身已經開 9 個羈絆：Ionic Spark、金曲製造機、R&amp;B、奧術大師、主唱、ILLBEATS、要不要來首安可曲、爵士樂、重裝戰士），升 9 等隨便上邊隻都解，唔使補位，解完換 斯米奇 上場。</p>
-      <p><b>解到之後點打：</b>即刻換走補位湊數棋，上 斯米奇；底座棋（梅爾、加里歐、路西恩／巴德）通常本身係爵士樂陣組件，唔使全拆 — 留一隻爵士樂棋配 斯米奇 開 2 爵士樂，全隊按開咗幾多個羈絆加血增傷，唔好解完即刻拆到得返 3–4 個羈絆。裝備俾嗜血者／史特拉克手套／泰坦的決意一類近戰續航裝。湊數棋全部 1 星、唔使俾裝。</p>
-      <p><b>原則：順手先解。</b>開局認組對目標卡，提早留底座共用棋（梅爾、加里歐、斯溫、卡桑帝／伊澤瑞爾，多套公式都用得着）。打緊爵士樂／古典樂／合作相關陣、經濟容許上 9 等、只需要換 1–2 隻湊數棋一回合就值得；要拆散成型陣容、或者血量危險仲硬衝 9 等，就唔好 — 斯米奇 係後期副 C／主 C，唔係翻盤保證。</p>
-    </div>
-
-    <div class="step"><span class="no">4</span><h2>索娜點開</h2><p>Collab 線封頂 · 7 費 Producer＋Collab</p></div>
-    <div class="unlock">
-      <img src="data:image/webp;base64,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" alt="索娜">
-      <div>
-        <h3>索娜（7 費）</h3>
-        <p class="cond">解鎖條件：10 等 ＋ Collab 棋喺玩家對戰靈感 20 次</p>
-        <p>靈感次數好可能係 10 等後先開始計（以遊戲內提示為準），即係升到 10 等之後仲要打幾場儲夠 20 次，唔係全場累計。</p>
-        <p>上場時揀一隊樂團加入 — 心鋼之聲／K/DA／殺五社／True Damage／Ionic Spark 五選一，獲得嗰隊羈絆幫手湊級數；額外 AD 同攻速會轉 AP。</p>
-        <p><b>值唔值得衝：</b>索娜 係順風 win-more 封頂，唔好硬衝 10 等。血量健康＋經濟領先＋今場 Collab 組同你陣容重疊，先考慮上 10 等；唔係嘅話，9 等開 斯米奇 同補強棋盤通常更實際。</p>
-      </div>
-    </div>
+    </details>
   </section>
 
   <footer><details class="section-fold"><summary class="guide-label">數據來源同計法</summary><div class="fold-body">
@@ -1232,6 +1248,7 @@ function render(){
   document.getElementById("count").textContent = "已揀 " + selected.length + "/6";
   document.getElementById("clearBtn").disabled = selected.length === 0;
   renderResults();
+  if(typeof compareSync==="function" && document.getElementById("compareCards")) compareSync();
   ebRender();
   updateJump();
 }
@@ -1380,6 +1397,21 @@ for(var cost=1; cost<=5; cost++){
   });
   poolBox.appendChild(pool);
 }
+var collabSearch = document.getElementById("collabSearch");
+collabSearch.addEventListener("input", function(){
+  var norm = function(t){return t.normalize("NFKC").toLowerCase().replace(/[\s.．'’]/g,"");};
+  var q = norm(collabSearch.value), count=0;
+  poolBox.querySelectorAll(".pool").forEach(function(p){
+    var seen=0;
+    p.querySelectorAll("button").forEach(function(b){
+      var n=b.dataset.name, match=norm(n).includes(q)||norm(zh(n)).includes(q);
+      b.hidden=!match; if(match) seen++;
+    });
+    p.hidden=!seen; p.previousElementSibling.hidden=!seen;
+    count+=seen;
+  });
+  document.getElementById("collabNoMatch").hidden=!!count;
+});
 
 function toggleCollab(name){
   var i = collabSel.indexOf(name);
@@ -2130,7 +2162,7 @@ function levelPlanHtml(roster){
       row("升等／抽", guideFor(b));
 
     if(b.lvl === 8){
-      rows += row("A 標籤", smeechLabelHtml(data, roster));
+      rows += row("斯米奇", '<p>檢查羈絆同第 9 隻補位：<a href="#collabUnlockPlan" data-collab-unlock>睇今場解鎖公式</a>。</p>');
       var fiveLocked8 = five.filter(function(n){ return boardAvailLvl(n) > 8; });
       rows += row("B 開5合作", '<div class="units">'+five.map(function(n){
         return boardChip(n, false);
@@ -2170,14 +2202,15 @@ function levelPlanHtml(roster){
   return html;
 }
 
+function collabFold(label, body, id){
+  return '<details class="guide-fold collab-fold"'+(id?' id="'+id+'"':'')+'><summary><span class="guide-label">'+label+'</span></summary><div class="guide-body">'+body+'</div></details>';
+}
 function analysisHtml(roster, title){
   var sorted = roster.slice().sort(byCostThenOverlap);
   var cheapest3 = sorted.slice(0,3);
-  var html = summaryBarHtml("已認組：<b>"+esc(title)+"</b> · 已揀 "+collabSel.length+" 隻（"+collabSel.map(function(n){ return esc(zh(n)); }).join("、")+"）", "collabPickStep");
-  html += '<div class="analysis"><h3>'+esc(title)+'</h3>';
-  html += '<div class="secttl">今場 Collab 名單（'+roster.length+' 隻，按費用排）</div><div class="units">' +
-    sorted.map(function(n){ return collabChip(n, collabSel.indexOf(n)>=0, false); }).join("") + '</div>';
-  html += unlockWarnHtml(roster);
+  var html = '<div class="analysis"><h3>'+esc(title)+'</h3>';
+  var rosterHtml='<div class="secttl">今場名單（'+roster.length+' 隻）</div><div class="units">' +
+    sorted.map(function(n){ return collabChip(n, collabSel.indexOf(n)>=0, false); }).join("") + '</div>'+unlockWarnHtml(roster)+carriesHtml(roster);
   var earlyPool = sorted.filter(function(n){ return availLvl(n) <= 5; });
   var early3 = earlyPool.slice(0,3);
   if(early3.length >= 3){
@@ -2196,37 +2229,24 @@ function analysisHtml(roster, title){
         ? '解鎖棋 <b>'+esc(lockedCheap.map(function(n){return zh(n);}).join("、"))+'</b> 要跟上面條件解到先入場（'+esc(lockedCheap.map(function(n){return zh(n)+"："+UNLOCK_INFO[n].when;}).join("；"))+'），解到先一次過上夠 3 隻開 3 合作。'
         : '等抽到第 3 隻合作棋先開 3 合作。') + '</p>';
   }
-  if(roster.length >= 5){
-    var drop = null, five = sorted.slice();
-    if(roster.length === 6){
-      drop = roster.slice().sort(function(a,b){
-        return COLLAB_COST[b]-COLLAB_COST[a] || overlapCount(a)-overlapCount(b);
-      })[0];
-      five = sorted.filter(function(n){ return n !== drop; });
-    }
-    html += '<div class="secttl">湊 5 Collab 上呢 5 隻</div><div class="units">' +
-      five.map(function(n){ return collabChip(n,false,false); }).join("") + '</div>';
-    var fiveLocked = five.filter(function(n){ return UNLOCK_INFO[n]; });
-    var fiveLockNote = fiveLocked.length ?
-      '入面 <b>'+esc(fiveLocked.map(function(n){return zh(n);}).join("、"))+'</b> 係解鎖棋（'+esc(fiveLocked.map(function(n){return zh(n)+" "+UNLOCK_INFO[n].when;}).join("；"))+'），未解到之前開唔到 5 合作，先開 3 合作頂住。' : '';
-    if(drop){
-      html += '<p class="note">6 隻組唔使全上：<b>'+esc(zh(drop))+'（'+COLLAB_COST[drop]+'費）</b>可以唔要 — 最貴／最唔配合推薦陣容嗰隻，慳返個人口俾核心棋。5 合作佔 5 個人口，通常中後期或者同你陣容重疊多先值得硬湊。'+fiveLockNote+'</p>';
-    }else{
-      html += '<p class="note">5 隻組要全上先開到 5 合作，佔 5 個人口 — 中後期或者同你陣容重疊多先值得，唔好前期為湊 5 犧牲棋盤強度。'+fiveLockNote+'</p>';
-    }
-  }else{
-    html += '<p class="note">名單未齊（而家 '+roster.length+' 隻）：再撳多 '+(5-roster.length)+' 隻今場有 Collab 圖示嘅棋，先計到湊 5 點上。</p>';
-  }
-  /* overlap with 18 comps */
+  var sdata = smeechBoardData(roster);
+  var n = sdata.count.active.length, filler=sdata.fillers[0];
+  var route = n>=9 ? '8 等預計有 '+n+' 個羈絆；升 9 等先解到。'
+    : filler ? '8 等預計有 '+n+' 個羈絆；9 等補 '+esc(zh(filler.name))+' 開'+esc(filler.opened.join("＋"))+'。'
+    : '8 等預計有 '+n+' 個羈絆；而家冇一隻可補到 9 個，唔好硬升。';
+  html += '<p class="collab-route"><b>中後期：</b>'+(sdata.formula ? '底座齊先考慮按 '+esc(sdata.formula.id)+' 解斯米奇。' : '以合作陣為主；底座自然齊先考慮解斯米奇。')+
+    (roster.length<5 ? ' 名單未齊，先補到 5–6 隻再判斷點開 5 合作。' : '')+'</p>';
+  var overlapHtml = "";
+  /* overlap with current recommended comps */
   var overlaps = COMPS.map(function(c){
     var hit = c.units.filter(function(u){ return roster.indexOf(u) >= 0; });
     return {comp:c, hit:hit};
   }).filter(function(o){ return o.hit.length > 0; })
     .sort(function(a,b){ return b.hit.length-a.hit.length || a.comp.avg-b.comp.avg; })
     .slice(0,5);
-  html += '<div class="secttl">同推薦陣容核心重疊</div>';
+  overlapHtml += '<div class="secttl">同推薦陣容核心重疊</div>';
   if(overlaps.length){
-    html += overlaps.map(function(o){
+    overlapHtml += overlaps.map(function(o){
       var tag = o.hit.length >= 3 ? "重疊 "+o.hit.length+" 隻 — 開 3 Collab 幾乎免費"
         : o.hit.length === 2 ? "重疊 2 隻 — 差 1 隻湊數開 3"
         : "重疊 1 隻";
@@ -2234,16 +2254,15 @@ function analysisHtml(roster, title){
         '<small>'+esc(o.comp.play)+' · '+tag+'</small></div><div class="units">' +
         o.hit.map(function(n){ return collabChip(n,true,false); }).join("") + '</div></div>';
     }).join("");
-    html += '<p class="note">重疊越多，Collab 免費複製越幫到核心棋升星；打嗰隊就順手開 3 Collab，唔使另外湊數。</p>';
+    overlapHtml += '<p class="note">重疊越多，Collab 免費複製越幫到核心棋升星；打嗰隊就順手開 3 Collab，唔使另外湊數。</p>';
   }else{
-    html += '<p class="note">今場組同 18 隊推薦陣容核心冇重疊 — 開 3 Collab 純粹攞屬性同免費複製經濟，唔好為湊 5 改陣。</p>';
+    overlapHtml += '<p class="note">今場組同推薦陣容核心冇重疊 — 開 3 Collab 純粹攞屬性同免費複製經濟，唔好為湊 5 改陣。</p>';
   }
-  html += carriesHtml(roster);
-  html += levelPlanHtml(roster);
-  var sdata = smeechBoardData(roster);
-  html += '<div class="secttl">斯米奇標籤（按公式棋盤逐個數）</div>' + smeechLabelHtml(sdata, roster);
-  html += '<a class="smeechlink" href="#smeechStep">用今場組湊 9 羈絆解斯米奇 ↓</a>';
-  html += '</div>';
+  html += collabFold("睇成員分工、裝備同解鎖提醒",rosterHtml);
+  html += collabFold("逐級上牌 · 3–9 等",levelPlanHtml(roster));
+  html += collabFold("斯米奇解鎖 · "+route,planForRoster(roster, "今場解鎖", collabChosen===null && roster.length===collabSel.length && !COLLAB_GROUPS.some(function(g){return g[1]===roster;})),"collabUnlockPlan");
+  html += collabFold("睇邊隊成型陣容同今場合作棋重疊",overlapHtml);
+  html += '<p class="note"><a href="#collabPickStep">返去改選擇 ↑</a></p></div>';
   return html;
 }
 
@@ -2348,7 +2367,6 @@ function planForRoster(roster, groupLabel, manual){
   var html = '<div class="formula active"><h3>'+esc(groupLabel)+' → 用 '+esc(zhText(f.name))+'</h3>' +
     '<p>目標卡中咗 <b>'+m.hitTargets.map(function(n){return esc(zh(n));}).join("、")+'</b>，跟呢套砌就得。' +
     (others.length ? '（'+others.map(function(o){return esc(o.id);}).join("、")+' 都中，但按順序用 '+esc(f.id)+' 先。）' : '') + '</p>';
-  html += unlockWarnHtml(roster);
   html += '<div class="secttl">底座 6 隻（逐個數有 '+baseCnt.active.length+' 個羈絆，提早留牌）</div><div class="units">' +
     base.map(function(n){
       var isCollab = roster.indexOf(n) >= 0;
@@ -2365,52 +2383,15 @@ function planForRoster(roster, groupLabel, manual){
   html += '<div class="secttl">8 等棋盤（8 隻）同 A／B 標籤</div><div class="units">' +
     board8.map(function(n){ return planChip(n, roster.indexOf(n)>=0 ? "Collab" : null, null, roster.indexOf(n)>=0); }).join("") + '</div>';
   html += smeechLabelHtml(data, roster);
-  html += '<div class="plansteps">' +
-    '<div class="planstep"><div class="big">8 等</div>' +
-      (isA ? '棋盤已夠 9 個羈絆（A 標籤），但 8 等本身解唔到，唔好等 — 砌好就升 9 等。'
-           : '棋盤得 '+data.count.active.length+' 個羈絆（B 標籤），未夠 9 個，唔好喺 8 等等解鎖 — 砌好就升 9 等補位。') + '</div>' +
-    '<div class="planstep"><div class="big">升 9 等</div>' +
-      (isA ? '隨便上邊隻都解，唔使補位，打一場即解。'
-           : '補 <b>'+esc(zh(firstFiller.name))+'</b> 開'+esc(firstFiller.opened.join("＋"))+'，夠 9 個羈絆打一場即解。補位選擇見上面標籤。') + '</div>' +
-    '<div class="planstep"><div class="big">買斯米奇</div>下一間商店最右格保證出現，留 7 金買；即刻換走補位棋，留爵士樂棋配佢。</div>' +
-    '</div>';
   html += '</div>';
   return html;
 }
-function renderSmeechPlan(){
-  var box = document.getElementById("smeechPlan");
-  if(!box) return;
-  var roster = null, groupLabel = "", manual = false;
-  if(collabChosen !== null){
-    var chosen = COLLAB_GROUPS.filter(function(g){ return g[0] === collabChosen; })[0];
-    if(chosen){ roster = chosen[1]; groupLabel = "今場第 "+chosen[0]+" 組"; }
-  }
-  if(!roster && collabSel.length){
-    var cands = COLLAB_GROUPS.filter(function(g){
-      return collabSel.every(function(n){ return g[1].indexOf(n) >= 0; });
-    });
-    if(cands.length === 1){ roster = cands[0][1]; groupLabel = "今場第 "+cands[0][0]+" 組"; }
-    else if(cands.length === 0 && collabSel.length >= 3){
-      roster = collabSel.slice(); groupLabel = "手動名單"; manual = true;
-    }else if(cands.length > 1){
-      var possible = {};
-      cands.forEach(function(g){
-        var m = matchFormula(g[1]);
-        possible[m ? m.formula.id : "兜底"] = true;
-      });
-      box.innerHTML = '<div class="warn">仲有 '+cands.length+' 組吻合，可能用嘅公式係 '+Object.keys(possible).map(esc).join("／")+' — 喺上面再撳多一隻 Collab 棋認實邊組，呢度即刻俾確實砌法。未認組之前，下面三套公式可以先對目標卡、提早留共用棋（梅爾、加里歐、斯溫）。</div>' +
-        SMEECH_FORMULAS.map(formulaOverviewCard).join("");
-      return;
-    }
-  }
-  if(roster){
-    box.innerHTML = planForRoster(roster, groupLabel, manual);
-    return;
-  }
-  box.innerHTML = '<div class="empty">未認今場組。<br>喺上面第 2 步撳返今場有 <b>Collab 圖示</b>嘅棋，呢度即刻按今場組俾你用邊套公式、底座留邊啲、再上邊幾隻。<br>未開局嘅話，下面三套公式先睇熟：開局對目標卡，邊套中先用邊套。</div>' +
-    SMEECH_FORMULAS.map(formulaOverviewCard).join("") +
-    '<div class="formula"><h3>冇目標卡／F4 組 → 兜底公式</h3><p>今場組冇 F1–F3 目標卡（已知第 2、4、6、12、28 組），或者中咗 F4 目標卡犽凝／慨影／拉克絲（F4 底座影片未交代、未核實）：唔使 Collab，用 F2 底座（巴德、賈克斯、卡桑帝、斯溫、加里歐、梅爾）加一組掛件：8 等上底座＋掛件 2 隻通常得 8 個羈絆（B 標籤），9 等補掛件第 3 隻開埋第 9 個先解 — 認咗組之後呢度會逐組俾具體棋名同計數。</p></div>';
-}
+document.getElementById("collabFormulaLibrary").innerHTML =
+  SMEECH_FORMULAS.map(formulaOverviewCard).join("") +
+  '<div class="formula"><h3>F4／冇目標卡：用兜底</h3><p>影片冇交代 F4 底座。未中 F1–F3 可以用 F2 底座加掛件，唔使靠合作；揀好今場名單之後，喺「斯米奇解鎖」睇應上邊幾隻同羈絆計數。</p></div>';
+document.getElementById("collabResult").addEventListener("click",function(e){
+  if(e.target.closest("[data-collab-unlock]")) document.getElementById("collabUnlockPlan").open=true;
+});
 
 function renderCollab(){
   ebRender();
@@ -2431,12 +2412,12 @@ function renderCollab(){
   });
   document.getElementById("collabCount").textContent = "已揀 " + collabSel.length + "/6";
   document.getElementById("collabClear").disabled = collabSel.length === 0;
-  renderSmeechPlan();
+  document.getElementById("collabResultLink").hidden = !collabSel.length;
+  document.getElementById("collabBadgeFold").hidden = !ebGroups().length;
 
   var box = document.getElementById("collabResult");
   if(collabSel.length === 0){
-    box.innerHTML = '<div class="empty">未揀棋。<br>開局睇下商店同棋盤邊啲棋有 <b>Collab 圖示</b>，喺上面撳返出嚟，<br>呢度即刻認組同話你知點湊。</div>' +
-      '<div class="empty" style="margin-top:10px"><b>逐級棋盤（3–9 等）</b><br>先喺上面認咗今場係邊組，呢度即刻按今場組逐級列明成副棋盤：3 等用邊 3 隻、4 等用邊 4 隻，一路到 9 等 9 隻，新加／換走邊隻、開到幾多合作同羈絆、留邊啲牌，全部寫明。</div>';
+    box.innerHTML = '<div class="empty">先揀今場有合作圖示嘅棋。認到組就會顯示開局建議。</div>';
     return;
   }
   var cands = COLLAB_GROUPS.filter(function(g){
@@ -2511,5 +2492,102 @@ function renderCollab(){
 })();
 </script>
 <p style="text-align:center;font-size:.8rem;padding:1rem;color:#aaa">非 Riot Games 官方或認可工具。棋子及裝備圖：<a href="https://developer.riotgames.com/docs/tft" target="_blank" rel="noopener">Riot Data Dragon</a>。Riot Games 及相關標誌屬其各自權利人所有。</p>
+<script>
+const compareData = [["op","Juggernaut Ashe","Reroll 6",["Ashe","Annie","Lulu","Taric","Zac","Syndra","Ziggs","Yorick"],[4.13,9.58,58.84,110785],[],"https://op.gg/tft/meta-trends/comps?deckId=c24e8c1a24b4d60060ebe6b568c87c3a&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-c24e8c1a24b4d60060ebe6b568c87c3a"],["op","Classical Jhin","Fast 8",["Jhin","Thresh","Vladimir","Mel","Galio","K'Sante","Nasus","Lucian","Smeech"],[4.25,14.43,54.39,328179],[["Hitmaker","Smeech"]],"https://op.gg/tft/meta-trends/comps?deckId=6c1e36df25bbe645af06b1c4532b4e13&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-6c1e36df25bbe645af06b1c4532b4e13"],["op","Swiftstriker Kayle","Fast 8",["Kayle","Yorick","Mel","Locke","Galio","Bard","Swain","Olaf","Smeech"],[4.26,9.31,55.82,221964],[],"https://op.gg/tft/meta-trends/comps?deckId=b1277196eb5690319ce209148e894b11&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-b1277196eb5690319ce209148e894b11"],["op","Bodyguard Jax","Reroll 6",["Jax","Seraphine","Nasus","Kennen","Lillia","Leona","K'Sante","Vi"],[4.29,19.48,52.7,242537],[],"https://op.gg/tft/meta-trends/comps?deckId=c387c44930c6586cd02366c296a9a43c&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-c387c44930c6586cd02366c296a9a43c"],["op","Renegade Qiyana","Reroll 6",["Qiyana","Gragas","Evelynn","Graves","Ekko","K'Sante","Kennen"],[4.36,12.03,52.81,127329],[],"https://op.gg/tft/meta-trends/comps?deckId=4852cfb894cbd33aa7a0de965c9e15fd&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-4852cfb894cbd33aa7a0de965c9e15fd"],["op","Hyperpop Ziggs","Reroll 5",["Ziggs","Kobuko","Seraphine","Teemo","Lulu","Tristana","Garen","Swain"],[4.39,17.68,51.13,147101],[],"https://op.gg/tft/meta-trends/comps?deckId=8d121934a09360c95373c810f3a0a663&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-8d121934a09360c95373c810f3a0a663"],["op","Illbeats Draven","Reroll 7",["Draven","Kai'Sa","Braum","Vayne","Swain","Illaoi","Olaf"],[4.4,15.63,51.19,71323],[],"https://op.gg/tft/meta-trends/comps?deckId=79c7f6bf896d7a67f8145d05531396da&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-79c7f6bf896d7a67f8145d05531396da"],["op","Slayer Viego","Reroll 7",["Viego","Briar","Amumu","Yasuo","Yone","Camille","Kayn"],[4.4,11.32,51.42,59552],[],"https://op.gg/tft/meta-trends/comps?deckId=b5b937b4790ea707493a42a612d7f09a&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-b5b937b4790ea707493a42a612d7f09a"],["op","Juggernaut Vayne","Fast 8",["Vayne","Graves","Zac","Pyke","Twisted Fate","Yorick","Gnar","Olaf","Taric"],[4.45,8.82,52.39,285777],[],"https://op.gg/tft/meta-trends/comps?deckId=de78d5b5bc7bbd010fdfec4a11a9f7c5&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-de78d5b5bc7bbd010fdfec4a11a9f7c5"],["op","Jazz Jinx","Fast 8",["Jinx","Shyvana","Mel","Yuumi","Smeech","Galio","Braum","Lucian","Annie"],[4.48,8.49,50.93,75644],[],"https://op.gg/tft/meta-trends/comps?deckId=414a4880cd13089247dd214ccedafd71&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-414a4880cd13089247dd214ccedafd71"],["op","Arcanist Aurora","Fast 8",["Aurora","Alistar","Locke","Mel","Pyke","Galio","Bard","Swain"],[4.48,11.03,51.91,134584],[],"https://op.gg/tft/meta-trends/comps?deckId=4a67b55fa08c4f3dadf8007cde02eb16&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-4a67b55fa08c4f3dadf8007cde02eb16"],["op","Trickshot Draven","Reroll 7",["Draven","Kai'Sa","Braum","Yorick","Gragas","Gnar","Olaf"],[4.48,13.04,49.66,38234],[],"https://op.gg/tft/meta-trends/comps?deckId=79f49847da7ec9e9abcc8b3ed65243b7&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-79f49847da7ec9e9abcc8b3ed65243b7"],["op","Pentakill Kayle","Fast 8",["Kayle","Yorick","Mordekaiser","Locke","Viego","Swain","Karthus","Gnar","Olaf"],[4.48,10.26,50.13,85781],[],"https://op.gg/tft/meta-trends/comps?deckId=caa0d016b68741b15d92b77c88430ec7&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-caa0d016b68741b15d92b77c88430ec7"],["op","Prodigy Malzahar","Reroll 7",["Malzahar","Amumu","Alune","Ekko","Braum","Lux","Neeko"],[4.49,11.77,49.46,56401],[["Prodigy","Amumu"]],"https://op.gg/tft/meta-trends/comps?deckId=a737b4ad91fd3ecb04e3d5117ac81c98&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-a737b4ad91fd3ecb04e3d5117ac81c98"],["op","Ionic Spark Jinx","Fast 8",["Jinx","Shyvana","Gwen","Miss Fortune","Leona","Tibbers","Annie","Aurora","Elise"],[4.49,12.67,48.88,110946],[],"https://op.gg/tft/meta-trends/comps?deckId=b04f58e5cc4cf2ab45a96619e8348427&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-b04f58e5cc4cf2ab45a96619e8348427"],["op","Heartsteel Ahri","Fast 8",["Ahri","Garen","Alune","Leona","Yone","Malzahar","K'Sante","Viego"],[4.51,11.11,50.05,220069],[],"https://op.gg/tft/meta-trends/comps?deckId=62c8bfa52126b0ad4735db5494d8a79a&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-62c8bfa52126b0ad4735db5494d8a79a"],["op","Beach Pop Taliyah/Graves","Fast 9",["Taliyah","Graves","Yuumi","Zac","Pyke","Renekton","Illaoi","Taric","Zoe"],[4.6,9.58,48.7,53986],[["Beach Pop","Yuumi"]],"https://op.gg/tft/meta-trends/comps?deckId=fadc3d3706da7a0582852e4cc069dcf4&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-fadc3d3706da7a0582852e4cc069dcf4"],["op","Rock Vayne","Fast 8",["Vayne","Rell","Vladimir","Pyke","Smeech","Yone","Galio","Swain","Samira"],[4.61,10.13,47.52,14415],[],"https://op.gg/tft/meta-trends/comps?deckId=b49a4deda3c44322f84ee490cb72fe30&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-b49a4deda3c44322f84ee490cb72fe30"],["op","Arcanist Bard","Reroll 7",["Bard","Amumu","Mel","Galio","Swain","K'Sante","Jax"],[4.63,9.89,47.93,14814],[],"https://op.gg/tft/meta-trends/comps?deckId=ac2db870f8153ccee2c1a33328eb8a32&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-ac2db870f8153ccee2c1a33328eb8a32"],["op","Bodyguard Ahri","Fast 8",["Ahri","Yuumi","Garen","Leona","Galio","K'Sante","Lucian","Illaoi"],[4.64,11.68,47.31,17762],[],"https://op.gg/tft/meta-trends/comps?deckId=75361b7c778a015ba6c5b5d77e26658a&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-75361b7c778a015ba6c5b5d77e26658a"],["op","Juggernaut Graves/Kayle","Fast 8",["Graves","Kayle","Zac","Pyke","Locke","Yorick","Olaf","Taric"],[4.7,8.12,47.74,7836],[["Swiftstriker","Graves"]],"https://op.gg/tft/meta-trends/comps?deckId=63e57b432816076e5c2bba33e9ee0ddb&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-63e57b432816076e5c2bba33e9ee0ddb"],["op","K/DA Draven/Kai'Sa","Reroll 7",["Draven","Kai'Sa","Braum","Leona","Gragas","Samira","Lillia"],[4.73,11.66,45.18,12354],[],"https://op.gg/tft/meta-trends/comps?deckId=12b145c77e5276779899a34ff9e5a46a&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-12b145c77e5276779899a34ff9e5a46a"],["op","K/DA Seraphine","Reroll 5",["Seraphine","Neeko","Gragas","Evelynn","Lillia","Leona","Ekko"],[4.74,14.81,45.38,95338],[["K/DA","Seraphine"]],"https://op.gg/tft/meta-trends/comps?deckId=59d6d75bbfd40dfccc7d90f334cc2293&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-59d6d75bbfd40dfccc7d90f334cc2293"],["op","Gu Feng Xayah","Fast 8",["Xayah","Wukong","Janna","Lee Sin","Dr. Mundo","Miss Fortune","Leona","Alune","K'Sante"],[4.75,13.72,43.78,94370],[],"https://op.gg/tft/meta-trends/comps?deckId=027d1e525e5459666bbec1fcb7659ee8&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-027d1e525e5459666bbec1fcb7659ee8"],["op","Prodigy Malzahar","Reroll 7",["Malzahar","Amumu","Alune","Ekko","Lux","Braum","Neeko"],[4.75,11.7,44.3,6196],[["Prodigy","Amumu"]],"https://op.gg/tft/meta-trends/comps?deckId=f188d3980e8d85e6295d2a02ddd524d3&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-f188d3980e8d85e6295d2a02ddd524d3"],["op","Juggernaut Yuumi","Fast 8",["Yuumi","Zac","Taliyah","Yorick","Braum","Annie","Taric","Vi","Mel"],[4.9,8.53,42.54,4347],[],"https://op.gg/tft/meta-trends/comps?deckId=1b664ce3b420653083dfb1f172bb0ccf&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-1b664ce3b420653083dfb1f172bb0ccf"],["op","Swiftstriker Zeri","Fast 9",["Zeri","Dr. Mundo","Nunu","Vi","Leona","Galio","Bard","Jax","Gragas"],[4.92,14.88,40.56,119356],[],"https://op.gg/tft/meta-trends/comps?deckId=ad07e5c7e2df505badc363190d2493a3&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-ad07e5c7e2df505badc363190d2493a3"],["op","True Damage Senna","Reroll 7",["Senna","Amumu","Akali","Yasuo","Yone","Ekko","Kennen","Xayah"],[4.99,9.83,40.23,41417],[],"https://op.gg/tft/meta-trends/comps?deckId=f32059dab456296879b636d6b4e65c11&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-f32059dab456296879b636d6b4e65c11"],["op","Encore Ezreal","Reroll 6",["Ezreal","Lucian","Nasus","K'Sante","Yuumi","Jhin","Galio","Sett"],[5.0,4.2,40.35,8569],[],"https://op.gg/tft/meta-trends/comps?deckId=ad574cf568f28ab4445c3dec73ed0ebe&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-ad574cf568f28ab4445c3dec73ed0ebe"],["op","Juggernaut Karthus","Reroll 6",["Karthus","Seraphine","Annie","Taric","Yorick","Zac","Olaf","Braum"],[5.0,6.54,40.93,8240],[],"https://op.gg/tft/meta-trends/comps?deckId=b085a7ca10225b5908668dc26c314016&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-b085a7ca10225b5908668dc26c314016"],["op","Frontman Ashe","Reroll 6",["Ashe","Illaoi","Renekton","Seraphine","Taric","Bard","Braum"],[5.03,8.92,40.06,16859],[["Frontman","Taric"]],"https://op.gg/tft/meta-trends/comps?deckId=f3ec91a38eaa058ea81fd415babd3f9d&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-f3ec91a38eaa058ea81fd415babd3f9d"],["op","Renegade Graves","Fast 8",["Graves","Aurora","Zac","Pyke","Yorick","Evelynn","Samira","Taric"],[5.09,8.08,38.69,6686],[],"https://op.gg/tft/meta-trends/comps?deckId=a682ca8f6c04225ca733a7fb64992f6a&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-a682ca8f6c04225ca733a7fb64992f6a"],["op","Encore Xayah","Fast 8",["Xayah","Wukong","Yuumi","Rell","Yone","Galio","Lucian","Illaoi","Smeech"],[5.1,8.24,37.71,5714],[],"https://op.gg/tft/meta-trends/comps?deckId=78c9505013dbf509f02860a7d69f2e99&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-78c9505013dbf509f02860a7d69f2e99"],["op","Heartsteel Aphelios/Alune","Fast 9",["Aphelios","Alune","Yone","Leona","Dr. Mundo","K'Sante","Ezreal","Sett","Kayn"],[5.11,6.61,37.7,46462],[],"https://op.gg/tft/meta-trends/comps?deckId=f34afcc3b9101e5768edc13b5e04694f&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-f34afcc3b9101e5768edc13b5e04694f"],["op","Jazz Zeri/Vladimir","Fast 9",["Zeri","Vladimir","Rell","Galio","Bard","Swain","K'Sante","Nasus","Smeech"],[5.17,10.64,36.61,6522],[],"https://op.gg/tft/meta-trends/comps?deckId=924250cc48412c9afe6017c3de5339e7&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-924250cc48412c9afe6017c3de5339e7"],["op","Trickshot Samira","Reroll 6",["Samira","Illaoi","Qiyana","Thresh","Vayne","Draven","Gnar"],[5.22,7.15,36.47,6336],[],"https://op.gg/tft/meta-trends/comps?deckId=94ad807aa0f2d21a4b8b18d72e0ceb82&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-94ad807aa0f2d21a4b8b18d72e0ceb82"],["op","Jazz Miss Fortune","Fast 9",["Miss Fortune","Dr. Mundo","Nunu","Leona","Galio","Lucian","Rell","Vi","Jax"],[5.36,12.58,33.24,7337],[],"https://op.gg/tft/meta-trends/comps?deckId=69fc9b6011ccf4c5fc0b8358a1c7f5e8&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-69fc9b6011ccf4c5fc0b8358a1c7f5e8"],["op","Hitmaker Xayah","Fast 8",["Xayah","Jinx","Wukong","Miss Fortune","Shyvana","Galio","Lucian","Elise"],[5.36,6.51,32.7,6771],[],"https://op.gg/tft/meta-trends/comps?deckId=bbfa3ccab0e50d6b8e75a736f4ba60ed&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-bbfa3ccab0e50d6b8e75a736f4ba60ed"],["op","K/DA Ahri","Reroll 7",["Ahri","Leona","Akali","Evelynn","Neeko","Lillia","Gragas","Kai'Sa"],[5.58,4.42,28.15,11841],[],"https://op.gg/tft/meta-trends/comps?deckId=0f1a2ac5de7ce8a82a2b8cdbe22ac310&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-0f1a2ac5de7ce8a82a2b8cdbe22ac310"],["op","Arcanist Mel","Fast 8",["Mel","Vladimir","Rell","Swain","Annie","Shyvana","Karthus","Zoe"],[5.66,3.27,26.22,4341],[],"https://op.gg/tft/meta-trends/comps?deckId=9316368d40d213bc8de6f23dc67ea754&region=global&tier=PLATINUM%2B&window=72&version=set19-v47&runId=20261215T083615Z#tft-comp-9316368d40d213bc8de6f23dc67ea754"],["mt","Juggernaut Ashe","Reroll 6",["Ashe","Annie","Lulu","Taric","Yorick","Zac","Syndra","Ziggs"],[4.13,9.4,58.9],[],"https://www.metatft.com/comps#row_430015"],["mt","Swiftstriker Kayle","Fast 8",["Kayle","Yorick","Mel","Locke","Smeech","Bard","Galio","Swain","Olaf"],[4.2,9.9,56.8],[],"https://www.metatft.com/comps#row_430008"],["mt","Classical Thresh","Fast 8",["Thresh","Jhin","Vladimir","Mel","Smeech","Galio","K'Sante","Lucian","Nasus"],[4.2,15.0,55.4],[["Slayer","Jhin"],["Slayer","Vladimir"]],"https://www.metatft.com/comps#row_430000"],["mt","Bodyguard Jax","Reroll 6",["Jax","Seraphine","Nasus","K'Sante","Vi","Leona","Kennen","Lillia"],[4.23,19.3,53.8],[],"https://www.metatft.com/comps#row_430010"],["mt","Swiftstriker Renekton","Reroll 6",["Renekton","Ashe","K'Sante","Bard","Vi","Zac","Galio","Jax"],[4.36,6.1,54.3],[],"https://www.metatft.com/comps#row_430003"],["mt","Juggernaut Vayne","Fast 8",["Vayne","Zac","Graves","Pyke","Twisted Fate","Yorick","Gnar","Olaf","Taric"],[4.36,9.4,54.3],[],"https://www.metatft.com/comps#row_430002"],["mt","Hyperpop Kobuko","Reroll 5",["Kobuko","Seraphine","Ziggs","Teemo","Garen","Swain","Lulu","Tristana"],[4.37,17.5,51.5],[],"https://www.metatft.com/comps#row_430012"],["mt","Trickshot Draven","Reroll 7",["Draven","Kai'Sa","Braum","Yorick","Gragas","Gnar","Olaf"],[4.39,14.4,51.5],[],"https://www.metatft.com/comps#row_430026"],["mt","Illbeats Draven","Reroll 7",["Draven","Braum","Kai'Sa","Illaoi","Vayne","Swain","Olaf"],[4.56,14.0,48.4],[],"https://www.metatft.com/comps#row_430032"],["mt","K/DA Lillia","Reroll 5",["Lillia","Seraphine","Gragas","Neeko","Akali","Leona","Ekko","Evelynn"],[4.56,12.6,48.1],[],"https://www.metatft.com/comps#row_430019"],["mt","Choreographer Ahri Garen","Fast 8",["Ahri","Garen","Leona","Smeech","Yuumi","Galio","K'Sante","Illaoi","Lucian"],[4.57,15.0,47.4],[["Slayer","Ahri"]],"https://www.metatft.com/comps#row_430024"],["mt","Gu Feng Xayah","Fast 9",["Xayah","Wukong","Lee Sin","Janna","Dr. Mundo","Miss Fortune","Alune","Leona","K'Sante"],[4.67,15.7,44.9],[],"https://www.metatft.com/comps#row_430022"],["mt","Rock Vayne","Fast 8",["Vayne","Yorick","Pyke","Locke","Swain","Camille","Gnar","Olaf","Varus"],[4.7,6.1,46.8],[["Swiftstriker","Vayne"],["Frontman","Yorick"]],"https://www.metatft.com/comps#row_430014"],["mt","K/DA Gragas","Reroll 6",["Gragas","Seraphine","Neeko","Evelynn","Akali","Ekko","Lillia"],[4.74,14.2,45.3],[],"https://www.metatft.com/comps#row_430027"],["mt","Swiftstriker Zac","Fast 8",["Graves","Zac","Kayle","Yorick","Pyke","Locke","Olaf","Taric"],[4.75,7.8,46.2],[["Swiftstriker","Graves"]],"https://www.metatft.com/comps#row_430034"],["mt","Renegade Graves","Standard",["Graves","Aurora","Zac","Pyke","Yorick","Evelynn","Samira","Taric"],[4.76,11.1,45.3],[],"https://www.metatft.com/comps#row_430033"],["mt","True Damage Yasuo","Fast 8",["Yasuo","Akali","Yone","Senna","Dr. Mundo","Miss Fortune","Leona","Ekko","Kennen"],[4.76,13.3,43.9],[["Hitmaker","Yasuo"],["True Damage","Yone"]],"https://www.metatft.com/comps#row_430047"],["mt","K/DA Draven","Reroll 7",["Draven","Kai'Sa","Braum","Gragas","Leona","Samira","Lillia"],[4.76,12.1,44.6],[],"https://www.metatft.com/comps#row_430031"],["mt","Trickshot Vayne Rell","Fast 9",["Vayne","Rell","Vladimir","Smeech","Pyke","Yone","Galio","Swain","Samira"],[4.77,11.4,44.2],[],"https://www.metatft.com/comps#row_430039"],["mt","Juggernaut Karthus","Reroll 6",["Karthus","Annie","Seraphine","Yorick","Zac","Braum","Olaf","Taric"],[4.81,6.7,44.8],[],"https://www.metatft.com/comps#row_430006"],["mt","Gu Feng Xayah Wukong","Fast 8",["Xayah","Wukong","Lee Sin","Janna","Rell","Yuumi","Galio","Illaoi","Lucian"],[4.84,11.2,42.7],[],"https://www.metatft.com/comps#row_430040"],["mt","Swiftstriker Bard","Reroll 7",["Bard","Amumu","Mel","Galio","K'Sante","Swain","Jax"],[4.84,9.4,43.7],[],"https://www.metatft.com/comps#row_430021"],["mt","Swiftstriker Zeri","Fast 9",["Zeri","Dr. Mundo","Vi","Nunu","Leona","Bard","Galio","Gragas","Jax"],[4.85,16.4,42.6],[["Slayer","Zeri"]],"https://www.metatft.com/comps#row_430053"],["mt","Trickshot Draven Braum","Reroll 7",["Draven","Braum","Viego","Yorick","Yone","Kai'Sa","Gnar"],[4.85,11.4,43.0],[["IllBeats","Viego"]],"https://www.metatft.com/comps#row_430020"],["mt","Beach Pop Renekton","Reroll 6",["Renekton","Illaoi","Ashe","Shyvana","Braum","Elise","Taric","Yunara"],[4.86,4.3,43.8],[],"https://www.metatft.com/comps#row_430018"],["mt","True Damage Senna","Reroll 7",["Senna","Amumu","Yasuo","Ekko","Akali","Xayah","Yone","Kennen"],[4.87,10.7,42.5],[],"https://www.metatft.com/comps#row_430052"],["mt","Bodyguard Jax Seraphine","Reroll 6",["Jax","Seraphine","Leona","K'Sante","Vi","Zeri","Nasus","Kennen","Lillia"],[4.87,16.3,43.0],[],"https://www.metatft.com/comps#row_430058"],["mt","Frontman Ashe","Reroll 6",["Ashe","Illaoi","Seraphine","Renekton","Bard","Braum","Galio","Taric"],[4.94,8.1,42.1],[],"https://www.metatft.com/comps#row_430046"],["mt","Beach Pop Aurora","Fast 8",["Aurora","Graves","Zac","Shyvana","Taliyah","Annie","Renekton","Zoe"],[4.95,5.8,41.9],[["Beach Pop","Aurora"],["Frontman","Zac"]],"https://www.metatft.com/comps#row_430029"],["mt","Slayer Yone","Fast 8",["Yone","Yasuo","Garen","Briar","K'Sante","Viego","Camille","Kayn"],[4.95,6.0,42.6],[],"https://www.metatft.com/comps#row_430043"],["mt","Heartsteel Aphelios","Fast 8",["Aphelios","Yone","Leona","Alune","Dr. Mundo","K'Sante","Ezreal","Kayn","Sett"],[5.04,7.7,39.1],[],"https://www.metatft.com/comps#row_430048"],["mt","Rock Vayne Swain","Standard",["Vayne","Swain","Pyke","Locke","Twisted Fate","Shyvana","Camille","Olaf","Varus"],[5.09,5.2,39.1],[],"https://www.metatft.com/comps#row_430036"],["mt","R&B Mel","Fast 9",["Mel","Rell","Dr. Mundo","Zeri","Leona","Bard","Galio","K'Sante","Swain"],[5.21,12.4,34.9],[],"https://www.metatft.com/comps#row_430054"],["mt","K/DA Ahri","Standard",["Ahri","Leona","Evelynn","Akali","Kai'Sa","Gragas","Lillia","Neeko"],[5.26,7.4,35.0],[["Renegade","Ahri"]],"https://www.metatft.com/comps#row_430042"],["mt","Heartsteel Ezreal","Reroll 6",["Ezreal","Lucian","Nasus","K'Sante","Jhin","Yuumi","Galio","Sett"],[5.27,4.4,36.2],[],"https://www.metatft.com/comps#row_430030"],["mt","Prodigy Alune","Fast 9",["Alune","Leona","Malzahar","Dr. Mundo","Baron Nashor","Ekko","Lux","Neeko"],[5.28,9.6,34.5],[],"https://www.metatft.com/comps#row_430049"],["mt","Juggernaut Zac","Fast 9",["Zac","Taliyah","Yuumi","Mel","Vi","Yorick","Braum","Annie","Taric"],[5.3,6.9,36.5],[],"https://www.metatft.com/comps#row_430050"],["mt","Beach Pop Zac Syndra","Standard",["Zac","Syndra","Taliyah","Graves","Swain","Renekton","Taric","Zoe"],[5.46,3.7,32.7],[],"https://www.metatft.com/comps#row_430045"],["mt","Prodigy Lux","Reroll 6",["Lux","Annie","Malzahar","Alune","Leona","Ekko","Tibbers","Neeko"],[5.51,4.2,31.9],[],"https://www.metatft.com/comps#row_430051"],["mt","Juggernaut Yorick","Fast 9",["Yorick","Twisted Fate","Vi","Smeech","Bard","K'Sante","Viego","Jax","Gnar"],[5.53,7.0,31.0],[],"https://www.metatft.com/comps#row_430056"],["mt","Illbeats Yuumi","Fast 9",["Yuumi","Illaoi","Garen","Galio","Ahri","Leona","K'Sante","Lucian"],[5.62,7.8,28.7],[],"https://www.metatft.com/comps#row_430055"],["mt","Arcanist Mel","Fast 9",["Mel","Vladimir","Swain","Rell","Shyvana","Annie","Karthus","Zoe"],[5.69,3.7,27.0],[],"https://www.metatft.com/comps#row_430061"],["mt","Classical Thresh Jhin","Fast 8",["Thresh","Jhin","Vladimir","Renata Glasc","Galio","K'Sante","Nasus","Samira"],[5.79,5.3,27.2],[],"https://www.metatft.com/comps#row_430057"],["mt","Arcanist Karthus","Reroll 6",["Karthus","Annie","Mel","Yorick","Vladimir","Swain","Olaf","Zoe"],[5.93,2.7,24.4],[],"https://www.metatft.com/comps#row_430062"],["mt","Renegade Aurora","Fast 8",["Aurora","Alistar","Locke","Pyke","Mel","Bard","Galio","Swain"],[4.5,10.9,51.4],[],"https://www.metatft.com/comps#row_430044"],["mt","Ionic Spark Annie","Reroll 6",["Annie","Tibbers","Gwen","Shyvana","Aurora","K'Sante","Lux","Elise"],[4.52,5.6,50.0],[],"https://www.metatft.com/comps#row_430017"],["mt","Ionic Spark Elise","Reroll 5",["Elise","Shyvana","Gwen","Jinx","Aurora","Swain","Tibbers","Annie"],[4.52,6.0,50.1],[],"https://www.metatft.com/comps#row_430016"],["mt","Bodyguard Kennen","Reroll 5",["Kennen","Jax","Nasus","Leona","Yasuo","Ekko","K'Sante","Lillia"],[4.53,12.9,49.2],[],"https://www.metatft.com/comps#row_430035"],["mt","Prodigy Malzahar","Reroll 7",["Malzahar","Amumu","Alune","Ekko","Braum","Lux","Neeko"],[4.54,11.2,48.9],[["Prodigy","Amumu"]],"https://www.metatft.com/comps#row_430011"],["mt","Heartsteel Sett","Reroll 5",["Sett","Aphelios","Leona","K'Sante","Alune","Yone","Ezreal","Kayn"],[4.43,8.8,51.4],[],"https://www.metatft.com/comps#row_430023"],["mt","Trickshot Vayne","Fast 8",["Vayne","Zac","Yorick","Twisted Fate","Pyke","Braum","Draven","Gnar","Olaf"],[4.43,9.7,52.6],[],"https://www.metatft.com/comps#row_430005"],["mt","Jazz Jinx","Fast 8",["Jinx","Shyvana","Yuumi","Mel","Smeech","Braum","Galio","Annie","Lucian"],[4.44,9.4,51.7],[["Slayer","Jinx"]],"https://www.metatft.com/comps#row_430007"],["mt","Ionic Spark Jinx","Fast 9",["Jinx","Shyvana","Gwen","Aurora","Miss Fortune","Leona","Tibbers","Annie","Elise"],[4.47,12.9,49.4],[],"https://www.metatft.com/comps#row_430028"],["mt","Beach Pop Zac","Fast 8",["Zac","Taliyah","Graves","Yuumi","Pyke","Illaoi","Renekton","Taric","Zoe"],[4.49,10.1,50.9],[["Frontman","Zac"],["Juggernaut","Graves"],["Beach Pop","Yuumi"]],"https://www.metatft.com/comps#row_430009"],["mt","Juggernaut Olaf","Reroll 5",["Olaf","Annie","Karthus","Zac","Graves","Yorick","Braum","Taric"],[4.5,5.6,51.0],[],"https://www.metatft.com/comps#row_430013"],["mt","Slayer Viego","Reroll 7",["Viego","Amumu","Briar","Yasuo","Yone","Camille","Kayn"],[4.39,11.2,51.8],[],"https://www.metatft.com/comps#row_430004"],["mt","Choreographer Ahri","Fast 8",["Ahri","Garen","Alune","Leona","Yone","K'Sante","Malzahar","Viego"],[4.39,12.4,52.4],[],"https://www.metatft.com/comps#row_430001"],["mt","Pentakill Mordekaiser","Fast 8",["Mordekaiser","Kayle","Yorick","Locke","Swain","Viego","Karthus","Gnar","Olaf"],[4.39,11.2,52.0],[["Frontman","Yorick"],["Pentakill","Locke"]],"https://www.metatft.com/comps#row_430025"],["mt","Renegade Qiyana","Reroll 6",["Qiyana","Evelynn","Gragas","Ekko","Graves","K'Sante","Kennen"],[4.4,11.9,52.3],[],"https://www.metatft.com/comps#row_430037"]];
+const compareAlias = new Map([
+  ["Hyperpop Kobuko","Hyperpop Ziggs"],
+  ["Classical Thresh","Classical Jhin"],["Classical Thresh Jhin","Classical Jhin"],
+  ["Trickshot Draven Braum","Trickshot Draven"],
+  ["K/DA Draven/Kai'Sa","K/DA Draven"],
+  ["Heartsteel Aphelios/Alune","Heartsteel Aphelios"],
+]);
+const compareName={op:"OP.GG",mt:"MetaTFT"};
+const compareGroup=new Map();
+for(const r of compareData){
+  const [source,title]=r;
+  const family=compareAlias.get(title)||title;
+  if(!compareGroup.has(family))compareGroup.set(family,[]);
+  compareGroup.get(family).push(r);
+}
+const compareInputs=['compareMode','compareSort','compareSearch'].map(id=>document.getElementById(id));
+const [compareMode,compareSort,compareSearch]=compareInputs;
+let compareLimit=12, compareSignature="";
+function compareNormal(s){return s.normalize("NFKC").toLowerCase().trim();}
+function compareLabel(s){return esc(zhText(s));}
+function compareGear(e){return byEn[e]?.zh || v2Trait(e);}
+function compareMatch(r,picks){
+  if(!r[5].length)return null;
+  const have=new Map();
+  for(const e of new Set(picks))have.set(e,1);
+  let hit=0, missing=[];
+  for(const [e] of r[5]){
+    if(have.get(e)){hit++;have.set(e,0);}
+    else missing.push(e);
+  }
+  return {hit,missing,tier:missing.length===0?2:hit?1:0};
+}
+function compareSortBy(a,b){
+  const i=compareSort.value==="win"?1:compareSort.value==="top"?2:0;
+  return (i===0?1:-1)*(a[4][i]-b[4][i]);
+}
+function compareSourceCard(r,picks){
+  const [source,title,stage,units,stats,items,url]=r;
+  const roll=stage.replace("Reroll ","等級重抽：").replace("Fast ","速上 ").replace("Standard","標準升等");
+  const match=compareMatch(r,picks);
+  const missing=(picks.length&&match?.hit&&match.missing.length)?'<p class="compare-note">呢個來源棋盤仲差：'+match.missing.map(x=>esc(compareGear(x))).join("、")+'。未等於配齊。</p>':"";
+  return '<article class="compare-version"><h4><a href="'+esc(url)+'" target="_blank" rel="noopener">'+compareName[source]+' · '+compareLabel(title)+'</a></h4>'+
+    '<p>'+esc(roll)+' · 平均 '+stats[0].toFixed(2)+' · 前四 '+stats[2].toFixed(1)+'% · 第一 '+stats[1].toFixed(1)+'%'+(stats.length>3?' · '+stats[3].toLocaleString('zh-HK')+' 場':'')+'</p>'+
+    '<div class="units">'+units.map(u=>unitChip(u,0,false)).join('')+'</div>'+
+    (items.length?'<div class="usage">'+items.map(([e,u])=>'<span class="use '+(picks.includes(e)?'main':'sub')+'">'+esc(compareGear(e))+' → '+esc(zh(u))+'</span>').join('')+'</div><p class="compare-note">來源棋盤展示嘅裝備，唔等於每局都需要。</p>':'')+missing+'</article>';
+}
+function compareRender(){
+  const picks=selected.slice(), mode=compareMode.value, query=compareNormal(compareSearch.value);
+  const variants=compareData.filter(r=>{const m=compareMatch(r,picks);return picks.length?m?.hit>0:!!m;});
+  document.getElementById("sourceCompsSummary").textContent=picks.length
+    ?'兩站對照 · '+variants.length+' 條相關徽章棋盤／99 條記錄':'兩站對照 · 99 條陣容記錄';
+  const groups=[];
+  for(const [title, rows] of compareGroup){
+    const both=new Set(rows.map(r=>r[0])).size===2;
+    if(mode==="both"&&!both)continue;
+    const shown=rows.filter(r=>{
+      return !query||compareNormal([title,r[1],zhText(title),zhText(r[1]),...r[3],...r[3].map(zh),...r[5].flatMap(([e])=>[e,compareGear(e)])].join(" ")).includes(query);
+    });
+    if(!shown.length || (mode==="match"&&!shown.some(r=>variants.includes(r))))continue;
+    // Keep the sibling source boards visible for side-by-side comparison.
+    // Order only. Statistics for different sources remain separate.
+    const rank=r=>{const m=compareMatch(r,picks);return mode==="match"&&m?(picks.length?m.tier*8+m.hit:1):0;};
+    shown.sort((a,b)=>rank(b)-rank(a)||compareSortBy(a,b));
+    groups.push([title,shown,both,rank(shown[0])]);
+  }
+  groups.sort((a,b)=>b[3]-a[3]||compareSortBy(a[1][0],b[1][0]));
+  const count=groups.reduce((n,g)=>n+g[1].length,0);
+  document.getElementById("compareStatus").textContent=count
+    ? groups.length+' 個陣容家族 · '+count+' 條來源記錄'+(mode==="match"&&picks.length?' · 配齊排先；同陣容嘅其他來源棋盤一併顯示':'')
+    : '呢個篩選未有對應來源棋盤。唔代表玩唔到，可以對照上面／下面嘅原有徽章規劃。';
+  document.getElementById("compareCards").innerHTML=groups.slice(0,compareLimit).map(([title,rs,both])=>{
+    const m=compareMatch(rs[0],picks);
+    const badge=mode==="match"&&picks.length&&m?.hit?(m.missing.length?'差 '+m.missing.length+' 枚':'配齊'):"";
+    const source=both?"兩站都有":compareName[compareGroup.get(title)[0][0]];
+    return '<details class="guide-fold compare-row"><summary><span class="guide-label">'+compareLabel(title)+'</span><span class="compare-note">'+source+' · '+rs.length+' 副棋盤'+(badge?' · '+badge:'')+'</span></summary><div class="guide-body compare-versions">'+rs.map(r=>compareSourceCard(r,picks)).join('')+'</div></details>';
+  }).join('');
+  document.getElementById("compareMore").hidden=groups.length<=compareLimit;
+}
+for(const control of compareInputs){control.addEventListener(control===compareSearch?'input':'change',()=>{compareLimit=12;compareRender();});}
+document.getElementById("compareMore").addEventListener("click",()=>{
+  const first=compareLimit;const open=[...document.querySelectorAll('.compare-row')].map(x=>x.open);compareLimit+=12;compareRender();
+  document.querySelectorAll('.compare-row').forEach((x,i)=>{if(open[i])x.open=true;});
+  document.querySelectorAll("#compareCards summary")[first]?.focus();
+});
+function compareSync(){
+  const sig=selected.join("|");
+  if(sig!==compareSignature){
+    compareSignature=sig;
+    compareMode.value=sig?'match':'all';
+    compareLimit=12;
+  }
+  compareRender();
+}
+compareSync();
+</script>
 </body>
 </html>
