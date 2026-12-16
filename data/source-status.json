@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-16T17:03:05.125Z",
+  "checkedAt": "2026-12-16T17:22:33.171Z",
   "patch": "19.2",
   "riot": {
     "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/tags/patch-notes/",
     "status": "ok",
     "announcedPatch": "19.2",
-    "lastSuccessAt": "2026-12-16T17:03:05.125Z"
+    "lastSuccessAt": "2026-12-16T17:22:33.171Z"
   },
   "sources": {
     "opgg": {
@@ -34,8 +34,8 @@
       "lastSuccessAt": null,
       "stale": true,
       "comps": [],
-      "observedPatch": "19.1c",
-      "observedAt": "2026-12-16T17:03:05.125Z"
+      "observedPatch": "19.2",
+      "observedAt": "2026-12-16T17:22:33.171Z"
     },
     "maomi": {
       "url": "https://maomitft.com/index.html#comps",
