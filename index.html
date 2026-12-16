@@ -671,7 +671,7 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
   <header class="hero-board">
     <p class="hero-kicker">聯盟戰棋 ／ 對局手冊</p>
     <h1>TFT 徽章局助手</h1>
-    <p class="sub">Set 19 Prismatic Tour · 19.1c｜原有攻略 12/13 · 雙站榜單 12/15</p>
+    <p class="sub">Set 19 Prismatic Tour · 陣容按來源標記版本</p>
     <p class="eb-source">以下係指定版本嘅參考，唔係即時勝率。更新遊戲後請先對照 <a href="https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/" target="_blank" rel="noopener noreferrer">Riot 版本公告</a>。</p>
     <div class="share-line"><button type="button" class="pickbtn" id="shareSetup" hidden>複製今場配搭連結</button><span id="shareStatus" role="status"></span><input id="shareFallback" aria-label="今場配搭連結" readonly hidden></div>
 
@@ -3528,7 +3528,7 @@ function imgFor(icon){
  return new Promise(resolve=>{
   if(!m)return resolve(null);
   const source=new URL(m[1],location.href), pic=new Image();
-  if(source.origin!==location.origin)return resolve(null);
+  if(source.origin!==location.origin&&!/^data:image\/(?:webp|png|jpeg);base64,/i.test(m[1]))return resolve(null);
   const done=p=>{clearTimeout(deadline);resolve(p);};
   const deadline=setTimeout(()=>done(null),1200);
   pic.onload=()=>done(pic);pic.onerror=()=>done(null);pic.src=source.href;
@@ -3629,6 +3629,8 @@ async function open(button){
   v.load();
  }catch{if(seq!==token)return;go.textContent="只支援網頁小窗";note.textContent="呢個瀏覽器未能生成小窗影片，仍然可以喺網頁睇棋盤。";}
 }
+v.addEventListener("enterpictureinpicture",()=>{note.textContent="子母畫面已開，可以切去 TFT。";});
+v.addEventListener("webkitpresentationmodechanged",()=>{if(v.webkitPresentationMode==="picture-in-picture")note.textContent="子母畫面已開，可以切去 TFT。";});
 go.addEventListener("click",async()=>{
  go.disabled=true;
  try{
@@ -3644,7 +3646,7 @@ go.addEventListener("click",async()=>{
    v.webkitSetPresentationMode("picture-in-picture");
   }else throw Error("pip");
   await playing;
-  note.textContent="如果未彈出小窗，可用下面播放器嘅子母畫面掣，或者用 Safari 開連結再試。";
+  note.textContent=(document.pictureInPictureElement===v||v.webkitPresentationMode==="picture-in-picture")?"子母畫面已開，可以切去 TFT。":"如果未彈出小窗，可用下面播放器嘅子母畫面掣，或者用 Safari 開連結再試。";
  }catch{note.textContent="未能自動開小窗；試播放器嘅子母畫面掣，或者用 Safari 開。";}
  finally{go.disabled=false;}
 });
