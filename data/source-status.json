@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-16T05:25:00Z",
+  "checkedAt": "2026-12-16T17:03:05.125Z",
   "patch": "19.2",
   "riot": {
     "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/tags/patch-notes/",
     "status": "ok",
     "announcedPatch": "19.2",
-    "lastSuccessAt": "2026-12-16T05:25:00Z"
+    "lastSuccessAt": "2026-12-16T17:03:05.125Z"
   },
   "sources": {
     "opgg": {
@@ -17,7 +17,7 @@
       "stale": true,
       "comps": [],
       "observedPatch": "19.2",
-      "observedAt": "2026-12-16T05:25:00Z"
+      "observedAt": "2026-12-16T17:03:05.125Z"
     },
     "metatft": {
       "url": "https://www.metatft.com/comps",
@@ -35,15 +35,25 @@
       "stale": true,
       "comps": [],
       "observedPatch": "19.1c",
-      "observedAt": "2026-12-16T05:25:00Z"
+      "observedAt": "2026-12-16T17:03:05.125Z"
     },
     "maomi": {
-      "url": "https://www.youtube.com/@MaomiTFT_official",
+      "url": "https://maomitft.com/index.html#comps",
       "status": "manual-only",
       "patch": null,
       "lastSuccessAt": null,
       "stale": true,
       "comps": []
+    },
+    "tactics": {
+      "url": "https://tactics.tools/team-compositions",
+      "status": "manual-only",
+      "patch": null,
+      "lastSuccessAt": null,
+      "stale": true,
+      "comps": [],
+      "observedPatch": "19.2",
+      "observedAt": "2026-12-16T17:03:05.125Z"
     }
   }
 }
