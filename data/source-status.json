@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-16T04:40:14.746Z",
+  "patch": "19.2",
+  "riot": {
+    "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/tags/patch-notes/",
+    "status": "ok",
+    "announcedPatch": "19.2",
+    "lastSuccessAt": "2026-12-16T04:40:14.746Z"
+  },
+  "sources": {
+    "opgg": {
+      "url": "https://op.gg/tft/meta-trends/comps",
+      "status": "manual-only",
+      "patch": null,
+      "lastSuccessAt": null,
+      "stale": true,
+      "comps": []
+    },
+    "metatft": {
+      "url": "https://www.metatft.com/comps",
+      "status": "manual-only",
+      "patch": null,
+      "lastSuccessAt": null,
+      "stale": true,
+      "comps": []
+    },
+    "academy": {
+      "url": "https://tftacademy.com/tierlist/comps",
+      "status": "manual-only",
+      "patch": null,
+      "lastSuccessAt": null,
+      "stale": true,
+      "comps": []
+    },
+    "maomi": {
+      "url": "https://www.youtube.com/@MaomiTFT_official",
+      "status": "manual-only",
+      "patch": null,
+      "lastSuccessAt": null,
+      "stale": true,
+      "comps": []
+    }
+  }
+}
