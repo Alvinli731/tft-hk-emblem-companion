@@ -1,0 +1,39 @@
+name: Check TFT patch notes hourly
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/tft-source-sync.yml']
+permissions:
+  contents: read
+concurrency:
+  group: tft-source-sync
+  cancel-in-progress: false
+jobs:
+  patch-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          token: ${{ secrets.TFT_PAGES_BOT_TOKEN || github.token }}
+      - run: node scripts/sync-tft-sources.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: tft-source-status
+          path: data/source-status.json
+          retention-days: 2
+      - name: Update branch-based Pages when a new patch is announced
+        if: ${{ github.ref == 'refs/heads/main' }}
+        env:
+          HAS_TOKEN: ${{ secrets.TFT_PAGES_BOT_TOKEN != '' }}
+        run: |
+          [ "$HAS_TOKEN" = true ] || exit 0
+          git show HEAD:data/source-status.json > "$RUNNER_TEMP/previous-tft-source.json"
+          node -e 'const f=require("node:fs"); const before=JSON.parse(f.readFileSync(process.argv[1])); const now=JSON.parse(f.readFileSync(process.argv[2])); process.exit(now.riot.status==="ok" && before.patch!==now.patch ? 0 : 1)' "$RUNNER_TEMP/previous-tft-source.json" data/source-status.json || exit 0
+          git config user.name 'TFT source sync'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data/source-status.json
+          git commit -m 'Refresh official TFT patch announcement'
+          git push
