@@ -3456,12 +3456,12 @@ function ovSetPane(which){
  const out=ovIds("ovVariants");out.hidden=useGuide;
  if(useGuide){ovIds("lineupDetail").innerHTML=lineupGuide(COMPS[lineupChoice]);ovSyncLevels();return;}
  const boards=f.rows.filter(r=>r.units.length),base=rep.units.length?rep:boards[0];
- out.innerHTML='<section class="lineup-launch"><h4>成型棋盤與換牌</h4><p class="note">以下只比較棋子。原始勝率、場數同版本喺最底嘅「同版資料對照」。</p>'+
+ out.innerHTML='<section class="lineup-launch"><h4>來源棋子與變體</h4><p class="note">tactics.tools 展示核心同可換棋子，唔當作固定棋盤。原始勝率、場數同版本喺最底嘅「同版資料對照」。</p>'+
  (boards.length?boards.map(r=>{
   const d=ovDiff(base,r),names=xs=>xs.map(u=>esc(zh(u))).join("、");
-  const note=r===base?"比較基準":(!d.out.length&&!d.ins.length?"棋子相同":[d.out.length?"下 "+names(d.out):"",d.ins.length?"上 "+names(d.ins):""].filter(Boolean).join(" · "));
-  return '<div class="ov-variant-row"><div><b>'+ovNames[r.source]+' '+ovRowPatch(r)+'</b><p class="note">'+esc(r.source==="mao"?r.title:zhText(r.title))+' · '+note+'</p></div>'+
-  ovRoster(r.units,ovFeatured(f,r),null,"成型棋盤")+'</div>';
+  const note=r.source==="tt"?"核心／可換棋子":base.source==="tt"?"成型棋子":r===base?"比較基準":(!d.out.length&&!d.ins.length?"棋子相同":[d.out.length?"下 "+names(d.out):"",d.ins.length?"上 "+names(d.ins):""].filter(Boolean).join(" · "));
+  return '<div class="ov-variant-row"><div><b>'+ovNames[r.source]+' '+ovRowPatch(r)+'</b><p class="note">'+esc(r.source==="mao"||r.source==="tt"?r.title:zhText(r.title))+' · '+note+'</p></div>'+
+  ovRoster(r.units,ovFeatured(f,r),null,r.source==="tt"?"核心／可換棋子":"成型棋盤")+'</div>';
  }).join(""):'<p>暫未有可比棋盤。可展開下面嘅來源連結睇原站攻略。</p>')+'</section>';
 }
 function ovChooseGuide(i){
@@ -3471,7 +3471,7 @@ function ovChooseGuide(i){
  ovIds("ovGuidePick").querySelectorAll("[data-ov-guide]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.ovGuide===i)));
 }
 function overviewBoot(){
- const choices={all:"OP.GG",op:"OP.GG",mt:"MetaTFT",mao:"MaomiTFT",ac:""};
+ const choices={all:"OP.GG",op:"OP.GG",mt:"MetaTFT",mao:"MaomiTFT",tt:"tactics.tools",ac:""};
  const options=[...ovSource.options];
  for(const option of options){
   if(option.value==="all"){option.textContent="全部同版來源";continue;}
