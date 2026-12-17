@@ -670,6 +670,10 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 </style>
 <style>.ov-source-strip{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.ov-source-strip [data-missing]{opacity:.64}.ov-ashe-items{display:flex;gap:6px;flex-wrap:wrap}.ov-level-row>div:first-child{min-width:0}</style>
 <style>.lineup-hex{padding:6px;background:color-mix(in srgb,var(--card2) 80%,#7c91a6 20%);border-radius:10px}.lineup-hex .hex:not(.occupied){background:color-mix(in srgb,var(--card2) 65%,#687e96 35%);opacity:1;visibility:visible}.lineup-hex .hex-row{gap:4px}</style>
+<style>
+.coverage-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.coverage-label{display:inline-block;font-size:.78rem;font-weight:650;color:var(--muted);padding:.22rem .5rem;border:1px solid var(--line);border-radius:6px}.coverage-title{margin:0}.coverage-cards{display:grid;gap:6px}.coverage-cards .ov-level-row{grid-template-columns:minmax(125px,1fr) minmax(0,2fr)}.coverage-cards .ov-ashe-items{display:flex;flex-wrap:wrap;gap:4px}.coverage-sources{margin-top:6px}.coverage-sources .ov-switch{padding-bottom:7px}.coverage-brief{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap}.coverage-guide-note{margin:.35em 0}.coverage-source-choices b{font-weight:650}.coverage-roster-head{margin:.4em 0}.coverage-roster-wrap .ov-roster{flex-wrap:wrap}.coverage-names details{margin:.35rem 0}.coverage-board .lineup-hex{max-width:100%}.coverage-op-list{columns:2;column-gap:25px}.coverage-op-list li{break-inside:avoid;margin:.25rem 0}
+@media(max-width:580px){.coverage-op-list{columns:1}.coverage-cards .ov-level-row{grid-template-columns:1fr}.coverage-cards .ov-ashe-items{row-gap:7px}.coverage-source-choices{margin-bottom:4px}.coverage-head h4{font-size:1rem}.coverage-label{font-size:.74rem}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -792,6 +796,7 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 <p class="note" id="overviewCount" role="status"></p>
 <div class="ov-catalog" id="overviewCards" aria-label="陣容列表"></div>
 <p class="note ov-rule">「幾站有列」唔等於幾站投票；陣容按主力／核心羈絆歸類，同家族可以有唔同棋盤。數字按來源同版本分開，唔合併勝率。只顯示所選版本嘅棋盤、評級同統計，未有同版本攻略就唔會混入舊版。</p>
+<details class="section-fold" id="ovExternal192"><summary class="guide-label">原站完整 19.2 陣容榜</summary><div class="fold-body" id="ovExternalLinks"></div></details>
 <div id="ovDock" hidden><div id="ovDetailNav" hidden></div><div id="ovVariants" hidden></div><div id="ovGuidePick" hidden></div><div id="ovLevels" hidden></div><div id="ovComparison"></div><div id="legacyLineup" hidden><p id="lineupCount"></p><div id="lineupList"></div><div id="lineupDetail"></div></div></div>
 </section>
 
@@ -821,6 +826,7 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 <script src="v2.js"></script>
 <script src="emblem-data.js"></script>
 <script src="emblem-board.js"></script>
+<script src="lineup-verification-192.js"></script>
 <script>
 var EMBLEMS = [
   {en:"Slayer",        zh:"殺戮者",     tier:"S+", avg:3.33, craft:true},
@@ -2964,7 +2970,7 @@ function lineupHex(board,core,mirror=false){
 }
 function lineupBoardHtml(board,core,mirror,fixed){
  const hex=fixed||lineupHex(board,core,mirror);
- const slot=(u,i)=>u==="SandBell"?'<div class="hex occupied" role="img" aria-label="沙鈴，第 3 排第 2 格"><small>沙鈴</small></div>':'<div class="hex'+(u?' occupied':'')+(u===core.main?' carry':u===core.tank?' tank':'')+'"'+(u?' role="img" aria-label="'+esc(zh(u))+'，第 '+(Math.floor(i/7)+1)+' 排第 '+((i%7)+1)+' 格" title="'+esc(zh(u))+'"':' aria-hidden="true"')+'>'+(u?champIcon(u):'')+'</div>';
+ const slot=(u,i)=>["SandBell","InfernalIdol"].includes(u)?'<div class="hex occupied" role="img" aria-label="'+(u==="SandBell"?"沙鈴":"Infernal Idol")+'，第 '+(Math.floor(i/7)+1)+' 排第 '+((i%7)+1)+' 格"><small>'+(u==="SandBell"?"沙鈴":"偶像")+'</small></div>':'<div class="hex'+(u?' occupied':'')+(u===core.main?' carry':u===core.tank?' tank':'')+'"'+(u?' role="img" aria-label="'+esc(zh(u))+'，第 '+(Math.floor(i/7)+1)+' 排第 '+((i%7)+1)+' 格" title="'+esc(zh(u))+'"':' aria-hidden="true"')+'>'+(u?champIcon(u):'')+'</div>';
  return '<div class="lineup-hex" role="group" aria-label="四排七格站位棋盤">'+[0,1,2,3].map((r)=>'<div class="hex-row">'+hex.slice(r*7,r*7+7).map((u,i)=>slot(u,r*7+i)).join("")+'</div>').join("")+'</div>';
 }
 
@@ -3327,17 +3333,18 @@ function ovVersionsFound(f){return new Set(f.rows.map(r=>r.source)).size;}
 function ovMetric(r,i){return Number.isFinite(r?.stats?.[i])?r.stats[i]:null;}
 function ovMeta(r){
  if(r.source==="ac")return (r.tier==="X"?"情境陣":"攻略評級 "+r.tier)+" · 無排位勝率";
+ if(!r.stats?.slice(0,3).every(Number.isFinite)||r.stats.length<3)return "未有可核對同版排位數字";
  const [avg,win,top,n,pick]=r.stats;
  return "第一 "+win.toFixed(r.source==="mao"?0:r.patch==="19.2"?2:1)+"% · 前四 "+top.toFixed(r.source==="mao"?0:1)+"% · 均名 "+avg.toFixed(2)+(n!=null?" · "+(typeof n==="number"?n.toLocaleString("zh-HK"):n)+" 場":"")+(pick!=null?" · 出場 "+pick.toFixed(2)+"%":"");
 }
 function ovFeatured(f,r){
- if(r.source==="tt")return r.featured;
- if(r.source==="ac")return r.featured.slice(0,2);
+ if(r.source==="tt")return r.featured||r.units.slice(0,1);
+ if(r.source==="ac")return (r.featured||r.units||[]).slice(0,2);
  const v=f.guides.length?v2Core(COMPS[f.guides[0]]):null;
  if(r.source==="mao"){
   return r.units.filter(u=>r.title.includes(zh(u))).concat(r.units).filter((x,i,a)=>a.indexOf(x)===i).slice(0,2);
  }
- if(r.source==="op")return (v&&r.units.includes(v.main)?[v.main]:r.units.slice(0,1));
+ if(r.source==="op")return r.featured?.length?r.featured:(v&&r.units.includes(v.main)?[v.main]:r.units.slice(0,1));
  const exact=[...r.units].sort((a,b)=>b.length-a.length).find(u=>r.title.toLowerCase().includes(u.toLowerCase()));
  return [v&&r.units.includes(v.main)?v.main:exact||r.units[0]].filter(Boolean);
 }
@@ -3353,12 +3360,106 @@ for(const [key,title,style,units,stats] of ovOp192){
 }
 const ovTt192=[["Bodyguard Jax","保鑣 賈克斯／瑟菈紛","Reroll 6",["Jax","Seraphine","Kennen","Nasus","K'Sante","Lillia","Bard","Leona"],[3.99,20.7,60.1],["Jax","Seraphine"]],["Prodigy Malzahar","不世之才 馬爾札哈／阿姆姆","Reroll 7",["Malzahar","Amumu","Braum","Ekko","Neeko","Lux","Alune","Yuumi"],[4.09,17.7,58.3],["Malzahar","Amumu"]],["Illbeats Draven","達瑞文／布郎姆","Reroll 7",["Draven","Braum","Illaoi","Kai'Sa","Swain","Gnar","Olaf","Vayne"],[4.15,16.8,56.2],["Draven","Braum"]]];
 for(const [key,title,style,units,stats,featured] of ovTt192)ovAdd(key,{source:"tt",patch:"19.2",title,style,units,stats,featured,url:"https://tactics.tools/team-compositions",snapshotDate:"12/17",sample:"鑽石以上排位 · 核心／可換棋子，非固定站位"});
+/* Same-patch detail coverage. Keep the conditions and sample of each source separate. */
+const coverageInput=window.TFT_LINEUP_COVERAGE_192||{};
+const coverageGetSource={op:"OP.GG",ac:"TFT Academy",mt:"MetaTFT",mao:"MaomiTFT",tt:"tactics.tools"};
+const coverageSourceLinks={op:"https://op.gg/zh-tw/tft/meta-trends/comps",ac:"https://tftacademy.com/tierlist/comps",mt:"https://www.metatft.com/comps",mao:"https://maomitft.com/index.html#comps",tt:"https://tactics.tools/team-compositions"};
+const coverageSafeUrl=(u,src)=>{try{const a=new URL(u),base=new URL(coverageSourceLinks[src]);if(a.protocol==="https:"&&a.origin===base.origin)return a.href;}catch{}return coverageSourceLinks[src];};
+function coverageRow(r){
+ const fixed=Array.isArray(r.hex)&&r.hex.length===28&&r.hex.some(Boolean)?r.hex:null;
+ const units=Array.isArray(r.units)?r.units:[];
+ const gear=Array.isArray(r.gear)?r.gear.filter(x=>Array.isArray(x)&&x.length===3&&Array.isArray(x[2])&&x[2].length):[];
+ return {...r,url:coverageSafeUrl(r.url,r.source),hex:fixed,units,gear,featured:r.featured?.length?r.featured:(r.main?[r.main]:units.slice(0,1)),stats:r.stats?.length>=3?r.stats:undefined};
+}
+for(const raw of coverageInput.rows||[]){
+ if(!raw?.key||raw.patch!=="19.2"||!Object.hasOwn(coverageGetSource,raw.source))continue;
+ const row=coverageRow(raw);
+ const f=ovFamily.get(row.key);
+ const match=f?.rows.findIndex(x=>x.source===row.source&&ovRowPatch(x)==="19.2"&&(row.replace===true||x.url===row.url));
+ if(match>=0){const was=f.rows[match];f.rows[match]={...was,...row,style:row.style||was.style,tier:row.tier||was.tier,featured:row.featured?.length?row.featured:was.featured,units:row.units?.length?row.units:was.units,stats:row.stats||was.stats};}
+ else ovAdd(row.key,row);
+}
+for(const [key,model] of Object.entries(ovPosition192)){
+ const r=ovFamily.get(key)?.rows.find(row=>row.source==="op"&&ovRowPatch(row)==="19.2");
+ if(r&&!r.hex){ const hex=Array(28).fill(null);model.slots.forEach(([i,u])=>hex[i]=u);Object.assign(r,{hex,main:model.main,tank:model.tank,gear:model.gear});}
+}
+let ovBoardSource=null;
+function coverageDirectory(){
+ const block=ovIds("ovExternal192"), panel=ovIds("ovExternalLinks");
+ block.hidden=ovPatch!=="19.2";if(block.hidden)return;
+ const external=Object.entries(coverageSourceLinks).map(([id,link])=>'<a class="hex-control" href="'+link+'" target="_blank" rel="noopener">'+coverageGetSource[id]+'</a>');
+ const counts=Object.keys(coverageGetSource).map(id=>{
+   const entries=ovPatchFamilies().flatMap(f=>f.rows).filter(r=>r.source===id);
+   return '<li>'+coverageGetSource[id]+'：本站 '+entries.length+' 條 · '+entries.filter(r=>r.hex?.length===28).length+' 副原站格位 · '+entries.filter(r=>r.gear?.length).length+' 條有配裝</li>';
+ });
+ const links=(coverageInput.links||[]).filter(x=>x?.title&&x?.url);
+ const linked=links.length?'<details class="coverage-op-dir"><summary>OP.GG '+links.length+' 個已核對直達連結</summary><label>搜尋原站陣容 <input type="search" id="coverageOpSearch" placeholder="例如：姬亞娜" autocomplete="off"></label><ul class="coverage-op-list">'+links.map(x=>'<li><a href="'+esc(coverageSafeUrl(x.url,"op"))+'" target="_blank" rel="noopener">'+esc(x.title)+'</a></li>').join("")+'</ul></details>':"";
+ panel.innerHTML='<p>以下只計本站實際收錄，唔係原站陣容總數。原站數字同本站快照分開。</p><div class="coverage-brief">'+external.join("")+'</div><ul>'+counts.join("")+ '</ul>'+linked;
+ const search=panel.querySelector("#coverageOpSearch");
+ if(search)search.addEventListener("input",()=>{const q=compareNormal(search.value);panel.querySelectorAll(".coverage-op-list li").forEach(x=>x.hidden=!compareNormal(x.textContent).includes(q));});
+}
+function coverageModel(picked,quick=false){
+ const {f,rep}=picked;
+ const rows=f.rows;
+ let r=(!quick&&ovBoardSource!=null?rows[ovBoardSource]:null)||rep||rows[0];
+ const broad=r.units?.length||r.hex?.some(Boolean)||r.gear?.length;
+ if(quick&&!broad)r=rows.find(x=>x.hex?.some(Boolean))||rows.find(x=>x.units?.length)||r;
+ const fixed=r.hex?.length===28&&r.hex.some(Boolean)?r.hex:null;
+ const units=(r.units?.length?r.units:(fixed?fixed.filter(u=>u&&u!=="SandBell"):[]));
+ const featured=(r.featured?.length?r.featured:ovFeatured(f,r)).filter(Boolean);
+ const main=r.main||featured[0],tank=r.tank||null;
+ const positional=!!fixed;
+ const fullExample=(!positional&&r.source!=="tt"&&units.length>=5);
+ // An independent layout derived by our site. Unknown source positions are NEVER labelled as source data.
+ const demo=fullExample?lineupHex(units,{main,tank}):null;
+ const tempo=Array.isArray(r.tempo)?r.tempo:[];
+ return {...r,source:r.source,link:coverageSafeUrl(r.url,r.source),rows,units,main,tank,featured,sourceLabel:ovNames[r.source],positional,demo,hex:fixed||demo,gear:r.gear||[],
+   title:ovTitle(f),sub:ovNames[r.source]+" 19.2 · "+(positional?"原站格位 · 前排在上":demo?"本站站位示例（非原站）":r.source==="tt"?"核心／可換棋子，非格位":"只供睇棋子，未有格位"),
+   tempo:r.style||"",tempoLines:tempo,stars:r.stars||{},rowTitle:r.title
+ };
+}
+function coverageSelectors(picked){
+ const items=picked.f.rows;
+ if(items.length<2)return "";
+ return '<div class="coverage-sources"><small>選擇來源或陣容變體</small><div class="ov-switch coverage-source-choices" role="group" aria-label="揀站位及裝備來源">'+items.map((r,i)=>{
+  const n=items.filter(x=>x.source===r.source).length;
+  const num=items.slice(0,i+1).filter(x=>x.source===r.source).length;
+  return '<button type="button" data-coverage-row="'+i+'" aria-pressed="'+(r===picked.rep)+'">'+ovNames[r.source]+(n>1?" "+num:"")+'</button>';
+ }).join("")+'</div></div>';
+}
+function coverageRender(picked,pane){
+ const d=coverageModel(picked);
+ const base=picked.f.rows.find(r=>r.source==="op"&&r.hex?.length===28);
+ const move=(d.positional&&d.source!=="op"&&base)?d.units.filter(u=>base.hex.includes(u)&&d.hex.includes(u)&&base.hex.indexOf(u)!==d.hex.indexOf(u)):[];
+ const differences=(d.positional&&d.source!=="op"&&base)?ovDiff(base,d):null;
+ const delta=(differences&&(move.length||differences.ins.length||differences.out.length))?'<p class="note coverage-guide-note">對 OP.GG：'+(move.length?'改位 '+move.map(u=>esc(zh(u))).join("、"):'')+(differences.ins.length?' · 加 '+differences.ins.map(u=>esc(zh(u))).join("、"):'')+(differences.out.length?' · 少 '+differences.out.map(u=>esc(zh(u))).join("、"):'')+'</p>':"";
+ const link='<a href="'+esc(d.link)+'" rel="noopener" target="_blank">睇 '+esc(d.sourceLabel)+' 原站</a>';
+ const name=esc(d.sourceLabel)+" · 19.2";
+ const foot='<p class="note">'+link+(d.sample?' · '+esc(d.sample):'')+'</p>';
+ const isExample=d.hex&&!d.positional;
+ const noBoard=d.source==="tt"?"呢條係核心／可換棋子，唔係一副固定站位。":"呢個來源暫未有已核對嘅格位。";
+ const board=d.hex?'<section class="coverage-board"><div class="coverage-head"><h4 class="coverage-title">4×7 站位</h4><span class="coverage-label">'+(isExample?"本站示意 · 唔係原站站位":name+" · 原站站位")+'</span></div>'+lineupBoardHtml(d.units,d,false,d.hex)+delta+'<p class="note coverage-guide-note">'+(isExample?"按呢個名單用近／遠程分排，未必係最佳擺位；開小窗都會顯示同一個示意。":"由上至下係前排到後排。小窗同呢副棋盤一致。")+(d.positionNote?" "+esc(d.positionNote):"")+'</p></section>':'<p class="note">'+noBoard+'</p>';
+ const actualGear=d.gear.length?'<div class="coverage-cards">'+d.gear.map(([u,role,items])=>'<div class="ov-level-row"><b>'+esc(zh(u))+(role?' · '+esc(role):'')+'</b><div class="ov-ashe-items">'+items.map(swapGearChip).join("")+'</div></div>').join("")+'</div>':'<p class="note">本站未收錄呢個來源嘅裝備分配，唔會借用其他組合嘅配裝冒充原站推薦。</p>';
+ const gear='<h4>裝備分配</h4>'+actualGear;
+ const guideKey=picked.f.key;
+ const fallback=guideKey==="Juggernaut Ashe"?ovAsheGuide(picked.f,"tempo"):guideKey==="Bodyguard Jax"?ovJaxGuide(picked.f,"tempo"):"";
+ const level=/(\d+)/.exec(d.style||"")?.[1];
+ const starPairs=Object.entries(d.stars).filter(([u,n])=>n===2||n===3);
+ const stars=starPairs.length?'<p class="note">來源展示星級：'+starPairs.map(([u,n])=>esc(zh(u))+" "+n+"★").join("、")+'。展示唔代表每局一定要追。</p>':"";
+ let tempo='<h4>營運／過渡</h4>'+(d.tempoLines.length?'<ul>'+d.tempoLines.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':level?'<p class="note">來源玩法：'+esc(d.style.startsWith("Reroll")?level+" 等重抽":d.style.startsWith("Fast")?"速上 "+level+" 等":d.style)+'。未有逐級上棋資料。</p>':'<p class="note">呢個來源未有已核對嘅逐級上棋、抽牌回合或換牌資料。</p>')+stars;
+ if(!d.tempoLines.length&&fallback)tempo+='<details class="guide-fold"><summary>睇之前已核對嘅過渡參考</summary>'+fallback+'</details>';
+ const roster=d.units.length?'<div class="coverage-roster-wrap"><h4 class="coverage-roster-head">'+(d.source==="tt"?'核心／可換棋子':'成型棋子')+'</h4>'+ovRoster(d.units,d.featured,d.tank,"呢個來源嘅成型棋子")+'</div>':"";
+ const roles=d.featured.length?'<p class="note">核心：'+d.featured.map(u=>esc(zh(u))).join("／")+(d.tank?" · 前排 "+esc(zh(d.tank)):"")+'</p>':"";
+ let body=pane==="position"?board+roster:pane==="gear"?gear:pane==="tempo"?tempo:roles+board+gear+tempo;
+ return '<section class="lineup-launch"><div class="coverage-head"><b>'+name+'</b>'+(d.rowTitle!==d.title?'<small>'+esc(zhText(d.rowTitle||d.title))+'</small>':"")+'</div>'+body+foot+'</section>';
+}
+
 const ovTierValue={S:4,A:3,B:2,C:1};
 function ovTierRank(f,source){
  const ranks=[];
- if((source==="all"||source==="op")&&f.rows.some(r=>r.source==="op"&&!r.patch))ranks.push(ovTierValue[ovOpGrades.get(f.key)]||0);
+ if((source==="all"||source==="op")&&ovPatch==="19.1c"&&f.rows.some(r=>r.source==="op"&&!r.patch))ranks.push(ovTierValue[ovOpGrades.get(f.key)]||0);
  if(source==="all"||source==="ac")for(const row of f.rows)if(row.source==="ac")ranks.push(ovTierValue[row.tier]||0);
- if((source==="all"||source==="mao")&&f.rows.some(r=>r.source==="mao"&&ovMaoGradeTitles.has(r.title)))ranks.push(3);
+ if(ovPatch==="19.1c"&&(source==="all"||source==="mao")&&f.rows.some(r=>r.source==="mao"&&ovMaoGradeTitles.has(r.title)))ranks.push(3);
  return Math.max(0,...ranks);
 }
 let ovShown=[],ovFocus="";
@@ -3400,13 +3501,13 @@ function ovRender(reset=true){
   const title=esc(ovTitle(f));
   const sources=Object.keys(ovNames).map(id=>{
     const r=f.rows.find(x=>x.source===id);
-    const v=id==="ac"?(r?.tier?(r.tier==="X"?"情境":r.tier+" 級"):""):(r?.stats?.[1]!=null?r.stats[1]+"% 第一":"");
+    const v=id==="ac"?(r?.tier?(r.tier==="X"?"情境":r.tier+" 級"):""):(ovPatch==="19.1c"&&id==="op"&&r&&ovOpGrades.has(f.key)?ovOpGrades.get(f.key)+" 級 · ":"")+(r?.stats?.[1]!=null?r.stats[1]+"% 第一":"");
     return '<span class="ov-grade"'+(!r?' data-missing':'')+'>'+ovNames[id]+' <b>'+esc(r?(v||"有資料"):"暫無")+'</b></span>';
    }).join("");
    const board=rep.units.length?rep:f.rows.find(r=>r.units.length)||rep;
    return '<article class="ov-layout"><div class="ov-row"><div class="ov-row-title"><div class="ov-titleline"><h3 id="ov-title-'+ix+'">'+title+'</h3>'+'</div><p><small>'+ovNames[source]+' '+ovRowPatch(rep)+(rep.snapshotDate?' · '+rep.snapshotDate+' 快照':'')+(p?' · '+esc(p):'')+' · '+ovVersionsFound(f)+' 站</small></p><div class="ov-grades ov-source-strip" aria-label="同版來源對照">'+sources+'</div></div>'+
    ovRoster(board.units.length?board.units:featured,featured,k?.tank||(ovAshe(f)?"Annie":null),board.source==="tt"?"核心／可換棋子":board.units.length?"成型棋子（"+ovNames[board.source]+"）":"攻略主力")+
-   ovRowStats(rep)+'<div class="ov-row-actions">'+(rep.units.length||f.guides.length?'<button type="button" class="hex-control ov-mini-button" data-ov-quickmini="'+ix+'" aria-label="開啟 '+title+' 小窗">▣</button>':'')+'<button type="button" class="hex-control ov-open" data-ov-idx="'+ix+'" aria-label="展開 '+title+'" aria-expanded="false" aria-controls="ov-expand-'+ix+'"><span aria-hidden="true">⌄</span></button></div></div>'+
+   ovRowStats(rep)+'<div class="ov-row-actions">'+(board.units.length||f.guides.length?'<button type="button" class="hex-control ov-mini-button" data-ov-quickmini="'+ix+'" aria-label="開啟 '+title+' 小窗">▣</button>':'')+'<button type="button" class="hex-control ov-open" data-ov-idx="'+ix+'" aria-label="展開 '+title+'" aria-expanded="false" aria-controls="ov-expand-'+ix+'"><span aria-hidden="true">⌄</span></button></div></div>'+
    '<div id="ov-expand-'+ix+'" class="ov-expand" hidden></div></article>';
  }).join("")||'<p class="empty">搵唔到，試用主力名或者轉返全部來源。</p>';
 }
@@ -3418,6 +3519,7 @@ function ovRoster(units,carries=[],tank,description="棋盤"){
 }
 function ovRowStats(r){
  if(r.source==="ac")return '<div class="ov-stats"><span class="ov-stat"><small>攻略評級</small><b>'+esc(r.tier==="X"?"情境陣":r.tier)+'</b></span><span class="ov-mini">無排位統計</span></div>';
+ if(!r.stats?.slice(0,3).every(Number.isFinite)||r.stats.length<3)return '<div class="ov-stats ov-mini">未有同版排位數字</div>';
  const [avg,win,top,n,pick]=r.stats;
  const unit=(label,val)=>'<span class="ov-stat"><small>'+label+'</small><b>'+esc(String(val))+'</b></span>';
  const dp=r.source==="mao"?0:r.patch==="19.2"?2:1;
@@ -3454,10 +3556,11 @@ function ovShow(i,scroll){
  panel.innerHTML='<details class="section-fold ov-compare"'+(f.guides.length?'':' open')+'><summary id="ovDetailTitle" tabindex="-1" class="guide-label">同版資料對照 · '+cards.length+' 條記錄</summary><div class="fold-body"><p class="note">同一家族唔一定係同一副棋盤。共用數以兩副棋盤出現過嘅所有棋子做分母。'+(base?' 比較基準：'+ovNames[base.source]+' '+ovRowPatch(base)+'。':'')+'</p><div class="compare-versions">'+cards.join("")+'</div><details class="guide-fold"><summary class="guide-label">各來源點樣用？</summary><div class="guide-body"><p><b>先睇共通：</b>主力、成型棋盤、持裝人同站位。唔同站嘅樣本同定義未必一樣，唔用單一勝率決定要唔要玩。</p><ul><li><a href="https://op.gg/zh-tw/tft/meta-trends/comps" target="_blank" rel="noopener">OP.GG</a>：用營運、成型變體同排位場數對照抽牌窗口及可靠程度。</li><li><a href="https://www.metatft.com/" target="_blank" rel="noopener">MetaTFT</a>：用早盤、人口趨勢、站位及替代棋盤做對照；常見唔等於必做。</li><li><a href="https://tftacademy.com/tierlist/comps" target="_blank" rel="noopener">TFT Academy</a>：用教練嘅 Stage 2–4 指南補啟動條件、保血同停抽目標。</li><li><a href="https://maomitft.com/index.html#comps" target="_blank" rel="noopener">MaomiTFT</a>：參考單件／三件裝、站位同過渡嘅分法；19.2 棋盤唔套落 19.1c 回合表。</li></ul><p class="note">逐回合勝率、裝備差值同強度曲線未有可核對嘅同版本樣本，唔用成型勝率代替。</p></div></details>'+(f.guides.length?'':'<p class="note">以上係來源成型變體；本站未有逐級棋盤，可入原站睇完整攻略。</p>')+'</div></details>';
  
  ovActive=picked;
- lineupPanel=f.guides.length||ovHas192(f)?"overview":"variants";lineupGear="";
+ ovBoardSource=null;
+ lineupPanel=ovPatch==="19.2"||f.guides.length?"overview":"variants";lineupGear="";
  const nav=ovIds("ovDetailNav");nav.hidden=false;
- nav.innerHTML='<div class="ov-switch" role="group" aria-label="陣容攻略分頁">'+(f.guides.length||ovHas192(f)?[["overview","概覽"],["position","站位"],["gear","裝備"],["tempo","營運／過渡"],["variants","成型變體"]]:[["variants","成型變體"]]).map(([id,label])=>'<button type="button" data-guide-pane="'+id+'" aria-pressed="'+(id===lineupPanel)+'">'+label+'</button>').join("")+'</div>';
- nav.insertAdjacentHTML("beforeend",'<div class="tft-mini-actions"><button class="hex-control" type="button" data-ov-mini>▣ 陣容小窗</button></div>');
+ nav.innerHTML='<div class="ov-switch" role="group" aria-label="陣容攻略分頁">'+(ovPatch==="19.2"||f.guides.length?[["overview","概覽"],["position","站位"],["gear","裝備"],["tempo","營運／過渡"],["variants","成型變體"]]:[["variants","成型變體"]]).map(([id,label])=>'<button type="button" data-guide-pane="'+id+'" aria-pressed="'+(id===lineupPanel)+'">'+label+'</button>').join("")+'</div>';
+ nav.insertAdjacentHTML("beforeend",(ovPatch==="19.2"?coverageSelectors(picked):"")+'<div class="tft-mini-actions"><button class="hex-control" type="button" data-ov-mini>▣ 陣容小窗</button></div>');
  if(f.guides.length)ovChooseGuide(f.guides[0]);else ovSetPane(lineupPanel);
 
  if(scroll){
@@ -3469,7 +3572,7 @@ let ovActive=null;
 function ovSetPane(which){
  if(!ovActive)return;
  const {f,rep}=ovActive;
- if(!f.guides.length&&!ovHas192(f))which="variants";
+ if(ovPatch!=="19.2"&&!f.guides.length)which="variants";
  lineupPanel=which;
  const useGuide=which!=="variants"&&f.guides.length>0;
  ovIds("ovDetailNav").querySelectorAll("[data-guide-pane]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.guidePane===which)));
@@ -3478,7 +3581,7 @@ function ovSetPane(which){
  ovIds("legacyLineup").hidden=!useGuide;
  const out=ovIds("ovVariants");out.hidden=useGuide;
  if(useGuide){ovIds("lineupDetail").innerHTML=lineupGuide(COMPS[lineupChoice]);ovSyncLevels();return;}
- if(ovHas192(f)&&which!=="variants"){out.innerHTML=ovAshe(f)?ovAsheGuide(f,which):ovJaxGuide(f,which);return;}
+ if(ovPatch==="19.2"&&which!=="variants"){out.innerHTML=coverageRender(ovActive,which);return;}
  const boards=f.rows.filter(r=>r.units.length),base=rep.units.length?rep:boards[0];
  out.innerHTML='<section class="lineup-launch"><h4>來源棋子與變體</h4><p class="note">tactics.tools 展示核心同可換棋子，唔當作固定棋盤。原始勝率、場數同版本喺最底嘅「同版資料對照」。</p>'+
  (boards.length?boards.map(r=>{
@@ -3522,22 +3625,22 @@ function overviewBoot(){
  const options=[...ovSource.options];
  for(const option of options){
   if(option.value==="all"){option.textContent="全部同版來源";continue;}
-  option.hidden=option.disabled=!(ovVersions[option.value]===ovPatch||(["op","ac"].includes(option.value)&&ovPatch==="19.2"));
+  option.hidden=option.disabled=!ovPatchFamilies().some(f=>f.rows.some(r=>r.source===option.value));
   option.textContent=ovNames[option.value]+" · "+(option.disabled?ovVersions[option.value]:ovPatch)+(option.value==="op"&&ovPatch==="19.2"?" 快照":"");
  }
  if(ovSource.selectedOptions[0]?.disabled)ovSource.value="all";
  document.querySelectorAll("[data-tft-patch]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tftPatch===ovPatch)));
- ovIds("tftPatchHint").textContent=ovPatch==="19.2"?"OP.GG、MaomiTFT 同 tactics.tools：各自嘅排位快照。TFT Academy：攻略評級。MetaTFT 暫未核實 19.2 陣容，唔借用舊數字。":"舊版快照：OP.GG、MetaTFT、TFT Academy。逐級站位、缺牌變體及裝備攻略保留。";
+ ovIds("tftPatchHint").textContent=ovPatch==="19.2"?"排位數字按來源分開；TFT Academy 係攻略。原站站位、本站示意同未有站位會清楚分開。":"舊版快照：OP.GG、MetaTFT、TFT Academy。逐級站位、缺牌變體及裝備攻略保留。";
  for(const [id,label] of [["avg","平均名次"],["top","前四率"],["win","第一率"]]){
   const option=[...ovSort.options].find(x=>x.value===id);
   option.disabled=!choices[ovSource.value];option.textContent=(choices[ovSource.value]?choices[ovSource.value]+" ":"")+label;
  }
  const tier=[...ovSort.options].find(x=>x.value==="tier");
- tier.disabled=ovSource.value==="mt";
+ tier.disabled=!["all","ac",...(ovPatch==="19.1c"?["op"]:[])].includes(ovSource.value);
  tier.textContent=(ovSource.value==="ac"?"攻略評級高至低":"評級高至低")+"（"+ovPatch+"）";
- if(tier.disabled&&ovSort.value==="tier")ovSort.value="avg";
+ if(tier.disabled&&ovSort.value==="tier")ovSort.value=choices[ovSource.value]?"avg":"cover";
  if(!choices[ovSource.value]&&!["tier","cover"].includes(ovSort.value))ovSort.value="tier";
- ovRender();
+ ovRender();coverageDirectory();
 }
 for(const control of [ovSource,ovSort])control.addEventListener("change",overviewBoot);
 document.querySelectorAll("[data-tft-patch]").forEach(b=>b.addEventListener("click",()=>{
@@ -3574,6 +3677,14 @@ ovIds("lineupDetail").addEventListener("click",e=>{
  [...ovIds("lineupDetail").querySelectorAll("[data-ov-gear]")].find(x=>x.dataset.ovGear===lineupGear)?.focus({preventScroll:true});
 });
 ovIds("ovDetailNav").addEventListener("click",e=>{
+ const source=e.target.closest("[data-coverage-row]");
+ if(source&&ovActive){
+  ovBoardSource=Number(source.dataset.coverageRow);
+  ovIds("miniClose")?.click();
+  ovIds("ovDetailNav").querySelectorAll("[data-coverage-row]").forEach(x=>x.setAttribute("aria-pressed",String(x===source)));
+  ovSetPane(lineupPanel==="variants"?"position":lineupPanel);
+  return;
+ }
  const b=e.target.closest("[data-guide-pane]");if(b)ovSetPane(b.dataset.guidePane);
 });
 
@@ -3622,7 +3733,7 @@ function imgFor(icon){
 function dataFor(picked=ovActive,quick=false){
  if(!picked)return null;
  const {f,rep}=picked;
- if(ovHas192(f))return {...ovBoard192(f),title:ovTitle(f),sub:"OP.GG 19.2 · 8 等基礎陣 · 前排在上",stats:f.rows.find(r=>r.source==="op")?.stats,tempo:"6 等主抽 · 同網頁用同一棋盤"};
+ if(ovPatch==="19.2")return coverageModel(picked,quick);
  const c=f.guides.length&&(quick||lineupPanel!=="variants")?COMPS[quick?f.guides[0]:lineupChoice]:null;
  if(!c){
   const row=rep.units.length?rep:f.rows.find(r=>r.units.length);
@@ -3647,7 +3758,7 @@ function paint(d,units,items){
  ctx.fillStyle="#8263e5";ctx.fillRect(0,0,640,5);
  textAt(d.title,17,36,27,"#fff",610,800);
  textAt(d.sub,17,62,17,"#d8cffa",610);
- if(Number.isFinite(d.stats?.[0]))textAt("均名 "+d.stats[0].toFixed(2)+"   ·   第一 "+d.stats[1].toFixed(1)+"%   ·   前四 "+d.stats[2].toFixed(1)+"%",17,86,16,"#b7f2cf",610);
+ if(d.stats?.length>=3&&d.stats.slice(0,3).every(Number.isFinite))textAt("均名 "+d.stats[0].toFixed(2)+"   ·   第一 "+d.stats[1].toFixed(1)+"%   ·   前四 "+d.stats[2].toFixed(1)+"%",17,86,16,"#b7f2cf",610);
  else if(d.tempo)textAt(d.tempo,17,86,16,"#b7f2cf",610);
  const separate=!!d.gear.length;
  const tile=(u,x,y,size)=>{
@@ -3657,9 +3768,9 @@ function paint(d,units,items){
   if(!u)return;
   const im=units.get(u);
   if(im)ctx.drawImage(im,x+2,y+2,size-4,size-4);
-  else textAt(u==="SandBell"?"鈴":zh(u).charAt(0),x+9,y+size-8,21,"#fff",size-8,800);
+  else textAt(u==="SandBell"?"鈴":u==="InfernalIdol"?"偶":zh(u).charAt(0),x+9,y+size-8,21,"#fff",size-8,800);
   if(d.stars?.[u]){ctx.fillStyle="#18182a";ctx.fillRect(x+1,y+size-14,size-2,13);textAt("★"+d.stars[u],x+5,y+size-3,13,"#ffd068",size-8,800);}
-  textAt(u==="SandBell"?"沙鈴":zh(u),x-1,y+size+13,12,"#fff",size+11);
+  textAt(u==="SandBell"?"沙鈴":u==="InfernalIdol"?"偶像":zh(u),x-1,y+size+13,12,"#fff",size+11);
  };
  if(d.hex){
   const left=separate?44:96, step=separate?47:64;

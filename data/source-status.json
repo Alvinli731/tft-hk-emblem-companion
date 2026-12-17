@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-16T17:22:33.171Z",
+  "checkedAt": "2026-12-17T07:47:00Z",
   "patch": "19.2",
   "riot": {
     "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/tags/patch-notes/",
@@ -25,7 +25,9 @@
       "patch": null,
       "lastSuccessAt": null,
       "stale": true,
-      "comps": []
+      "comps": [],
+      "observedPatch": "19.2",
+      "observedAt": "2026-12-17T07:47:00Z"
     },
     "academy": {
       "url": "https://tftacademy.com/tierlist/comps",
@@ -43,7 +45,9 @@
       "patch": null,
       "lastSuccessAt": null,
       "stale": true,
-      "comps": []
+      "comps": [],
+      "observedPatch": "19.2",
+      "observedAt": "2026-12-17T07:47:00Z"
     },
     "tactics": {
       "url": "https://tactics.tools/team-compositions",
