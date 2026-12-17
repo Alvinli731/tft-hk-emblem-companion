@@ -669,6 +669,7 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 .ov-row:has(.ov-row-actions){grid-template-columns:minmax(110px,1fr) minmax(0,3fr) minmax(140px,1.45fr) 91px}.ov-row-actions .ov-open,.ov-mini-button{flex:0 0 44px;width:44px}.ov-row-actions .ov-mini-button{padding:0}@media(max-width:760px){.ov-row:has(.ov-row-actions){grid-template-columns:minmax(0,1fr) 91px}.ov-row-actions{grid-row:1;grid-column:2;justify-content:flex-end}}
 </style>
 <style>.ov-source-strip{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.ov-source-strip [data-missing]{opacity:.64}.ov-ashe-items{display:flex;gap:6px;flex-wrap:wrap}.ov-level-row>div:first-child{min-width:0}</style>
+<style>.lineup-hex{padding:6px;background:color-mix(in srgb,var(--card2) 80%,#7c91a6 20%);border-radius:10px}.lineup-hex .hex:not(.occupied){background:color-mix(in srgb,var(--card2) 65%,#687e96 35%);opacity:1;visibility:visible}.lineup-hex .hex-row{gap:4px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -2961,10 +2962,10 @@ function lineupHex(board,core,mirror=false){
  put(2,frontExtra.slice(7).concat(back.slice(4)),[3,4,2,5,1,6,0]);
  return slots;
 }
-function lineupBoardHtml(board,core,mirror){
- const hex=lineupHex(board,core,mirror);
- const slot=(u,i)=>'<div class="hex'+(u?' occupied':'')+(u===core.main?' carry':u===core.tank?' tank':'')+'"'+(u?' role="img" aria-label="'+esc(zh(u))+'，第 '+(Math.floor(i/7)+1)+' 排第 '+((i%7)+1)+' 格" title="'+esc(zh(u))+'"':' aria-hidden="true"')+'>'+(u?champIcon(u):'')+'</div>';
- return '<div class="lineup-hex" role="group" aria-label="四排七格站位示例">'+[0,1,2,3].map((r)=>'<div class="hex-row">'+hex.slice(r*7,r*7+7).map((u,i)=>slot(u,r*7+i)).join("")+'</div>').join("")+'</div>';
+function lineupBoardHtml(board,core,mirror,fixed){
+ const hex=fixed||lineupHex(board,core,mirror);
+ const slot=(u,i)=>u==="SandBell"?'<div class="hex occupied" role="img" aria-label="沙鈴，第 3 排第 2 格"><small>沙鈴</small></div>':'<div class="hex'+(u?' occupied':'')+(u===core.main?' carry':u===core.tank?' tank':'')+'"'+(u?' role="img" aria-label="'+esc(zh(u))+'，第 '+(Math.floor(i/7)+1)+' 排第 '+((i%7)+1)+' 格" title="'+esc(zh(u))+'"':' aria-hidden="true"')+'>'+(u?champIcon(u):'')+'</div>';
+ return '<div class="lineup-hex" role="group" aria-label="四排七格站位棋盤">'+[0,1,2,3].map((r)=>'<div class="hex-row">'+hex.slice(r*7,r*7+7).map((u,i)=>slot(u,r*7+i)).join("")+'</div>').join("")+'</div>';
 }
 
 function lineupStarSpec(c,u){
@@ -3280,6 +3281,19 @@ const ovPatchFromUrl=new URLSearchParams(location.search).get("patch");
 let ovPatch=ovPatchFromUrl==="19.1c"?"19.1c":"19.2";
 const ovRowPatch=r=>r.patch||ovVersions[r.source];
 const ovAshe=f=>ovPatch==="19.2"&&f.key==="Juggernaut Ashe";
+const ovJax=f=>ovPatch==="19.2"&&f.key==="Bodyguard Jax";
+const ovHas192=f=>ovAshe(f)||ovJax(f);
+const ovPosition192={
+ "Juggernaut Ashe":{slots:[[3,"Annie"],[7,"Zac"],[8,"Taric"],[14,"Syndra"],[15,"SandBell"],[16,"Yorick"],[21,"Ashe"],[22,"Lulu"],[27,"Ziggs"]],main:"Ashe",tank:"Annie",
+  gear:[["Ashe","主輸出",["Infinity Edge","Deathblade","Last Whisper"]],["Annie","主坦",["Gargoyle Stoneplate","Crownguard"]],["Lulu","輔助輸出",["Spear of Shojin","Blue Buff"]]]},
+ "Bodyguard Jax":{slots:[[1,"Nasus"],[2,"Leona"],[3,"K'Sante"],[4,"Vi"],[5,"Lillia"],[6,"Kennen"],[7,"Jax"],[21,"Seraphine"]],main:"Jax",tank:"Nasus",
+  gear:[["Jax","近戰主力",["Titan's Resolve","Bloodthirster","Spear of Shojin"]],["Nasus","前排",["Spirit Visage","Warmog's Armor","Crownguard"]],["Seraphine","後排輔助",["Spear of Shojin","Morellonomicon","Void Staff"]]]}
+};
+function ovBoard192(f){
+ const model=ovPosition192[f.key],hex=Array(28).fill(null);
+ for(const [i,u] of model.slots)hex[i]=u;
+ return {...model,hex,units:hex.filter(u=>u&&u!=="SandBell")};
+}
 const ovPatchRows=f=>f.rows.filter(r=>ovRowPatch(r)===ovPatch);
 const ovPatchFamilies=()=>[...ovFamily.values()].map(f=>({...f,rows:ovPatchRows(f),guides:ovPatch==="19.1c"?f.guides:[]})).filter(f=>f.rows.length);
 // OP.GG grades explicitly visible in the user's 19.1c screenshot (average rank tier), not inferred.
@@ -3440,9 +3454,9 @@ function ovShow(i,scroll){
  panel.innerHTML='<details class="section-fold ov-compare"'+(f.guides.length?'':' open')+'><summary id="ovDetailTitle" tabindex="-1" class="guide-label">同版資料對照 · '+cards.length+' 條記錄</summary><div class="fold-body"><p class="note">同一家族唔一定係同一副棋盤。共用數以兩副棋盤出現過嘅所有棋子做分母。'+(base?' 比較基準：'+ovNames[base.source]+' '+ovRowPatch(base)+'。':'')+'</p><div class="compare-versions">'+cards.join("")+'</div><details class="guide-fold"><summary class="guide-label">各來源點樣用？</summary><div class="guide-body"><p><b>先睇共通：</b>主力、成型棋盤、持裝人同站位。唔同站嘅樣本同定義未必一樣，唔用單一勝率決定要唔要玩。</p><ul><li><a href="https://op.gg/zh-tw/tft/meta-trends/comps" target="_blank" rel="noopener">OP.GG</a>：用營運、成型變體同排位場數對照抽牌窗口及可靠程度。</li><li><a href="https://www.metatft.com/" target="_blank" rel="noopener">MetaTFT</a>：用早盤、人口趨勢、站位及替代棋盤做對照；常見唔等於必做。</li><li><a href="https://tftacademy.com/tierlist/comps" target="_blank" rel="noopener">TFT Academy</a>：用教練嘅 Stage 2–4 指南補啟動條件、保血同停抽目標。</li><li><a href="https://maomitft.com/index.html#comps" target="_blank" rel="noopener">MaomiTFT</a>：參考單件／三件裝、站位同過渡嘅分法；19.2 棋盤唔套落 19.1c 回合表。</li></ul><p class="note">逐回合勝率、裝備差值同強度曲線未有可核對嘅同版本樣本，唔用成型勝率代替。</p></div></details>'+(f.guides.length?'':'<p class="note">以上係來源成型變體；本站未有逐級棋盤，可入原站睇完整攻略。</p>')+'</div></details>';
  
  ovActive=picked;
- lineupPanel=f.guides.length||ovAshe(f)?"overview":"variants";lineupGear="";
+ lineupPanel=f.guides.length||ovHas192(f)?"overview":"variants";lineupGear="";
  const nav=ovIds("ovDetailNav");nav.hidden=false;
- nav.innerHTML='<div class="ov-switch" role="group" aria-label="陣容攻略分頁">'+(f.guides.length||ovAshe(f)?[["overview","概覽"],["position","站位"],["gear","裝備"],["tempo","營運／過渡"],["variants","成型變體"]]:[["variants","成型變體"]]).map(([id,label])=>'<button type="button" data-guide-pane="'+id+'" aria-pressed="'+(id===lineupPanel)+'">'+label+'</button>').join("")+'</div>';
+ nav.innerHTML='<div class="ov-switch" role="group" aria-label="陣容攻略分頁">'+(f.guides.length||ovHas192(f)?[["overview","概覽"],["position","站位"],["gear","裝備"],["tempo","營運／過渡"],["variants","成型變體"]]:[["variants","成型變體"]]).map(([id,label])=>'<button type="button" data-guide-pane="'+id+'" aria-pressed="'+(id===lineupPanel)+'">'+label+'</button>').join("")+'</div>';
  nav.insertAdjacentHTML("beforeend",'<div class="tft-mini-actions"><button class="hex-control" type="button" data-ov-mini>▣ 陣容小窗</button></div>');
  if(f.guides.length)ovChooseGuide(f.guides[0]);else ovSetPane(lineupPanel);
 
@@ -3455,7 +3469,7 @@ let ovActive=null;
 function ovSetPane(which){
  if(!ovActive)return;
  const {f,rep}=ovActive;
- if(!f.guides.length&&!ovAshe(f))which="variants";
+ if(!f.guides.length&&!ovHas192(f))which="variants";
  lineupPanel=which;
  const useGuide=which!=="variants"&&f.guides.length>0;
  ovIds("ovDetailNav").querySelectorAll("[data-guide-pane]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.guidePane===which)));
@@ -3464,7 +3478,7 @@ function ovSetPane(which){
  ovIds("legacyLineup").hidden=!useGuide;
  const out=ovIds("ovVariants");out.hidden=useGuide;
  if(useGuide){ovIds("lineupDetail").innerHTML=lineupGuide(COMPS[lineupChoice]);ovSyncLevels();return;}
- if(ovAshe(f)&&which!=="variants"){out.innerHTML=ovAsheGuide(f,which);return;}
+ if(ovHas192(f)&&which!=="variants"){out.innerHTML=ovAshe(f)?ovAsheGuide(f,which):ovJaxGuide(f,which);return;}
  const boards=f.rows.filter(r=>r.units.length),base=rep.units.length?rep:boards[0];
  out.innerHTML='<section class="lineup-launch"><h4>來源棋子與變體</h4><p class="note">tactics.tools 展示核心同可換棋子，唔當作固定棋盤。原始勝率、場數同版本喺最底嘅「同版資料對照」。</p>'+
  (boards.length?boards.map(r=>{
@@ -3484,10 +3498,18 @@ function ovAsheGuide(f,which){
  ["7 等","主力三星齊先升；可補約瑞科，未有就用已升星坦。",["Ashe","Lulu","Annie","Taric","Zac","Ziggs","Yorick"]],
  ["8 等","補星朵拉係其中一個成型選擇。",["Ashe","Lulu","Annie","Taric","Zac","Ziggs","Yorick","Syndra"]]];
  const tempo='<h4>4–8 等點過渡</h4><p class="note">本站按同版打法砌嘅例子，唔係 OP.GG 逐級統計。未解鎖或未抽到，先用已升星棋過渡。</p>'+levels.map(([lv,detail,units])=>'<div class="ov-level-row"><div><b>'+lv+'</b><p class="note">'+detail+'</p></div>'+ovRoster(units,["Ashe"],"Annie",lv+" 示例")+'</div>').join("");
- const board=f.rows.find(r=>r.source==="op")?.units||levels[4][2];
- const position='<h4>8 等站位示例</h4>'+lineupBoardHtml(board,{main:"Ashe",tank:"Annie"},false)+'<p class="note">本站站位示例，唔係 OP.GG 原圖。安妮前排、艾希後排，見到切後排就換邊。</p>';
+ const board=ovBoard192(f);
+ const position='<h4>8 等站位示例</h4>'+lineupBoardHtml(board.units,board,false,board.hex)+'<p class="note">逐格對照 OP.GG 19.2 基礎陣。沙鈴係額外標記，唔計入 8 隻棋。小窗用同一棋盤。</p>';
  const base='<p><b>6 等主抽 · 艾希主 C · 安妮主坦 · 露璐輔助</b></p><p>優先追艾希同露璐；安妮先兩星穩血，牌多先追三。開局有兩星希格斯同坦裝較適合入。</p>';
- return '<section class="lineup-launch">'+(which==="position"?position:which==="gear"?gears:which==="tempo"?tempo:base+position+gears+tempo)+'<p class="note"><a href="https://tftacademy.com/tierlist/comps/set-19-ashe-lulu" rel="noopener" target="_blank">TFT Academy 19.2 攻略</a> · <a href="https://op.gg/zh-tw/tft/meta-trends/comps" rel="noopener" target="_blank">OP.GG 19.2 榜單</a></p></section>';
+ return '<section class="lineup-launch">'+(which==="position"?position:which==="gear"?gears:which==="tempo"?tempo:base+position+gears+tempo)+'<p class="note"><a href="https://tftacademy.com/tierlist/comps/set-19-ashe-lulu" rel="noopener" target="_blank">TFT Academy 19.2 攻略</a> · <a href="https://op.gg/zh-tw/tft/meta-trends/comps?deckId=c24e8c1a24b4d60060ebe6b568c87c3a&amp;region=global&amp;runId=20261217T031309Z&amp;tier=PLATINUM%2B&amp;version=set19-v49&amp;window=72" rel="noopener" target="_blank">OP.GG 19.2 原陣</a></p></section>';
+}
+function ovJaxGuide(f,which){
+ const board=ovBoard192(f);
+ const pos='<h4>8 等站位示例</h4>'+lineupBoardHtml(board.units,board,false,board.hex)+'<p class="note">逐格對照 OP.GG 19.2 基礎陣。賈克斯喺第二排最左，瑟菈紛喺最後排最左；小窗用同一棋盤。</p>';
+ const gear='<h4>裝備分配</h4><p class="note">配裝跟 OP.GG 19.2 基礎陣。</p>'+board.gear.map(([u,role,items])=>'<div class="ov-level-row"><b>'+esc(zh(u))+' · '+role+'</b><div class="ov-ashe-items">'+items.map(swapGearChip).join("")+'</div></div>').join("");
+ const tempo='<h4>幾時升等同抽牌</h4><ul><li>第 2 階段：賈克斯裝優先；打算走瑟菈紛路線，可按遊戲內解鎖條件提早準備。</li><li>第 3 階段上 6 等：先抽賈克斯同前排兩星穩血；有空間先留 50 金慢抽賈克斯三星。</li><li>第 4 階段：凱能／莉莉亞按牌量揀一隻追三，唔使兩隻都追；太難追就升人口湊 6 保鑣，睇有冇菲艾開 2 電子舞曲。</li></ul>';
+ const base='<p><b>6 等主抽 · 賈克斯近戰主力 · 瑟菈紛後排輔助</b></p>';
+ return '<section class="lineup-launch">'+(which==="position"?pos:which==="gear"?gear:which==="tempo"?tempo:base+pos+gear+tempo)+'<p class="note"><a href="https://tftacademy.com/tierlist/comps/set-19-jaxdd" target="_blank" rel="noopener">TFT Academy 營運</a> · <a href="https://op.gg/zh-tw/tft/meta-trends/comps?deckId=c387c44930c6586cd02366c296a9a43c&amp;region=global&amp;runId=20261217T031309Z&amp;tier=PLATINUM%2B&amp;version=set19-v49&amp;window=72" target="_blank" rel="noopener">OP.GG 原站</a></p></section>';
 }
 function ovChooseGuide(i){
  lineupChoice=i;lineupLevel=v2Core(COMPS[i]).roll||8;lineupMirror=false;lineupGear="";lineupFlexKey="";
@@ -3597,15 +3619,10 @@ function imgFor(icon){
   pic.onload=()=>done(pic);pic.onerror=()=>done(null);pic.src=source.href;
  });
 }
-function asheBoard(){
- const hex=Array(28).fill(null);
- for(const [i,u] of [[3,"Annie"],[7,"Zac"],[8,"Taric"],[14,"Syndra"],[15,"Yorick"],[21,"Ashe"],[22,"Lulu"],[27,"Ziggs"]])hex[i]=u;
- return {title:"重裝戰士 艾希",sub:"19.2 · 8 等示意 · 左邊抱團，希格斯右側分散",units:hex.filter(Boolean),hex,main:"Ashe",tank:"Annie", stats:[4.06,10.73,59.7],stars:{Ashe:3,Annie:3,Lulu:3},tempo:"6 等主抽｜站位按截圖方向重建",gear:[["Ashe","主力",["Infinity Edge","Deathblade"]],["Annie","前排",["Gargoyle Stoneplate"]],["Lulu","副手",["Spear of Shojin"]]],traits:["4 重裝戰士","4 海灘流行樂","2 奧術大師","2 編舞者","2 超流行","2 迅捷先鋒"]};
-}
 function dataFor(picked=ovActive,quick=false){
  if(!picked)return null;
  const {f,rep}=picked;
- if(ovAshe(f))return {...asheBoard(),stats:f.rows.find(r=>r.source==="op")?.stats};
+ if(ovHas192(f))return {...ovBoard192(f),title:ovTitle(f),sub:"OP.GG 19.2 · 8 等基礎陣 · 前排在上",stats:f.rows.find(r=>r.source==="op")?.stats,tempo:"6 等主抽 · 同網頁用同一棋盤"};
  const c=f.guides.length&&(quick||lineupPanel!=="variants")?COMPS[quick?f.guides[0]:lineupChoice]:null;
  if(!c){
   const row=rep.units.length?rep:f.rows.find(r=>r.units.length);
@@ -3635,18 +3652,19 @@ function paint(d,units,items){
  const separate=!!d.gear.length;
  const tile=(u,x,y,size)=>{
   const role=u&&u===d.main?"#ffd068":u&&u===d.tank?"#68e2be":"#38405f";
-  ctx.fillStyle=u?"#313958":"#1d223a";ctx.fillRect(x,y,size,size);
+  ctx.fillStyle=u?"#313958":"#282e48";ctx.fillRect(x,y,size,size);
   ctx.strokeStyle=role;ctx.lineWidth=u?2:1;ctx.strokeRect(x,y,size,size);
   if(!u)return;
   const im=units.get(u);
   if(im)ctx.drawImage(im,x+2,y+2,size-4,size-4);
-  else textAt(zh(u).charAt(0),x+9,y+size-8,21,"#fff",size-8,800);
+  else textAt(u==="SandBell"?"鈴":zh(u).charAt(0),x+9,y+size-8,21,"#fff",size-8,800);
   if(d.stars?.[u]){ctx.fillStyle="#18182a";ctx.fillRect(x+1,y+size-14,size-2,13);textAt("★"+d.stars[u],x+5,y+size-3,13,"#ffd068",size-8,800);}
-  textAt(zh(u),x-1,y+size+13,12,"#fff",size+11);
+  textAt(u==="SandBell"?"沙鈴":zh(u),x-1,y+size+13,12,"#fff",size+11);
  };
  if(d.hex){
-  const left=separate?18:83, step=separate?51:66;
-  d.hex.forEach((u,i)=>{const row=Math.floor(i/7);tile(u,left+(i%7)*step+(row%2)*16,102+row*51,35);});
+  const left=separate?44:96, step=separate?47:64;
+  for(let row=0;row<4;row++)textAt(String(row+1),separate?16:58,125+row*51,17,"#d8cffa",18,700);
+  d.hex.forEach((u,i)=>{const row=Math.floor(i/7);tile(u,left+(i%7)*step+(row%2)*Math.round(step/2),102+row*51,35);});
  }else{
   d.units.slice(0,12).forEach((u,i)=>tile(u,24+(i%6)*99,108+Math.floor(i/6)*100,55));
  }
