@@ -789,7 +789,6 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 <label>排序<select id="ovSort"><option value="tier" selected>評級高至低（19.1c）</option><option value="cover">最多來源提到</option><option value="avg">OP.GG 平均名次</option><option value="top">OP.GG 前四率</option><option value="win">OP.GG 第一率</option></select></label>
 </div>
 <p class="note" id="overviewCount" role="status"></p>
-<div class="tft-miniref" id="tftMiniReference" hidden><div><b>重裝戰士 艾希</b><small>19.2 · 8 等站位示例 · 6 等主抽</small></div><button class="hex-control" type="button" data-mini-ashe>▣ 小窗</button><a href="https://op.gg/zh-tw/tft/meta-trends/comps?deckId=c24e8c1a24b4d60060ebe6b568c87c3a&amp;region=global&amp;runId=20261216T020602Z&amp;tier=PLATINUM%2B&amp;version=set19-v47&amp;window=72" target="_blank" rel="noopener">OP.GG 原陣</a></div>
 <div class="ov-catalog" id="overviewCards" aria-label="陣容列表"></div>
 <p class="note ov-rule">「幾站有列」唔等於幾站投票；陣容按主力／核心羈絆歸類，同家族可以有唔同棋盤。數字按來源同版本分開，唔合併勝率。只顯示所選版本嘅棋盤、評級同統計，未有同版本攻略就唔會混入舊版。</p>
 <div id="ovDock" hidden><div id="ovDetailNav" hidden></div><div id="ovVariants" hidden></div><div id="ovGuidePick" hidden></div><div id="ovLevels" hidden></div><div id="ovComparison"></div><div id="legacyLineup" hidden><p id="lineupCount"></p><div id="lineupList"></div><div id="lineupDetail"></div></div></div>
@@ -3374,7 +3373,6 @@ function ovRender(reset=true){
  const tally={op:0,mt:0,ac:0,mao:0,tt:0};
  for(const f of versionFamilies)for(const r of f.rows)tally[r.source]++;
  const counts=Object.entries(tally).map(([id,n])=>ovNames[id]+" "+(n||"暫無已核實資料")).join("／");
- ovIds("tftMiniReference").hidden=ovPatch!=="19.2"||source!=="all"||style==="fast"||(q&&!norm("重裝戰士 艾希 ashe juggernaut 重抽 6").includes(q));
  ovIds("overviewCount").textContent=ovPatch+" · "+ovShown.length+" 個陣容家族"+(source==="all"&&counts?" · "+counts+" 條來源記錄":source!=="all"?" · "+ovNames[source]:"")+(style!=="all"?" · 未有可核對玩法標籤嘅陣容已排除":"");
 
  const dock=ovIds("ovDock");
@@ -3748,7 +3746,6 @@ document.getElementById("overviewCards").addEventListener("click",e=>{
  if(quick){const picked=ovShown[Number(quick.dataset.ovQuickmini)];if(picked)open(quick,dataFor(picked,true));}
  else if(b)open(b,dataFor());
 });
-document.querySelector("[data-mini-ashe]").addEventListener("click",e=>open(e.currentTarget,asheBoard()));
 })();
 </script>
 <script>
