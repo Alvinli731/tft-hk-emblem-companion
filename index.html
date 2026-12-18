@@ -8,7 +8,7 @@
 <title>TFT 徽章局助手 V2</title>
 <link rel="stylesheet" href="v2.css">
 <link rel="stylesheet" href="emblem-board.css">
-<link rel="stylesheet" href="opgg-live.css?v=1">
+<link rel="stylesheet" href="opgg-live.css?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -788,16 +788,7 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 <div class="tft-mini-actions"><a href="https://op.gg/zh-tw/tft/meta-trends/comps" target="_blank" rel="noopener">睇 OP.GG 即時榜單</a><a href="https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/" target="_blank" rel="noopener">Riot 19.2 更新說明</a></div>
 <div class="tft-live-grid" id="tftFeeds"></div></details>
 
-<details class="opgg-live" id="opggLive" open>
-  <summary><span>OP.GG 熱門陣容</span><span id="opggCount"></span></summary>
-  <div class="opgg-body">
-    <div class="opgg-source"><a href="https://op.gg" target="_blank" rel="noopener noreferrer"><img src="opgg-wordmark.svg" width="132" height="32" alt="OP.GG"></a>
-      <div><p id="opggTime" role="status">讀取 OP.GG 資料…</p><a href="https://op.gg/zh-tw/tft/meta-trends/comps" target="_blank" rel="noopener noreferrer">睇 OP.GG 原站完整榜單 ↗</a></div>
-    </div>
-    <div id="opggRows"></div>
-    <p class="opgg-note" id="opggScope" hidden>只顯示 MCP 回傳嘅熱門陣容；唔等於原站全榜。勝率係成型陣統計，唔係開局勝率。來源無提供確切小版本，唔同下方嘅分版本攻略混算。</p>
-  </div>
-</details>
+
 <div class="lineup-toolbar">
 <label>搜尋陣容／主力<input type="search" id="lineupSearch" placeholder="例如：賈克斯、速 8" autocomplete="off"></label>
 <label>玩法<select id="lineupFilter"><option value="all">全部</option><option value="reroll">重抽</option><option value="fast">升等</option></select></label>
@@ -806,9 +797,9 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 <label>數據／攻略來源<select id="ovSource"><option value="all">全部來源</option><option value="op">OP.GG · 19.1c</option><option value="mt">MetaTFT · 19.1c</option><option value="ac">TFT Academy · 19.1c</option><option value="mao">MaomiTFT · 19.2</option><option value="tt">tactics.tools · 19.2</option></select></label>
 <label>排序<select id="ovSort"><option value="tier" selected>評級高至低（19.1c）</option><option value="cover">最多來源提到</option><option value="avg">OP.GG 平均名次</option><option value="top">OP.GG 前四率</option><option value="win">OP.GG 第一率</option></select></label>
 </div>
-<p class="note" id="overviewCount" role="status"></p>
+<div class="ov-list-meta"><p class="note" id="overviewCount" role="status"></p><div id="opggLive" class="ov-feed" hidden><a class="ov-opgg-brand" href="https://op.gg" target="_blank" rel="noopener noreferrer"><img src="opgg-wordmark.svg" width="132" height="32" alt="OP.GG"></a><span id="opggTime"></span></div></div>
 <div class="ov-catalog" id="overviewCards" aria-label="陣容列表"></div>
-<p class="note ov-rule">「幾站有列」唔等於幾站投票；陣容按主力／核心羈絆歸類，同家族可以有唔同棋盤。數字按來源同版本分開，唔合併勝率。只顯示所選版本嘅棋盤、評級同統計，未有同版本攻略就唔會混入舊版。</p>
+<p class="note ov-rule">「幾站有列」唔等於幾站投票；陣容按主力／核心羈絆歸類，同家族可以有唔同棋盤。數字按來源同版本分開，唔合併勝率。版本快照照原樣保留；OP.GG 即時資料冇標確切小版本，獨立標示，唔當作 19.2 統計。</p>
 <details class="section-fold" id="ovExternal192"><summary class="guide-label">原站完整 19.2 陣容榜</summary><div class="fold-body" id="ovExternalLinks"></div></details>
 <div id="ovDock" hidden><div id="ovDetailNav" hidden></div><div id="ovVariants" hidden></div><div id="ovGuidePick" hidden></div><div id="ovLevels" hidden></div><div id="ovComparison"></div><div id="legacyLineup" hidden><p id="lineupCount"></p><div id="lineupList"></div><div id="lineupDetail"></div></div></div>
 </section>
@@ -3298,7 +3289,8 @@ const ovNames={op:"OP.GG",mt:"MetaTFT",ac:"TFT Academy",mao:"MaomiTFT",tt:"tacti
 const ovVersions={op:"19.1c",mt:"19.1c",ac:"19.1c",mao:"19.2",tt:"19.2"};
 const ovPatchFromUrl=new URLSearchParams(location.search).get("patch");
 let ovPatch=ovPatchFromUrl==="19.1c"?"19.1c":"19.2";
-const ovRowPatch=r=>r.patch||ovVersions[r.source];
+const ovRowPatch=r=>r.live?"棋組 19 · 小版本未標":r.patch||ovVersions[r.source];
+const ovBrand=()=>'<a class="ov-opgg-brand" href="https://op.gg" target="_blank" rel="noopener noreferrer"><img src="opgg-wordmark.svg" width="132" height="32" alt="OP.GG"></a>';
 const ovAshe=f=>ovPatch==="19.2"&&f.key==="Juggernaut Ashe";
 const ovJax=f=>ovPatch==="19.2"&&f.key==="Bodyguard Jax";
 const ovHas192=f=>ovAshe(f)||ovJax(f);
@@ -3313,7 +3305,7 @@ function ovBoard192(f){
  for(const [i,u] of model.slots)hex[i]=u;
  return {...model,hex,units:hex.filter(u=>u&&u!=="SandBell")};
 }
-const ovPatchRows=f=>f.rows.filter(r=>ovRowPatch(r)===ovPatch);
+const ovPatchRows=f=>f.rows.filter(r=>r.live?ovPatch==="19.2":ovRowPatch(r)===ovPatch);
 const ovPatchFamilies=()=>[...ovFamily.values()].map(f=>({...f,rows:ovPatchRows(f),guides:ovPatch==="19.1c"?f.guides:[]})).filter(f=>f.rows.length);
 // OP.GG grades explicitly visible in the user's 19.1c screenshot (average rank tier), not inferred.
 const ovOpGrades=new Map([["Juggernaut Ashe","S"],["Classical Jhin","A"],["Swiftstriker Kayle","A"],["Bodyguard Jax","A"],["Renegade Qiyana","A"],["Hyperpop Ziggs","A"],["Illbeats Draven","A"]]);
@@ -3422,12 +3414,12 @@ function coverageModel(picked,quick=false){
  const featured=(r.featured?.length?r.featured:ovFeatured(f,r)).filter(Boolean);
  const main=r.main||featured[0],tank=r.tank||null;
  const positional=!!fixed;
- const fullExample=(!positional&&r.source!=="tt"&&units.length>=5);
+ const fullExample=(!r.live&&!positional&&r.source!=="tt"&&units.length>=5);
  // An independent layout derived by our site. Unknown source positions are NEVER labelled as source data.
  const demo=fullExample?lineupHex(units,{main,tank}):null;
  const tempo=Array.isArray(r.tempo)?r.tempo:[];
  return {...r,source:r.source,link:coverageSafeUrl(r.url,r.source),rows,units,main,tank,featured,sourceLabel:ovNames[r.source],positional,demo,hex:fixed||demo,gear:r.gear||[],
-   title:ovTitle(f),sub:ovNames[r.source]+" 19.2 · "+(positional?"原站格位 · 前排在上":demo?"本站站位示例（非原站）":r.source==="tt"?"核心／可換棋子，非格位":"只供睇棋子，未有格位"),
+   title:ovTitle(f),sub:ovNames[r.source]+" "+ovRowPatch(r)+" · "+(positional?"原站格位 · 前排在上":demo?"本站站位示例（非原站）":r.source==="tt"?"核心／可換棋子，非格位":"只供睇棋子，未有格位"),
    tempo:r.style||"",tempoLines:tempo,stars:r.stars||{},rowTitle:r.title
  };
 }
@@ -3437,7 +3429,7 @@ function coverageSelectors(picked){
  return '<div class="coverage-sources"><small>選擇來源或陣容變體</small><div class="ov-switch coverage-source-choices" role="group" aria-label="揀站位及裝備來源">'+items.map((r,i)=>{
   const n=items.filter(x=>x.source===r.source).length;
   const num=items.slice(0,i+1).filter(x=>x.source===r.source).length;
-  return '<button type="button" data-coverage-row="'+i+'" aria-pressed="'+(r===picked.rep)+'">'+ovNames[r.source]+(n>1?" "+num:"")+'</button>';
+  return '<button type="button" data-coverage-row="'+i+'" aria-pressed="'+(r===picked.rep)+'">'+ovNames[r.source]+(r.live?" 即時":r.source==="op"?" 19.2 快照"+(n>2?" "+num:""):n>1?" "+num:"")+'</button>';
  }).join("")+'</div></div>';
 }
 function coverageRender(picked,pane){
@@ -3447,7 +3439,7 @@ function coverageRender(picked,pane){
  const differences=(d.positional&&d.source!=="op"&&base)?ovDiff(base,d):null;
  const delta=(differences&&(move.length||differences.ins.length||differences.out.length))?'<p class="note coverage-guide-note">對 OP.GG：'+(move.length?'改位 '+move.map(u=>esc(zh(u))).join("、"):'')+(differences.ins.length?' · 加 '+differences.ins.map(u=>esc(zh(u))).join("、"):'')+(differences.out.length?' · 少 '+differences.out.map(u=>esc(zh(u))).join("、"):'')+'</p>':"";
  const link='<a href="'+esc(d.link)+'" rel="noopener" target="_blank">睇 '+esc(d.sourceLabel)+' 原站</a>';
- const name=esc(d.sourceLabel)+" · 19.2";
+ const name=esc(d.sourceLabel)+" · "+esc(ovRowPatch(d));
  const foot='<p class="note">'+link+(d.sample?' · '+esc(d.sample):'')+'</p>';
  const isExample=d.hex&&!d.positional;
  const noBoard=d.source==="tt"?"呢條係核心／可換棋子，唔係一副固定站位。":"呢個來源暫未有已核對嘅格位。";
@@ -3464,13 +3456,15 @@ function coverageRender(picked,pane){
  const roster=d.units.length?'<div class="coverage-roster-wrap"><h4 class="coverage-roster-head">'+(d.source==="tt"?'核心／可換棋子':'成型棋子')+'</h4>'+ovRoster(d.units,d.featured,d.tank,"呢個來源嘅成型棋子")+'</div>':"";
  const roles=d.featured.length?'<p class="note">核心：'+d.featured.map(u=>esc(zh(u))).join("／")+(d.tank?" · 前排 "+esc(zh(d.tank)):"")+'</p>':"";
  let body=pane==="position"?board+roster:pane==="gear"?gear:pane==="tempo"?tempo:roles+board+gear+tempo;
- return '<section class="lineup-launch"><div class="coverage-head"><b>'+name+'</b>'+(d.rowTitle!==d.title?'<small>'+esc(zhText(d.rowTitle||d.title))+'</small>':"")+'</div>'+body+foot+'</section>';
+ if(d.live&&d.stages?.length&&(pane==="tempo"||pane==="overview"))body+='<details class="guide-fold"'+(pane==="tempo"?' open':'')+'><summary>來源過渡棋盤</summary>'+d.stages.map(s=>'<div class="ov-stage"><h4>'+s.level+' 等</h4>'+ovRoster(s.units,[],null,s.level+" 等棋子")+(s.hex?lineupBoardHtml(s.units,{},false,s.hex):"")+(s.gear.length?'<div class="ov-stage-gear">'+s.gear.map(([u,,names])=>'<div><b>'+esc(zh(u))+'</b><div class="ov-ashe-items">'+names.map(swapGearChip).join("")+'</div></div>').join("")+'</div>':"")+'</div>').join("")+'</details>';
+ return '<section class="lineup-launch"><div class="coverage-head">'+(d.live?ovBrand():'')+'<b>'+name+'</b>'+(d.rowTitle!==d.title?'<small>'+esc(zhText(d.rowTitle||d.title))+'</small>':"")+'</div>'+body+foot+'</section>';
 }
 
 const ovTierValue={S:4,A:3,B:2,C:1};
 function ovTierRank(f,source){
  const ranks=[];
  if((source==="all"||source==="op")&&ovPatch==="19.1c"&&f.rows.some(r=>r.source==="op"&&!r.patch))ranks.push(ovTierValue[ovOpGrades.get(f.key)]||0);
+ if(ovPatch==="19.2"&&(source==="all"||source==="op"))for(const row of f.rows)if(row.live)ranks.push(row.tier==="OP"?5:ovTierValue[row.tier]||0);
  if(source==="all"||source==="ac")for(const row of f.rows)if(row.source==="ac")ranks.push(ovTierValue[row.tier]||0);
  if(ovPatch==="19.1c"&&(source==="all"||source==="mao")&&f.rows.some(r=>r.source==="mao"&&ovMaoGradeTitles.has(r.title)))ranks.push(3);
  return Math.max(0,...ranks);
@@ -3484,8 +3478,10 @@ function ovRender(reset=true){
  const versionFamilies=ovPatchFamilies();
  ovShown=versionFamilies.map(f=>{
   const list=f.rows.filter(r=>source==="all"||r.source===source);
-  const rank=list.find(r=>r.source===rankSource),rep=rank||list[0];
-  return {f,rep,list,score:ovMetric(rank,i),tier:ovTierRank(f,source),tie:ovMetric(rank,0)};
+  const rank=list.find(r=>r.source===rankSource&&!r.live)||list.find(r=>r.source===rankSource);
+   const live=list.find(r=>r.live),rep=live&&(live.hex||!rank?.hex)?live:rank||list[0];
+  const statsRow=rep?.source===rankSource?rep:rank;
+   return {f,rep,list,score:ovMetric(statsRow,i),tier:ovTierRank(f,source),tie:ovMetric(statsRow,0)};
  }).filter(({f,rep,list})=>{
   if(!rep)return false;
   const tags=list.map(r=>r.style||"").concat(f.guides.map(n=>v2Core(COMPS[n]).reroll?"Reroll":"Fast"));
@@ -3500,8 +3496,9 @@ function ovRender(reset=true){
  });
  const tally={op:0,mt:0,ac:0,mao:0,tt:0};
  for(const f of versionFamilies)for(const r of f.rows)tally[r.source]++;
- const counts=Object.entries(tally).map(([id,n])=>ovNames[id]+" "+(n||"暫無已核實資料")).join("／");
- ovIds("overviewCount").textContent=ovPatch+" · "+ovShown.length+" 個陣容家族"+(source==="all"&&counts?" · "+counts+" 條來源記錄":source!=="all"?" · "+ovNames[source]:"")+(style!=="all"?" · 未有可核對玩法標籤嘅陣容已排除":"");
+ const liveCount=versionFamilies.flatMap(f=>f.rows).filter(r=>r.live).length;
+  ovIds("opggLive").hidden=!liveCount;
+ ovIds("overviewCount").textContent=ovPatch+" · "+ovShown.length+" 個陣容家族"+(source!=="all"?" · "+ovNames[source]:"")+(style!=="all"?" · 未有可核對玩法標籤嘅陣容已排除":"");
 
  const dock=ovIds("ovDock");
  dock.append(ovIds("ovDetailNav"),ovIds("ovGuidePick"),ovIds("ovLevels"),ovIds("legacyLineup"),ovIds("ovVariants"),ovIds("ovComparison"));
@@ -3513,12 +3510,13 @@ function ovRender(reset=true){
   const k=f.guides.length?v2Core(COMPS[f.guides[0]]):null;
   const title=esc(ovTitle(f));
   const sources=Object.keys(ovNames).map(id=>{
-    const r=f.rows.find(x=>x.source===id);
-    const v=id==="ac"?(r?.tier?(r.tier==="X"?"情境":r.tier+" 級"):""):(ovPatch==="19.1c"&&id==="op"&&r&&ovOpGrades.has(f.key)?ovOpGrades.get(f.key)+" 級 · ":"")+(r?.stats?.[1]!=null?r.stats[1]+"% 第一":"");
-    return '<span class="ov-grade"'+(!r?' data-missing':'')+'>'+ovNames[id]+' <b>'+esc(r?(v||"有資料"):"暫無")+'</b></span>';
+    const r=f.rows.find(x=>x.source===id&&x.live)||f.rows.find(x=>x.source===id);
+    if(!r)return "";
+    const v=r.live?[r.tier,r.stats[1].toFixed(1)+"% 第一"].filter(Boolean).join(" · "):id==="ac"?(r?.tier?(r.tier==="X"?"情境":r.tier+" 級"):""):(ovPatch==="19.1c"&&id==="op"&&r&&ovOpGrades.has(f.key)?ovOpGrades.get(f.key)+" 級 · ":"")+(r?.stats?.[1]!=null?r.stats[1]+"% 第一":"");
+    return '<span class="ov-grade"'+(!r?' data-missing':'')+'>'+ovNames[id]+(r.live?' 即時':'')+' <b>'+esc(v||"有資料")+'</b></span>';
    }).join("");
    const board=rep.units.length?rep:f.rows.find(r=>r.units.length)||rep;
-   return '<article class="ov-layout"><div class="ov-row"><div class="ov-row-title"><div class="ov-titleline"><h3 id="ov-title-'+ix+'">'+title+'</h3>'+'</div><p><small>'+ovNames[source]+' '+ovRowPatch(rep)+(rep.snapshotDate?' · '+rep.snapshotDate+' 快照':'')+(p?' · '+esc(p):'')+' · '+ovVersionsFound(f)+' 站</small></p><div class="ov-grades ov-source-strip" aria-label="同版來源對照">'+sources+'</div></div>'+
+   return '<article class="ov-layout"><div class="ov-row"><div class="ov-row-title"><div class="ov-titleline"><h3 id="ov-title-'+ix+'">'+title+'</h3>'+'</div><p><small>'+ovNames[source]+(rep.live?' 即時 · ':' · ')+ovRowPatch(rep)+(rep.snapshotDate?' · '+rep.snapshotDate+' 快照':'')+(p?' · '+esc(p):'')+' · '+ovVersionsFound(f)+' 站</small></p><div class="ov-grades ov-source-strip" aria-label="陣容資料來源">'+sources+'</div></div>'+
    ovRoster(board.units.length?board.units:featured,featured,k?.tank||(ovAshe(f)?"Annie":null),board.source==="tt"?"核心／可換棋子":board.units.length?"成型棋子（"+ovNames[board.source]+"）":"攻略主力")+
    ovRowStats(rep)+'<div class="ov-row-actions">'+(board.units.length||f.guides.length?'<button type="button" class="hex-control ov-mini-button" data-ov-quickmini="'+ix+'" aria-label="開啟 '+title+' 小窗">▣</button>':'')+'<button type="button" class="hex-control ov-open" data-ov-idx="'+ix+'" aria-label="展開 '+title+'" aria-expanded="false" aria-controls="ov-expand-'+ix+'"><span aria-hidden="true">⌄</span></button></div></div>'+
    '<div id="ov-expand-'+ix+'" class="ov-expand" hidden></div></article>';
@@ -3554,7 +3552,7 @@ function ovShow(i,scroll){
  const names=a=>a.map(u=>esc(zh(u))).join("、")||"無";
  const cards=f.rows.map(r=>{
   const source=r.source,title=source==="ac"?ovTitle(f):source==="mao"||source==="tt"?r.title:zhText(r.title);
-  let body='<article class="compare-version"><h4><a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+ovNames[source]+' · '+ovRowPatch(r)+'</a></h4><p><b>'+esc(title)+'</b></p><p>'+esc(ovMeta(r))+'</p>'+(r.sample?'<p class="note">'+esc(r.sample)+(r.snapshotDate?' · '+esc(r.snapshotDate)+' 快照':'')+'</p>':'');
+  let body='<article class="compare-version"><h4><a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+ovNames[source]+' · '+ovRowPatch(r)+'</a></h4><p><b>'+esc(title)+'</b></p><p>'+esc(ovMeta(r))+'</p>'+(r.live?ovBrand():'')+(r.sample?'<p class="note">'+esc(r.sample)+(r.snapshotDate?' · '+esc(r.snapshotDate)+' 快照':'')+'</p>':'');
   if(r.units.length)body+='<div class="units">'+r.units.map(u=>unitChip(u,0,false)).join("")+'</div>';
   if(r.items?.length)body+='<p class="note">來源展示徽章：'+r.items.map(([e,u])=>esc(compareGear(e))+' → '+esc(zh(u))).join("、")+'</p>';
   if(base&&r!==base&&r.units.length&&r.source!=="tt"&&base.source!=="tt"){
@@ -3566,7 +3564,7 @@ function ovShow(i,scroll){
  });
  const alt=f.guides.length>1?'<div class="lineup-levels" aria-label="揀逐級攻略版本">'+f.guides.map(v=>'<button type="button" data-ov-guide="'+v+'">'+esc(zhText(COMPS[v].name))+'</button>').join("")+'</div>':"";
  pick.hidden=!alt;pick.innerHTML=alt;
- panel.innerHTML='<details class="section-fold ov-compare"'+(f.guides.length?'':' open')+'><summary id="ovDetailTitle" tabindex="-1" class="guide-label">同版資料對照 · '+cards.length+' 條記錄</summary><div class="fold-body"><p class="note">同一家族唔一定係同一副棋盤。共用數以兩副棋盤出現過嘅所有棋子做分母。'+(base?' 比較基準：'+ovNames[base.source]+' '+ovRowPatch(base)+'。':'')+'</p><div class="compare-versions">'+cards.join("")+'</div><details class="guide-fold"><summary class="guide-label">各來源點樣用？</summary><div class="guide-body"><p><b>先睇共通：</b>主力、成型棋盤、持裝人同站位。唔同站嘅樣本同定義未必一樣，唔用單一勝率決定要唔要玩。</p><ul><li><a href="https://op.gg/zh-tw/tft/meta-trends/comps" target="_blank" rel="noopener">OP.GG</a>：用營運、成型變體同排位場數對照抽牌窗口及可靠程度。</li><li><a href="https://www.metatft.com/" target="_blank" rel="noopener">MetaTFT</a>：用早盤、人口趨勢、站位及替代棋盤做對照；常見唔等於必做。</li><li><a href="https://tftacademy.com/tierlist/comps" target="_blank" rel="noopener">TFT Academy</a>：用教練嘅 Stage 2–4 指南補啟動條件、保血同停抽目標。</li><li><a href="https://maomitft.com/index.html#comps" target="_blank" rel="noopener">MaomiTFT</a>：參考單件／三件裝、站位同過渡嘅分法；19.2 棋盤唔套落 19.1c 回合表。</li></ul><p class="note">逐回合勝率、裝備差值同強度曲線未有可核對嘅同版本樣本，唔用成型勝率代替。</p></div></details>'+(f.guides.length?'':'<p class="note">以上係來源成型變體；本站未有逐級棋盤，可入原站睇完整攻略。</p>')+'</div></details>';
+ panel.innerHTML='<details class="section-fold ov-compare"'+(f.guides.length?'':' open')+'><summary id="ovDetailTitle" tabindex="-1" class="guide-label">資料對照 · '+cards.length+' 條記錄</summary><div class="fold-body"><p class="note">即時 MCP 冇標確切小版本；各來源數字唔混算。同一家族唔一定係同一副棋盤。共用數以兩副棋盤出現過嘅所有棋子做分母。'+(base?' 比較基準：'+ovNames[base.source]+' '+ovRowPatch(base)+'。':'')+'</p><div class="compare-versions">'+cards.join("")+'</div><details class="guide-fold"><summary class="guide-label">各來源點樣用？</summary><div class="guide-body"><p><b>先睇共通：</b>主力、成型棋盤、持裝人同站位。唔同站嘅樣本同定義未必一樣，唔用單一勝率決定要唔要玩。</p><ul><li><a href="https://op.gg/zh-tw/tft/meta-trends/comps" target="_blank" rel="noopener">OP.GG</a>：用營運、成型變體同排位場數對照抽牌窗口及可靠程度。</li><li><a href="https://www.metatft.com/" target="_blank" rel="noopener">MetaTFT</a>：用早盤、人口趨勢、站位及替代棋盤做對照；常見唔等於必做。</li><li><a href="https://tftacademy.com/tierlist/comps" target="_blank" rel="noopener">TFT Academy</a>：用教練嘅 Stage 2–4 指南補啟動條件、保血同停抽目標。</li><li><a href="https://maomitft.com/index.html#comps" target="_blank" rel="noopener">MaomiTFT</a>：參考單件／三件裝、站位同過渡嘅分法；19.2 棋盤唔套落 19.1c 回合表。</li></ul><p class="note">逐回合勝率、裝備差值同強度曲線未有可核對嘅同版本樣本，唔用成型勝率代替。</p></div></details>'+(f.guides.length?'':'<p class="note">以上係來源成型變體；本站未有逐級棋盤，可入原站睇完整攻略。</p>')+'</div></details>';
  
  ovActive=picked;
  ovBoardSource=null;
@@ -3600,7 +3598,7 @@ function ovSetPane(which){
  (boards.length?boards.map(r=>{
   const d=ovDiff(base,r),names=xs=>xs.map(u=>esc(zh(u))).join("、");
   const note=r.source==="tt"?"核心／可換棋子":base.source==="tt"?"成型棋子":r===base?"比較基準":(!d.out.length&&!d.ins.length?"棋子相同":[d.out.length?"下 "+names(d.out):"",d.ins.length?"上 "+names(d.ins):""].filter(Boolean).join(" · "));
-  return '<div class="ov-variant-row"><div><b>'+ovNames[r.source]+' '+ovRowPatch(r)+'</b><p class="note">'+esc(r.source==="mao"||r.source==="tt"?r.title:zhText(r.title))+' · '+note+'</p></div>'+
+  return '<div class="ov-variant-row"><div>'+(r.live?ovBrand():'')+'<b>'+ovNames[r.source]+' '+ovRowPatch(r)+'</b><p class="note">'+esc(r.source==="mao"||r.source==="tt"?r.title:zhText(r.title))+' · '+note+'</p></div>'+
   ovRoster(r.units,ovFeatured(f,r),null,r.source==="tt"?"核心／可換棋子":"成型棋盤")+'</div>';
  }).join(""):'<p>暫未有可比棋盤。可展開下面嘅來源連結睇原站攻略。</p>')+'</section>';
 }
@@ -3649,7 +3647,7 @@ function overviewBoot(){
  for(const option of options){
   if(option.value==="all"){option.textContent="全部同版來源";continue;}
   option.hidden=option.disabled=!ovPatchFamilies().some(f=>f.rows.some(r=>r.source===option.value));
-  option.textContent=ovNames[option.value]+" · "+(option.disabled?ovVersions[option.value]:ovPatch)+(option.value==="op"&&ovPatch==="19.2"?" 快照":"");
+  option.textContent=ovNames[option.value]+" · "+(option.disabled?ovVersions[option.value]:ovPatch)+(option.value==="op"&&ovPatch==="19.2"?" 快照／即時":"");
  }
  if(ovSource.selectedOptions[0]?.disabled)ovSource.value="all";
  document.querySelectorAll("[data-tft-patch]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tftPatch===ovPatch)));
@@ -3678,6 +3676,7 @@ document.querySelectorAll("[data-tft-patch]").forEach(b=>b.addEventListener("cli
 for(const [control,type] of [[ovQuery,"input"],[ovStyle,"change"]])control.addEventListener(type,e=>{e.stopImmediatePropagation();ovRender();},true);
 
 ovTrack.addEventListener("click",e=>{
+ if(e.target.closest("a"))return;
  const b=e.target.closest("[data-ov-idx]")||e.target.closest(".ov-row-title")?.parentElement.querySelector("[data-ov-idx]"); if(!b)return;
  const i=Number(b.dataset.ovIdx);
  if(b.getAttribute("aria-expanded")==="true"){b.setAttribute("aria-expanded","false");b.setAttribute("aria-label","展開 "+ovTitle(ovShown[i].f));ovIds("ov-expand-"+i).hidden=true;ovFocus="";return;}
@@ -3724,7 +3723,7 @@ document.getElementById("tabBtnLineups").addEventListener("click",()=>{if(!ovSho
 <div class="tft-mini-head"><b id="miniTitle">陣容小窗</b><button id="miniClose" type="button" class="hex-control" aria-label="關閉小窗">關閉</button></div>
 <video id="miniVideo" width="640" height="360" playsinline muted loop controls preload="auto" hidden></video>
 <canvas id="miniCanvas" width="640" height="360" aria-label="陣容棋盤預覽"></canvas>
-<div class="tft-mini-actions"><button id="miniNative" type="button" class="hex-control" disabled>準備影片…</button></div>
+<div class="tft-mini-actions"><span id="miniOpBrand" hidden></span><button id="miniNative" type="button" class="hex-control" disabled>準備影片…</button></div>
 <p class="note" id="miniNote" aria-live="polite">iPhone 建議用 Safari。</p>
 </aside>
 <script>
@@ -3779,7 +3778,8 @@ function textAt(t,x,y,size,color,max,weight=600){
 function paint(d,units,items){
  ctx.fillStyle="#121526";ctx.fillRect(0,0,640,360);
  ctx.fillStyle="#8263e5";ctx.fillRect(0,0,640,5);
- textAt(d.title,17,36,27,"#fff",610,800);
+ textAt(d.title,17,36,27,"#fff",d.live?470:610,800);
+ if(d.live&&d.logo){ctx.fillStyle="#fff";ctx.fillRect(499,9,132,32);ctx.drawImage(d.logo,499,9,132,32);}
  textAt(d.sub,17,62,17,"#d8cffa",610);
  if(d.stats?.length>=3&&d.stats.slice(0,3).every(Number.isFinite))textAt("均名 "+d.stats[0].toFixed(2)+"   ·   第一 "+d.stats[1].toFixed(1)+"%   ·   前四 "+d.stats[2].toFixed(1)+"%",17,86,16,"#b7f2cf",610);
  else if(d.tempo)textAt(d.tempo,17,86,16,"#b7f2cf",610);
@@ -3852,6 +3852,8 @@ async function open(button,d){
  go.textContent="準備跨 App…";note.textContent="棋盤已開。正在準備浮喺遊戲上。";
  if(!d){titleEl.textContent="陣容小窗";go.textContent="未有棋盤";note.textContent="呢個來源未有可顯示嘅棋盤。";return;}
  titleEl.textContent=d.title;
+ const brand=document.getElementById("miniOpBrand");brand.hidden=!d.live;brand.innerHTML=d.live?ovBrand():"";
+ if(d.live){d.logo=await imgFor('<img src="opgg-wordmark.svg">');if(seq!==token)return;}
  paint(d,new Map(),new Map());
  const a=await Promise.all(d.units.map(async u=>[u,await imgFor(champIcon(u))]));
  const b=await Promise.all([...new Set(d.gear.flatMap(r=>r[2]))].map(async g=>[g,TFT_ICONS[ITEMS[g]?.[1]]?await imgFor('<img src="'+TFT_ICONS[ITEMS[g][1]]+'">'):null]));
@@ -3950,6 +3952,6 @@ async function refresh(){
 refresh();setInterval(()=>{if(!document.hidden)refresh();},3600000);
 })();
 </script>
-<script defer src="opgg-live.js?v=1"></script>
+<script defer src="opgg-live.js?v=2"></script>
 </body>
 </html>
