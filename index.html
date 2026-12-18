@@ -3403,10 +3403,14 @@ function coverageDirectory(){
  const search=panel.querySelector("#coverageOpSearch");
  if(search)search.addEventListener("input",()=>{const q=compareNormal(search.value);panel.querySelectorAll(".coverage-op-list li").forEach(x=>x.hidden=!compareNormal(x.textContent).includes(q));});
 }
+const coverageExact=r=>r?.hex?.length===28&&r.hex.some(Boolean);
+function coverageDefault({f,rep}){
+ return coverageExact(rep)?rep:f.rows.find(r=>r.source===rep?.source&&!r.live&&coverageExact(r))||f.rows.find(coverageExact)||rep||f.rows[0];
+}
 function coverageModel(picked,quick=false){
  const {f,rep}=picked;
  const rows=f.rows;
- let r=(!quick&&ovBoardSource!=null?rows[ovBoardSource]:null)||rep||rows[0];
+ let r=(!quick&&ovBoardSource!=null?rows[ovBoardSource]:null)||coverageDefault(picked);
  const broad=r.units?.length||r.hex?.some(Boolean)||r.gear?.length;
  if(quick&&!broad)r=rows.find(x=>x.hex?.some(Boolean))||rows.find(x=>x.units?.length)||r;
  const fixed=r.hex?.length===28&&r.hex.some(Boolean)?r.hex:null;
@@ -3429,7 +3433,7 @@ function coverageSelectors(picked){
  return '<div class="coverage-sources"><small>選擇來源或陣容變體</small><div class="ov-switch coverage-source-choices" role="group" aria-label="揀站位及裝備來源">'+items.map((r,i)=>{
   const n=items.filter(x=>x.source===r.source).length;
   const num=items.slice(0,i+1).filter(x=>x.source===r.source).length;
-  return '<button type="button" data-coverage-row="'+i+'" aria-pressed="'+(r===picked.rep)+'">'+ovNames[r.source]+(r.live?" 即時":r.source==="op"?" 19.2 快照"+(n>2?" "+num:""):n>1?" "+num:"")+'</button>';
+  return '<button type="button" data-coverage-row="'+i+'" aria-pressed="'+(r===coverageDefault(picked))+'">'+ovNames[r.source]+(r.live?" 即時":r.source==="op"?" 19.2 快照"+(n>2?" "+num:""):n>1?" "+num:"")+'</button>';
  }).join("")+'</div></div>';
 }
 function coverageRender(picked,pane){
@@ -3438,12 +3442,17 @@ function coverageRender(picked,pane){
  const move=(d.positional&&d.source!=="op"&&base)?d.units.filter(u=>base.hex.includes(u)&&d.hex.includes(u)&&base.hex.indexOf(u)!==d.hex.indexOf(u)):[];
  const differences=(d.positional&&d.source!=="op"&&base)?ovDiff(base,d):null;
  const delta=(differences&&(move.length||differences.ins.length||differences.out.length))?'<p class="note coverage-guide-note">對 OP.GG：'+(move.length?'改位 '+move.map(u=>esc(zh(u))).join("、"):'')+(differences.ins.length?' · 加 '+differences.ins.map(u=>esc(zh(u))).join("、"):'')+(differences.out.length?' · 少 '+differences.out.map(u=>esc(zh(u))).join("、"):'')+'</p>':"";
- const link='<a href="'+esc(d.link)+'" rel="noopener" target="_blank">睇 '+esc(d.sourceLabel)+' 原站</a>';
+ const direct=(coverageInput.links||[]).find(x=>x.title===d.title||(d.source==="op"&&x.title===d.rowTitle));
+ const opLink=direct?coverageSafeUrl(direct.url,"op"):coverageSourceLinks.op;
+ const link='<a href="'+esc(d.source==="op"?opLink:d.link)+'" rel="noopener noreferrer" target="_blank">睇 '+esc(d.sourceLabel)+' 原站'+(direct?'陣容':'')+'</a>';
  const name=esc(d.sourceLabel)+" · "+esc(ovRowPatch(d));
- const foot='<p class="note">'+link+(d.sample?' · '+esc(d.sample):'')+'</p>';
+ const upstream=d.source!=="op"&&direct&&picked.f.rows.some(r=>r.live&&r.source==="op"&&!coverageExact(r))?' · <a href="'+esc(opLink)+'" rel="noopener noreferrer" target="_blank">另睇 OP.GG 原站版本</a>':'';
+ const foot='<p class="note">'+link+upstream+(d.sample?' · '+esc(d.sample):'')+'</p>';
  const isExample=d.hex&&!d.positional;
- const noBoard=d.source==="tt"?"呢條係核心／可換棋子，唔係一副固定站位。":"呢個來源暫未有已核對嘅格位。";
- const board=d.hex?'<section class="coverage-board"><div class="coverage-head"><h4 class="coverage-title">4×7 站位</h4><span class="coverage-label">'+(isExample?"本站示意 · 唔係原站站位":name+" · 原站站位")+'</span></div>'+lineupBoardHtml(d.units,d,false,d.hex)+delta+'<p class="note coverage-guide-note">'+(isExample?"按呢個名單用近／遠程分排，未必係最佳擺位；開小窗都會顯示同一個示意。":"由上至下係前排到後排。小窗同呢副棋盤一致。")+(d.positionNote?" "+esc(d.positionNote):"")+'</p></section>':'<p class="note">'+noBoard+'</p>';
+ const other=picked.f.rows.find(coverageExact);
+ const shortcut=other&&other!==d?'<button type="button" class="hex-control" data-coverage-jump="'+picked.f.rows.indexOf(other)+'">睇 '+esc(ovNames[other.source])+(other.live?' 即時':'')+' 站位</button>':'';
+ const noBoard=d.live?'OP.GG 即時資料未附格仔座標，唔代表原站冇站位。':d.source==="tt"?"呢條係核心／可換棋子，唔係一副固定站位。":"呢個來源暫未有已核對嘅格位。";
+ const board=d.hex?'<section class="coverage-board"><div class="coverage-head"><h4 class="coverage-title">4×7 站位</h4><span class="coverage-label">'+(isExample?"本站示意 · 唔係原站站位":name+" · 原站站位")+'</span></div>'+lineupBoardHtml(d.units,d,false,d.hex)+delta+'<p class="note coverage-guide-note">'+(isExample?"按呢個名單用近／遠程分排，未必係最佳擺位；開小窗都會顯示同一個示意。":"由上至下係前排到後排。小窗同呢副棋盤一致。")+(d.positionNote?" "+esc(d.positionNote):"")+'</p></section>':'<p class="note">'+noBoard+'</p>'+(d.live?'<p class="note">'+link+'</p>':'')+shortcut;
  const actualGear=d.gear.length?'<div class="coverage-cards">'+d.gear.map(([u,role,items])=>'<div class="ov-level-row"><b>'+esc(zh(u))+(role?' · '+esc(role):'')+'</b><div class="ov-ashe-items">'+items.map(swapGearChip).join("")+'</div></div>').join("")+'</div>':'<p class="note">本站未收錄呢個來源嘅裝備分配，唔會借用其他組合嘅配裝冒充原站推薦。</p>';
  const gear='<h4>裝備分配</h4>'+actualGear;
  const guideKey=picked.f.key;
@@ -3567,7 +3576,7 @@ function ovShow(i,scroll){
  panel.innerHTML='<details class="section-fold ov-compare"'+(f.guides.length?'':' open')+'><summary id="ovDetailTitle" tabindex="-1" class="guide-label">資料對照 · '+cards.length+' 條記錄</summary><div class="fold-body"><p class="note">即時 MCP 冇標確切小版本；各來源數字唔混算。同一家族唔一定係同一副棋盤。共用數以兩副棋盤出現過嘅所有棋子做分母。'+(base?' 比較基準：'+ovNames[base.source]+' '+ovRowPatch(base)+'。':'')+'</p><div class="compare-versions">'+cards.join("")+'</div><details class="guide-fold"><summary class="guide-label">各來源點樣用？</summary><div class="guide-body"><p><b>先睇共通：</b>主力、成型棋盤、持裝人同站位。唔同站嘅樣本同定義未必一樣，唔用單一勝率決定要唔要玩。</p><ul><li><a href="https://op.gg/zh-tw/tft/meta-trends/comps" target="_blank" rel="noopener">OP.GG</a>：用營運、成型變體同排位場數對照抽牌窗口及可靠程度。</li><li><a href="https://www.metatft.com/" target="_blank" rel="noopener">MetaTFT</a>：用早盤、人口趨勢、站位及替代棋盤做對照；常見唔等於必做。</li><li><a href="https://tftacademy.com/tierlist/comps" target="_blank" rel="noopener">TFT Academy</a>：用教練嘅 Stage 2–4 指南補啟動條件、保血同停抽目標。</li><li><a href="https://maomitft.com/index.html#comps" target="_blank" rel="noopener">MaomiTFT</a>：參考單件／三件裝、站位同過渡嘅分法；19.2 棋盤唔套落 19.1c 回合表。</li></ul><p class="note">逐回合勝率、裝備差值同強度曲線未有可核對嘅同版本樣本，唔用成型勝率代替。</p></div></details>'+(f.guides.length?'':'<p class="note">以上係來源成型變體；本站未有逐級棋盤，可入原站睇完整攻略。</p>')+'</div></details>';
  
  ovActive=picked;
- ovBoardSource=null;
+ ovBoardSource=ovPatch==="19.2"?f.rows.indexOf(coverageDefault(picked)):null;
  lineupPanel=ovPatch==="19.2"||f.guides.length?"overview":"variants";lineupGear="";
  const nav=ovIds("ovDetailNav");nav.hidden=false;
  nav.innerHTML='<div class="ov-switch" role="group" aria-label="陣容攻略分頁">'+(ovPatch==="19.2"||f.guides.length?[["overview","概覽"],["position","站位"],["gear","裝備"],["tempo","營運／過渡"],["variants","成型變體"]]:[["variants","成型變體"]]).map(([id,label])=>'<button type="button" data-guide-pane="'+id+'" aria-pressed="'+(id===lineupPanel)+'">'+label+'</button>').join("")+'</div>';
@@ -3645,7 +3654,7 @@ function overviewBoot(){
  const choices={all:"OP.GG",op:"OP.GG",mt:"MetaTFT",mao:"MaomiTFT",tt:"tactics.tools",ac:""};
  const options=[...ovSource.options];
  for(const option of options){
-  if(option.value==="all"){option.textContent="全部同版來源";continue;}
+  if(option.value==="all"){option.textContent="全部來源";continue;}
   option.hidden=option.disabled=!ovPatchFamilies().some(f=>f.rows.some(r=>r.source===option.value));
   option.textContent=ovNames[option.value]+" · "+(option.disabled?ovVersions[option.value]:ovPatch)+(option.value==="op"&&ovPatch==="19.2"?" 快照／即時":"");
  }
@@ -3711,6 +3720,7 @@ ovIds("ovDetailNav").addEventListener("click",e=>{
 });
 
 
+ovIds("ovVariants").addEventListener("click",e=>{const jump=e.target.closest("[data-coverage-jump]");if(jump){const btn=ovIds("ovDetailNav").querySelector('[data-coverage-row="'+jump.dataset.coverageJump+'"]');if(btn){ovSetPane("position");btn.click();btn.focus({preventScroll:true});}}});
 ovIds("ovGuidePick").addEventListener("click",e=>{const guide=e.target.closest("[data-ov-guide]");if(guide)ovChooseGuide(+guide.dataset.ovGuide);});
 ovTrack.dataset.ready="yes";
 if(!location.hash.startsWith("#setup=")&&!["#emblem","#collab"].includes(location.hash)){showTab("lineups");overviewBoot();}
