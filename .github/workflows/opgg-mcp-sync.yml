@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: '11 * * * *'
   workflow_dispatch:
+  push:
+    paths: ['.github/workflows/opgg-mcp-sync.yml']
 permissions:
   contents: read
 concurrency:
@@ -26,6 +28,7 @@ jobs:
             echo "::error::TFT_PAGES_BOT_TOKEN is required to trigger branch-based Pages publication"
             exit 1
           fi
+          [ "$GITHUB_EVENT_NAME" != push ] || exit 0
           node scripts/sync-opgg-mcp.mjs
           git diff --quiet -- data/opgg-mcp.json && exit 0
           git config user.name 'TFT source sync'
@@ -33,3 +36,4 @@ jobs:
           git add -- data/opgg-mcp.json
           git commit -m 'Refresh authorized OP.GG TFT snapshot'
           git push origin HEAD:main
+
