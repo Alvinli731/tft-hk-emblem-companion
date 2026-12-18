@@ -779,7 +779,9 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 
 <section id="tab-lineups" role="tabpanel" aria-labelledby="tabBtnLineups">
 <div class="step"><h2>陣容總覽</h2><p>每行一隊，睇齊成型棋子同排位數字。展開就睇到逐級上牌、裝備同來源變體。</p></div>
-<div class="tft-patch"><div class="tft-patch-options" role="group" aria-label="揀陣容版本"><button type="button" data-tft-patch="19.2" aria-pressed="true">19.2 <small>新版</small></button><button type="button" data-tft-patch="19.1c" aria-pressed="false">19.1c <small>舊版</small></button></div><p class="note" id="tftPatchHint" aria-live="polite"></p></div>
+<div class="tft-patch"><div class="tft-patch-options" role="group" aria-label="揀陣容版本"><button type="button" data-tft-patch="19.2" aria-pressed="true">19.2 <small>新版</small></button><button type="button" data-tft-patch="19.1c" aria-pressed="false">19.1c <small>舊版</small></button></div><p class="note" id="tftLineupTime"><span id="tftLineupTimeLabel">本站陣容資料最後更新：</span><time id="tftLineupUpdated" datetime="2026-12-17T07:49:19Z">12 月 17 日 15:49</time><span id="tftLineupZone">（香港時間）</span></p>
+<p class="note" id="tftVersionTime">來源版本核對記錄：<time id="tftVersionChecked">讀取中…</time></p>
+<p class="note" id="tftPatchHint" aria-live="polite"></p></div>
 <details class="tft-live"><summary id="tftRelease">版本與資料來源</summary>
 <p class="note" id="tftFeedTime" aria-live="polite">讀取版本狀態…</p>
 <div class="tft-mini-actions"><a href="https://op.gg/zh-tw/tft/meta-trends/comps" target="_blank" rel="noopener">睇 OP.GG 即時榜單</a><a href="https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/" target="_blank" rel="noopener">Riot 19.2 更新說明</a></div>
@@ -3620,7 +3622,17 @@ function ovChooseGuide(i){
  ovSetPane(lineupPanel);
  ovIds("ovGuidePick").querySelectorAll("[data-ov-guide]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.ovGuide===i)));
 }
+// Change a snapshot timestamp only when its lineup data is actually revised.
+const lineupSnapshotTimes={
+ "19.2":["2026-12-17T07:49:19Z","12 月 17 日 15:49","（香港時間）"],
+ "19.1c":["2026-12-13","12 月 13 日",""]
+};
 function overviewBoot(){
+ const [stamp,label,zone]=lineupSnapshotTimes[ovPatch];
+ const time=ovIds("tftLineupUpdated");
+ ovIds("tftLineupTimeLabel").textContent=ovPatch==="19.2"?"本站陣容資料最後更新：":"本站舊版陣容快照：";
+ time.dateTime=stamp;time.textContent=label;
+ ovIds("tftLineupZone").textContent=zone;
  const choices={all:"OP.GG",op:"OP.GG",mt:"MetaTFT",mao:"MaomiTFT",tt:"tactics.tools",ac:""};
  const options=[...ovSource.options];
  for(const option of options){
@@ -3880,16 +3892,19 @@ document.getElementById("overviewCards").addEventListener("click",e=>{
 <script>
 (()=>{
 "use strict";
-const marker=document.getElementById("tftRelease"), last=document.getElementById("tftFeedTime"), list=document.getElementById("tftFeeds");
+const marker=document.getElementById("tftRelease"), last=document.getElementById("tftFeedTime"), list=document.getElementById("tftFeeds"), checkTime=document.getElementById("tftVersionChecked");
 const sources=[["opgg","OP.GG","https://op.gg/zh-tw/tft/meta-trends/comps","19.2 精選／19.1c"],["metatft","MetaTFT","https://www.metatft.com/comps","19.1c"],["academy","TFT Academy","https://tftacademy.com/tierlist/comps","19.1c"],["maomi","MaomiTFT","https://maomitft.com/index.html#comps","19.2"],["tactics","tactics.tools","https://tactics.tools/team-compositions","19.2 精選"]];
-const initial={patch:"19.2",checkedAt:"2026-12-16T04:40:14Z",sources:{opgg:{observedPatch:"19.2"},academy:{observedPatch:"19.1c"},tactics:{observedPatch:"19.2"}}};
+const initial={"patch":"19.2","checkedAt":"2026-12-17T07:47:00Z","sources":{"opgg":{"observedPatch":"19.2"},"metatft":{"observedPatch":"19.2"},"academy":{"observedPatch":"19.2"},"maomi":{"observedPatch":"19.2"},"tactics":{"observedPatch":"19.2"}}};
 const date=d=>new Date(d).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
 const percent=x=>Number.isFinite(x)?x.toFixed(1)+"%":"—";
 function render(data, fallback=false){
  const patch=/^\d+\.\d+[a-z]?$/i.test(data.patch||"")?data.patch:"未核實";
  marker.textContent="Riot 公告 "+patch+" · 來源版本狀態";
  const dt=Date.parse(data.checkedAt);
- last.textContent=(Number.isFinite(dt)?"版本記錄："+date(dt)+" 香港時間。":"")+(fallback?" 載入備用資料。":"")+" 原站更新同本站陣容庫分開顯示。";
+ if(Number.isFinite(dt))checkTime.dateTime=new Date(dt).toISOString();
+ else checkTime.removeAttribute("datetime");
+ checkTime.textContent=Number.isFinite(dt)?date(dt)+"（香港時間"+(fallback?"；備用記錄":"")+"）":"未有紀錄";
+ last.textContent="上方係網站最近記錄嘅來源版本核對時間；版本無變未必重發記錄。唔代表陣容或勝率有更新。";
  list.replaceChildren();
  for(const [id,name,href,archive] of sources){
   const s=data.sources?.[id]||{}, box=document.createElement("div"), link=document.createElement("a"), d=document.createElement("small");
