@@ -8,6 +8,7 @@
 <title>TFT 徽章局助手 V2</title>
 <link rel="stylesheet" href="v2.css">
 <link rel="stylesheet" href="emblem-board.css">
+<link rel="stylesheet" href="opgg-live.css?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -787,6 +788,16 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 <div class="tft-mini-actions"><a href="https://op.gg/zh-tw/tft/meta-trends/comps" target="_blank" rel="noopener">睇 OP.GG 即時榜單</a><a href="https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/" target="_blank" rel="noopener">Riot 19.2 更新說明</a></div>
 <div class="tft-live-grid" id="tftFeeds"></div></details>
 
+<details class="opgg-live" id="opggLive" open>
+  <summary><span>OP.GG 熱門陣容</span><span id="opggCount"></span></summary>
+  <div class="opgg-body">
+    <div class="opgg-source"><a href="https://op.gg" target="_blank" rel="noopener noreferrer"><img src="opgg-wordmark.svg" width="132" height="32" alt="OP.GG"></a>
+      <div><p id="opggTime" role="status">讀取 OP.GG 資料…</p><a href="https://op.gg/zh-tw/tft/meta-trends/comps" target="_blank" rel="noopener noreferrer">睇 OP.GG 原站完整榜單 ↗</a></div>
+    </div>
+    <div id="opggRows"></div>
+    <p class="opgg-note" id="opggScope" hidden>只顯示 MCP 回傳嘅熱門陣容；唔等於原站全榜。勝率係成型陣統計，唔係開局勝率。來源無提供確切小版本，唔同下方嘅分版本攻略混算。</p>
+  </div>
+</details>
 <div class="lineup-toolbar">
 <label>搜尋陣容／主力<input type="search" id="lineupSearch" placeholder="例如：賈克斯、速 8" autocomplete="off"></label>
 <label>玩法<select id="lineupFilter"><option value="all">全部</option><option value="reroll">重抽</option><option value="fast">升等</option></select></label>
@@ -3939,5 +3950,6 @@ async function refresh(){
 refresh();setInterval(()=>{if(!document.hidden)refresh();},3600000);
 })();
 </script>
+<script defer src="opgg-live.js?v=1"></script>
 </body>
 </html>
