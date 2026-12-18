@@ -1,12 +1,18 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-17T07:47:00Z",
+  "checkedAt": "2026-12-18T04:26:58Z",
   "patch": "19.2",
   "riot": {
     "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/tags/patch-notes/",
     "status": "ok",
     "announcedPatch": "19.2",
-    "lastSuccessAt": "2026-12-16T17:22:33.171Z"
+    "lastSuccessAt": "2026-12-18T04:26:58Z",
+    "midPatchUpdate": {
+      "date": "2026-12-18",
+      "patch": "19.2",
+      "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+      "summary": "安妮護盾降低、賈克斯強化普攻傷害降低；R&B 已恢復計入斯米奇解鎖條件。"
+    }
   },
   "sources": {
     "opgg": {
@@ -17,7 +23,7 @@
       "stale": true,
       "comps": [],
       "observedPatch": "19.2",
-      "observedAt": "2026-12-16T17:03:05.125Z"
+      "observedAt": "2026-12-18T04:26:58Z"
     },
     "metatft": {
       "url": "https://www.metatft.com/comps",
@@ -37,7 +43,7 @@
       "stale": true,
       "comps": [],
       "observedPatch": "19.2",
-      "observedAt": "2026-12-16T17:22:33.171Z"
+      "observedAt": "2026-12-18T04:26:58Z"
     },
     "maomi": {
       "url": "https://maomitft.com/index.html#comps",
@@ -57,7 +63,7 @@
       "stale": true,
       "comps": [],
       "observedPatch": "19.2",
-      "observedAt": "2026-12-16T17:03:05.125Z"
+      "observedAt": "2026-12-18T04:26:58Z"
     }
   }
 }
