@@ -8,7 +8,7 @@
 <title>TFT 徽章局助手 V2</title>
 <link rel="stylesheet" href="v2.css">
 <link rel="stylesheet" href="emblem-board.css">
-<link rel="stylesheet" href="opgg-live.css?v=2">
+<link rel="stylesheet" href="opgg-live.css?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -682,7 +682,6 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
     <p class="hero-kicker">聯盟戰棋 ／ 對局手冊</p>
     <h1>TFT 徽章局助手</h1>
     <p class="sub">Set 19 Prismatic Tour · 陣容按來源標記版本</p>
-    <p class="eb-source">以下係指定版本嘅參考，唔係即時勝率。更新遊戲後請先對照 <a href="https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/" target="_blank" rel="noopener noreferrer">Riot 版本公告</a>。</p>
     <div class="share-line"><button type="button" class="pickbtn" id="shareSetup" hidden>複製今場配搭連結</button><span id="shareStatus" role="status"></span><input id="shareFallback" aria-label="今場配搭連結" readonly hidden></div>
 
   </header>
@@ -779,16 +778,19 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
   </section>
 
 <section id="tab-lineups" role="tabpanel" aria-labelledby="tabBtnLineups">
-<div class="step"><h2>陣容總覽</h2><p>每行一隊，睇齊成型棋子同排位數字。展開就睇到逐級上牌、裝備同來源變體。</p></div>
+<div class="step"><h2>陣容總覽</h2></div>
 <div class="tft-patch"><div class="tft-patch-options" role="group" aria-label="揀陣容版本"><button type="button" data-tft-patch="19.2" aria-pressed="true">19.2 <small>新版</small></button><button type="button" data-tft-patch="19.1c" aria-pressed="false">19.1c <small>舊版</small></button></div><p class="note" id="tftLineupTime"><span id="tftLineupTimeLabel">本站陣容資料最後更新：</span><time id="tftLineupUpdated" datetime="2026-12-17T07:49:19Z">12 月 17 日 15:49</time><span id="tftLineupZone">（香港時間）</span></p>
 <p class="note" id="tftVersionTime">來源版本核對記錄：<time id="tftVersionChecked">讀取中…</time></p>
-<p class="note" id="tftPatchHint" aria-live="polite"></p></div>
+</div>
 <details class="tft-live"><summary id="tftRelease">版本與資料來源</summary>
+<p class="note">展開陣容可睇逐級上牌、裝備同來源變體。以下係指定版本嘅參考，唔係即時勝率。更新遊戲後請先對照 <a href="https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/" target="_blank" rel="noopener noreferrer">Riot 版本公告</a>。</p>
+<p class="note" id="tftPatchHint" aria-live="polite"></p>
 <p class="note" id="tftFeedTime" aria-live="polite">讀取版本狀態…</p>
 <div class="tft-mini-actions"><a href="https://op.gg/zh-tw/tft/meta-trends/comps" target="_blank" rel="noopener">睇 OP.GG 即時榜單</a><a href="https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/" target="_blank" rel="noopener">Riot 19.2 更新說明</a></div>
 <div class="tft-live-grid" id="tftFeeds"></div></details>
 
 
+<div class="lineup-filter-set">
 <div class="lineup-toolbar">
 <label>搜尋陣容／主力<input type="search" id="lineupSearch" placeholder="例如：賈克斯、速 8" autocomplete="off"></label>
 <label>玩法<select id="lineupFilter"><option value="all">全部</option><option value="reroll">重抽</option><option value="fast">升等</option></select></label>
@@ -796,6 +798,7 @@ details:is(.guide-fold,.section-fold)[open]>summary{border-bottom:1px solid var(
 <div class="lineup-toolbar">
 <label>數據／攻略來源<select id="ovSource"><option value="all">全部來源</option><option value="op">OP.GG · 19.1c</option><option value="mt">MetaTFT · 19.1c</option><option value="ac">TFT Academy · 19.1c</option><option value="mao">MaomiTFT · 19.2</option><option value="tt">tactics.tools · 19.2</option></select></label>
 <label>排序<select id="ovSort"><option value="tier" selected>評級高至低（19.1c）</option><option value="cover">最多來源提到</option><option value="avg">OP.GG 平均名次</option><option value="top">OP.GG 前四率</option><option value="win">OP.GG 第一率</option></select></label>
+</div>
 </div>
 <div class="ov-list-meta"><p class="note" id="overviewCount" role="status"></p><div id="opggLive" class="ov-feed" hidden><a class="ov-opgg-brand" href="https://op.gg" target="_blank" rel="noopener noreferrer"><img src="opgg-wordmark.svg" width="132" height="32" alt="OP.GG"></a><span id="opggTime"></span></div></div>
 <div class="ov-catalog" id="overviewCards" aria-label="陣容列表"></div>

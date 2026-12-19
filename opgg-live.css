@@ -1,3 +1,5 @@
+/* Hallmark · TFT match desk · scope: app · redesign: polish
+   Critique: let the lineups lead, make both row actions explicit, and reserve accent for actionable states. */
 .ov-list-meta{display:flex;justify-content:space-between;gap:.35rem 1rem;align-items:center;flex-wrap:wrap;margin:.55rem 0}
 .ov-list-meta>p{margin:0}.ov-feed{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;color:var(--muted);font-size:.76rem}
 .ov-feed[hidden]{display:none}.ov-opgg-brand{display:inline-flex;align-items:center;background:#fff;border-radius:5px;padding:2px 4px;flex-shrink:0}
@@ -12,4 +14,107 @@
  .ov-row .ov-source-strip{display:flex;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;max-width:100%}
  .ov-row .ov-source-strip>*{flex-shrink:0}
  .ov-row>.ov-stats{display:flex;gap:.3rem .65rem;flex-wrap:wrap}
+}
+
+:root{
+  --desk-surface:#fff;--desk-muted:#415850;--desk-border:#c7d3cc;
+  --desk-dark:#132c25;--desk-on-dark:#f4f7f1;--desk-on-muted:#cadece;
+  --desk-mark:#3f7655;--desk-active:#e3efe5;--desk-focus:#276850;
+  --desk-gold:#7d4a17;--desk-square:7px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --desk-surface:#1b2d28;--desk-muted:#bfd0c6;--desk-border:#49675a;
+  --desk-dark:#0e211b;--desk-on-dark:#f3f8ef;--desk-on-muted:#c0d5c7;
+  --desk-mark:#9cd2a5;--desk-active:#2a4a3b;--desk-focus:#aadbaf;--desk-gold:#f6c984;
+}}
+html,body{overflow-x:clip}
+body .wrap{padding-top:clamp(9px,2.4vw,26px)}
+body header.hero-board{padding:16px 20px;border-radius:var(--desk-square);background:var(--desk-dark);color:var(--desk-on-dark)}
+body header.hero-board::after{content:none}
+body header.hero-board :is(.hero-kicker,.sub,.eb-source,.eb-source a){color:var(--desk-on-muted)}
+body header.hero-board .hero-kicker{position:absolute;width:1px;height:1px;margin:-1px;clip-path:inset(50%);overflow:clip;white-space:nowrap;letter-spacing:normal}
+body header.hero-board h1{font-size:clamp(24px,4.8vw,38px);line-height:1.22;letter-spacing:normal}
+body header.hero-board .sub{margin-top:4px;font-size:.82rem}
+body header.hero-board .eb-source{margin-top:6px;font-size:.76rem;line-height:1.5}
+body header.hero-board .share-line:has(button[hidden]):not(:has(input:not([hidden]))){display:none}
+
+body nav.tabs{margin:8px 0 0;padding:0;border:0;border-bottom:1px solid var(--desk-border);border-radius:0;background:none;gap:0}
+body nav.tabs button{flex:1 1 0;min-width:0;min-height:44px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--desk-muted);font-size:.92rem;line-height:1.2;padding:7px 4px}
+body nav.tabs button[aria-selected=true]{background:none;border-bottom-color:var(--desk-mark);color:var(--ink)}
+body :is(button,a,select,input,summary):focus-visible{outline:2px solid var(--desk-focus);outline-offset:2px;transition:none}
+body .hero-board :is(button,a,input):focus-visible{outline-color:var(--desk-on-dark)}
+
+#tab-lineups>.step{display:block;margin:15px 0 9px}
+#tab-lineups>.step h2{font-size:clamp(1.12rem,3.9vw,1.5rem);line-height:1.25}
+#tab-lineups>.step p{margin:3px 0 0;font-size:.82rem;color:var(--desk-muted)}
+#tab-lineups .tft-patch{margin:0 0 6px;display:flex;align-items:center;gap:5px 14px;flex-wrap:wrap}
+#tab-lineups .tft-patch-options{flex:0 1 234px;min-width:0;padding:0;gap:0;border-radius:var(--desk-square);border-color:var(--desk-border);background:var(--desk-surface)}
+#tab-lineups .tft-patch-options button{min-width:0;min-height:42px;padding:5px 8px;border-radius:calc(var(--desk-square) - 1px);font-size:.86rem}
+#tab-lineups .tft-patch-options button[aria-pressed=true]{background:var(--desk-active);border-color:var(--desk-mark)}
+#tab-lineups .tft-patch .note{margin:0;color:var(--desk-muted);font-size:.74rem;line-height:1.45}
+#tab-lineups #tftPatchHint:empty{display:none}
+#tab-lineups .tft-live{margin:0 0 8px;padding:0 8px;border:0;background:none}
+#tab-lineups .tft-live summary{display:list-item;align-content:center;min-height:42px;font-size:.82rem;color:var(--desk-muted)}
+#tab-lineups .lineup-toolbar{gap:8px;margin-bottom:8px;grid-template-columns:minmax(0,1fr) minmax(0,.66fr)}
+#tab-lineups .lineup-toolbar label{display:grid;gap:2px;min-width:0;color:var(--desk-muted);font-size:.79rem;font-weight:700}
+#tab-lineups .lineup-toolbar :is(input,select){min-width:0;min-height:44px;font-size:1rem;line-height:1.15;padding:5px 8px;border-color:var(--desk-border);border-radius:var(--desk-square);background:var(--desk-surface)}
+#tab-lineups .ov-list-meta{margin:9px 0 7px;padding:2px 0;gap:4px 10px}
+#tab-lineups .ov-list-meta>p{color:var(--desk-muted)}
+#tab-lineups .ov-opgg-brand img{width:132px;height:32px;max-width:none}
+
+#tab-lineups .ov-catalog{gap:10px}
+#tab-lineups .ov-layout{border-radius:var(--desk-square);border-color:var(--desk-border);background:var(--desk-surface)}
+#tab-lineups .ov-row:has(.ov-row-actions){grid-template-columns:minmax(0,1.32fr) minmax(0,2fr) minmax(0,1fr) max-content;gap:8px 13px;padding:12px 14px}
+#tab-lineups .ov-row-title h3{font-size:1.04rem;line-height:1.24;overflow-wrap:break-word;min-width:0}
+#tab-lineups .ov-row-title p{margin-top:2px}
+#tab-lineups .ov-source-strip{margin-top:4px;gap:4px}
+#tab-lineups .ov-stat{gap:2px}
+#tab-lineups .ov-stat small{font-size:.72rem;color:var(--desk-muted)}
+#tab-lineups .ov-stat b{font-size:.92rem}
+#tab-lineups .ov-row>.ov-roster{gap:5px;padding:2px 0 5px}
+#tab-lineups .ov-unit{font-size:.72rem;line-height:1.2}
+#tab-lineups .ov-row-actions{gap:5px}
+#tab-lineups .ov-row-actions button{min-width:44px;min-height:44px;padding:0 7px;width:auto;flex:0 0 auto;box-shadow:none;border:1px solid var(--desk-border);border-radius:var(--desk-square);background:var(--desk-surface);color:var(--ink);font-size:0;font-weight:750;white-space:nowrap}
+#tab-lineups .ov-row-actions button:hover{border-color:var(--desk-mark)}
+#tab-lineups .ov-row-actions .ov-open::after{content:"展開";font-size:.76rem}
+#tab-lineups .ov-row-actions .ov-open[aria-expanded=true]{background:var(--desk-active);border-color:var(--desk-mark)}
+#tab-lineups .ov-row-actions .ov-open[aria-expanded=true]::after{content:"收起"}
+#tab-lineups .ov-row-actions .ov-mini-button::after{content:"小窗";font-size:.76rem}
+#tab-lineups .ov-expand{padding:0 14px 12px}
+body .tft-mini{width:min(400px,calc(100% - 20px));border-color:var(--desk-border)}
+body .tft-mini[data-native=true]{width:min(345px,calc(100% - 20px))}
+body .tft-mini #miniClose{min-height:44px}
+@media(max-width:780px){
+ body header.hero-board{padding:12px 13px}
+ #tab-lineups .ov-row:has(.ov-row-actions){grid-template-columns:minmax(0,1fr) max-content;gap:7px 6px;padding:11px}
+ #tab-lineups .ov-row>.ov-roster{grid-row:3;grid-column:1/-1;gap:6px}
+ #tab-lineups .ov-row>.ov-stats{grid-row:2;grid-column:1/-1;gap:4px 14px}
+ #tab-lineups .ov-row>.ov-roster .ov-unit{width:43px;flex:0 0 43px;min-width:43px}
+ #tab-lineups .ov-row>.ov-roster .ov-unit :is(img,.champ-fallback){width:35px;height:35px}
+ #tab-lineups .ov-row-title small{font-size:.74rem}
+ #tab-lineups .ov-row .ov-source-strip{flex-wrap:wrap;overflow:visible}
+ #tab-lineups .ov-row .ov-source-strip>*{max-width:100%}
+ #tab-lineups .ov-expand{padding-inline:10px}
+}
+@media(max-width:370px){
+ #tab-lineups .ov-row:has(.ov-row-actions){padding:9px}
+ #tab-lineups .ov-row>.ov-roster .ov-unit{width:38px;flex-basis:38px;min-width:38px}
+ #tab-lineups .ov-row>.ov-roster .ov-unit :is(img,.champ-fallback){width:32px;height:32px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body *{animation:none!important;transition:none!important}}
+#tab-lineups .lineup-filter-set{display:grid;gap:0 14px}
+#tab-lineups .lineup-filter-set .lineup-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,.84fr)}
+#tab-lineups .ov-feed{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 8px;align-items:center}
+#tab-lineups .ov-feed[hidden]{display:none}
+#tab-lineups .tft-live summary{padding:0;min-height:44px}
+body header.hero-board .share-line:empty{display:none}
+@media(min-width:781px){#tab-lineups .lineup-filter-set{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:780px){
+ #tab-lineups .ov-row-title{display:contents}
+ #tab-lineups .ov-titleline{grid-area:1/1;align-self:center}
+ #tab-lineups .ov-row-title>p{grid-area:2/1/3/-1;margin-top:0}
+ #tab-lineups .ov-row-title>.ov-source-strip{grid-area:3/1/4/-1;margin-top:0}
+ #tab-lineups .ov-row>.ov-stats{grid-row:4}
+ #tab-lineups .ov-row>.ov-roster{grid-row:5}
+ #tab-lineups .ov-row-actions{align-self:start}
 }
