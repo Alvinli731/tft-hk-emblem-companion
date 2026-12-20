@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-19T05:23:00Z",
+  "checkedAt": "2026-12-20T08:23:00Z",
   "patch": "19.2",
   "riot": {
     "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/tags/patch-notes/",
@@ -62,8 +62,8 @@
       "lastSuccessAt": null,
       "stale": true,
       "comps": [],
-      "observedPatch": "19.2",
-      "observedAt": "2026-12-18T04:26:58Z"
+      "observedPatch": "19.2b",
+      "observedAt": "2026-12-20T08:23:00Z"
     }
   }
 }
